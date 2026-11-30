@@ -110,7 +110,7 @@ updatedServersTest = describe "validate user servers" $ do
     map srvHost' (servers' SPSMP custom) `shouldBe` [["smp.example.im"]]
     null (servers' SPXFTP custom) `shouldBe` True
     map relayName' (chatRelays' custom) `shouldBe` ["custom_relay"]
-  it "reuses the domain presets on restart after upgrading from the IP preset" $ do
+  it "reuses the domain presets on restart after upgrading from the IP preset" $ example $ do
     let oldOp = operatorSimpleXChat {operatorId = DBEntityId 1, serverDomains = ["148.251.84.251"]}
     [(Just presetOp, Just (ASO SDBStored op))] <- pure $ updatedServerOperators operators [oldOp]
     let ops = [(Just presetOp, Just op)]
