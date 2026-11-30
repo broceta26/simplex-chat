@@ -436,7 +436,7 @@ updatedUserServers (presetOp_, UserOperatorServers {operator, smpServers, xftpSe
               renamedIPServer server@(ProtoServerWithAuth addr@ProtocolServer {host = [THDomainName _, ip@THIPv4 {}]} auth)
                 | not (any (\UserServer {server = s} -> s == oldAddress) presetSrvs) = do
                     old@UserServer {preset = True} <- M.lookup oldAddress storedSrvs
-                    pure old {server}
+                    pure (old :: UserServer p) {server}
                 where
                   oldAddress = ProtoServerWithAuth (addr {host = [ip]}) auth
               renamedIPServer _ = Nothing
