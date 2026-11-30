@@ -482,7 +482,7 @@
     <string name="open_to_connect">Otvori za povezivanje</string>
     <string name="open_to_use_bot">Otvori da koristiš bota</string>
     <string name="open_to_accept">Otvori za prihvatanje</string>
-    <string name="contact_should_accept">kontakt treba da prihvati…</string>
+    <string name="contact_should_accept">Čeka se da kontakt prihvati zahtev</string>
     <string name="connect_with_contact_name_question">Povezati se sa %1$s?</string>
     <string name="search_or_paste_simplex_link">Pretraži ili nalepi Shapat link</string>
     <string name="no_selected_chat">Nijedan razgovor nije izabran</string>
