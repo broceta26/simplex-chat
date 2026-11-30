@@ -2771,5 +2771,5 @@
     <string name="sapat_my_name_text">Pošalji ime onome ko želi da te doda. Može i kod: %s</string>
     <string name="sapat_share_my_name">Dodaj me na Shapat. Moje ime: %1$s (kod %2$s)</string>
     <string name="sapat_manual_accept">Ručno odobravam ko me dodaje</string>
-    <string name="sapat_manual_accept_text">Kad je isključeno, ko upiše tvoje ime ili kod odmah je povezan sa tobom. Kad je uključeno, stiže ti zahtev koji prihvataš ili odbijaš.</string>
+    <string name="sapat_manual_accept_text">Kad je uključeno, stiže ti zahtev koji možeš da prihvatiš ili odbiješ kada neko upiše tvoje ime ili kod. Kad je isključeno, povezivanje je automatsko.</string>
 </resources>

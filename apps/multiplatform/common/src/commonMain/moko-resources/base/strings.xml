@@ -3483,5 +3483,5 @@
   <string name="sapat_my_name_text">Send your name to the people who want to add you. The code works too: %s</string>
   <string name="sapat_share_my_name">Add me on Shapat. My name: %1$s (code %2$s)</string>
   <string name="sapat_manual_accept">I approve who adds me</string>
-  <string name="sapat_manual_accept_text">When off, whoever enters your name or code is connected with you at once. When on, you get a request to accept or reject.</string>
+  <string name="sapat_manual_accept_text">When on, you get a request to accept or reject when someone enters your name or code. When off, they connect with you automatically.</string>
 </resources>

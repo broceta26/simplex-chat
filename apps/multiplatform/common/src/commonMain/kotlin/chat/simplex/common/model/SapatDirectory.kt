@@ -176,7 +176,7 @@ object SapatDirectory {
     else -> null
   }
 
-  // Whoever enters the name or code is connected at once, unless the user chose to approve each request.
+  // By default the user approves requests sent via their name or code.
   suspend fun applyAccept(rh: Long?) {
     val rec = chatModel.controller.apiGetUserAddressRec(rh) ?: return
     val settings = acceptSettings(rec.addressSettings, appPrefs.sapatManualAccept.get()) ?: return

@@ -132,14 +132,13 @@ class SapatGatesTest {
     for (bad in listOf("", "ab", "ana maria", "-ana", "ana.b")) assertEquals(null, SapatDirectory.connectTarget(bad), bad)
   }
 
-  // Shapat: whoever enters the name or code is connected at once, unless the user chose to approve each request.
   @Test
-  fun addressAcceptsRequestsUnlessManual() {
+  fun addressRequiresApprovalUnlessAutoAcceptIsEnabled() {
     val manual = AddressSettings(businessAddress = false, autoAccept = null, autoReply = null)
     val auto = manual.copy(autoAccept = AutoAccept(acceptIncognito = false))
-    assertEquals(auto, SapatDirectory.acceptSettings(manual, manualAccept = false))
-    assertEquals(null, SapatDirectory.acceptSettings(auto, manualAccept = false))
     assertEquals(manual, SapatDirectory.acceptSettings(auto, manualAccept = true))
     assertEquals(null, SapatDirectory.acceptSettings(manual, manualAccept = true))
+    assertEquals(auto, SapatDirectory.acceptSettings(manual, manualAccept = false))
+    assertEquals(null, SapatDirectory.acceptSettings(auto, manualAccept = false))
   }
 }
