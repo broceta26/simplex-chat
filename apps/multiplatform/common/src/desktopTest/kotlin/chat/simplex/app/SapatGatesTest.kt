@@ -3,6 +3,7 @@ package chat.simplex.app
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
@@ -51,7 +52,7 @@ class SapatGatesTest {
     setContent { SimpleXTheme { SetAppPasscodeView(mandatory = true, submit = {}, cancel = { cancelled = true }, close = { cancelled = true }) } }
     onAllNodesWithText(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
     for (d in "1379") onNodeWithText(d.toString()).performClick()
-    onNodeWithText(generalGetString(MR.strings.save_verb)).performClick()
+    onNodeWithContentDescription(generalGetString(MR.strings.save_verb)).performClick()
     // the confirmation can be cancelled, back to the first entry
     onNodeWithText(generalGetString(MR.strings.confirm_passcode)).assertExists()
     onNodeWithText(generalGetString(MR.strings.cancel_verb)).performClick()
