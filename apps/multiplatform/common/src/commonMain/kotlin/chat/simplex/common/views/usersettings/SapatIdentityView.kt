@@ -24,7 +24,8 @@ import java.util.Date
 // Shapat: the profile's name (a mask) and code (its permanent number in the directory).
 @Composable
 fun SapatIdentityView() {
-  val userId = chatModel.currentUser.value?.userId ?: return
+  val user = chatModel.currentUser.value ?: return
+  val userId = user.userId
   var entry by remember { mutableStateOf(SapatDirectory.entry(userId)) }
   var nameText by remember { mutableStateOf(entry?.name ?: "") }
   var busy by remember { mutableStateOf(false) }
@@ -39,12 +40,13 @@ fun SapatIdentityView() {
     }
   }
 
-  fun run(action: suspend () -> SapatDirectory.Entry) {
+  fun run(action: suspend () -> SapatDirectory.Entry?) {
     busy = true
     withBGApi {
       try {
-        entry = action()
-        nameText = entry?.name ?: ""
+        val updated = action()
+        entry = updated ?: SapatDirectory.entry(userId)
+        if (updated != null) nameText = updated.name ?: ""
       } catch (e: SapatDirectory.DirectoryError) {
         AlertManager.shared.showAlertMsg(generalGetString(MR.strings.sapat_error), directoryErrorText(e.error))
       } catch (e: Exception) {
@@ -95,7 +97,7 @@ fun SapatIdentityView() {
         colors = sapatFieldColors(),
       )
       if (!e.reserved) {
-        SapatPrimaryButton(stringResource(MR.strings.sapat_save_name), { run { SapatDirectory.setName(userId, nameText) } }, enabled = !busy && nameText != (e.name ?: "") && SapatDirectory.validName(nameText))
+        SapatPrimaryButton(stringResource(MR.strings.sapat_save_name), { run { SapatDirectory.setName(userId, nameText) } }, enabled = !busy && (nameText != e.name || nameText != user.profile.displayName) && SapatDirectory.validName(nameText))
       }
       Text(
         when {
@@ -118,6 +120,7 @@ fun SapatIdentityView() {
 }
 
 fun directoryErrorText(error: String): String = when (error) {
+  "profileUpdateFailed" -> generalGetString(MR.strings.error_saving_profile)
   "nameTaken" -> generalGetString(MR.strings.sapat_err_name_taken)
   "badName" -> generalGetString(MR.strings.sapat_err_bad_name)
   "nameReserved" -> generalGetString(MR.strings.sapat_name_reserved)

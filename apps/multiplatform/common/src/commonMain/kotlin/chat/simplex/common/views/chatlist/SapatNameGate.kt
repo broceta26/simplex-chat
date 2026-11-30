@@ -70,9 +70,12 @@ object SapatName {
       if (registered == null || chatModel.currentUser.value?.userId != userId) {
         Claim.Later
       } else {
-        SapatDirectory.setName(userId, name)
-        SapatDirectory.clearClaim(userId)
-        Claim.Done
+        if (SapatDirectory.setName(userId, name) == null) {
+          Claim.Rejected("profileUpdateFailed")
+        } else {
+          SapatDirectory.clearClaim(userId)
+          Claim.Done
+        }
       }
     } catch (e: SapatDirectory.DirectoryError) {
       when (e.error) {
@@ -119,10 +122,6 @@ private fun SapatChooseNameView(user: User) {
         val rh = chatModel.remoteHostId()
         when (val r = SapatName.claim(user.userId, name, rh)) {
           SapatName.Claim.Done -> {
-            if (user.profile.displayName != name) {
-              val updated = chatModel.controller.apiUpdateProfile(rh, user.profile.toProfile().copy(displayName = name))
-              if (updated != null) chatModel.updateCurrentUser(rh, updated.first)
-            }
             SapatName.rejected.value = null
             SapatName.askUserId.value = null
           }

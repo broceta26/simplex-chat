@@ -90,7 +90,7 @@ object SapatDirectory {
     val address = currentAddress(rh) ?: return@withLock null
     val existing = entry(userId)
     try {
-      registerOrRefresh(userId, address, existing).also { claimName(rh, it.name) }
+      registerOrRefresh(userId, address, existing).also { claimName(rh, userId, it.name) }
     } catch (e: Exception) {
       Log.e(TAG, "SapatDirectory.ensureRegistered: ${e.message}")
       existing
@@ -99,15 +99,17 @@ object SapatDirectory {
 
   // The core accepts a contact request by name only when the profile behind the address claims the same name.
   // shortcut: only the name is claimed, a code alone does not resolve to a confirmed contact.
-  private suspend fun claimName(rh: Long?, name: String?) {
+  private suspend fun claimName(rh: Long?, userId: Long, name: String?) {
     if (name == null) return
-    val user = chatModel.currentUser.value ?: return
+    val user = chatModel.currentUser.value?.takeIf { it.userId == userId && it.remoteHostId == rh } ?: return
     val domain = "$name.$TLD"
     if (user.profile.contactDomain?.domain == domain) return
     // shortcut: apiSetUserDomain shows the core's error as an alert, kept while the name claim is being verified on devices
     try {
-      val u = chatModel.controller.apiSetUserDomain(rh, domain)
-      withContext(Dispatchers.Main) { chatModel.updateUser(u) }
+      val u = chatModel.controller.apiSetUserDomain(rh, domain, userId = userId)
+      withContext(Dispatchers.Main) {
+        if (chatModel.remoteHostId() == rh) chatModel.updateUser(u)
+      }
     } catch (e: Exception) {
       Log.e(TAG, "SapatDirectory.claimName: ${e.message}")
     }
@@ -129,9 +131,30 @@ object SapatDirectory {
     else -> existing
   }
 
-  suspend fun setName(userId: Long, name: String): Entry =
-    update(userId, "name", buildJsonObject { put("name", name.trim().lowercase()) }, chosen = true)
-      .also { claimName(chatModel.remoteHostId(), it.name) }
+  suspend fun setName(userId: Long, name: String): Entry? = registering.withLock {
+    val rh = chatModel.remoteHostId()
+    if (chatModel.currentUser.value?.userId != userId) throw DirectoryError("noProfile")
+    val normalized = name.trim().lowercase()
+    val existing = entry(userId)
+    val updated = if (existing != null && existing.chosen && existing.name == normalized) existing
+      else update(userId, "name", buildJsonObject { put("name", normalized) }, chosen = true)
+
+    claimName(rh, userId, updated.name)
+    val user = chatModel.currentUser.value?.takeIf { it.userId == userId && it.remoteHostId == rh }
+      ?: throw DirectoryError("noProfile")
+    val displayName = updated.name ?: throw DirectoryError("badName")
+    if (user.profile.displayName != displayName) {
+      val profile = user.profile.toProfile().copy(displayName = displayName)
+      val result = chatModel.controller.apiUpdateProfile(rh, profile, userId = userId) ?: return@withLock null
+      withContext(Dispatchers.Main) {
+        if (chatModel.currentUser.value?.let { it.userId == userId && it.remoteHostId == rh } == true) {
+          chatModel.updateCurrentUser(rh, result.first)
+        }
+      }
+    }
+    updated
+  }
+
   suspend fun reserveName(userId: Long): Entry = update(userId, "reserve", buildJsonObject { })
   suspend fun newCode(userId: Long): Entry = update(userId, "rotate", buildJsonObject { })
 

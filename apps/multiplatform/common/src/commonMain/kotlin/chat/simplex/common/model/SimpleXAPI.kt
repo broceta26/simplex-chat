@@ -2004,9 +2004,9 @@ object ChatController {
     return null
   }
 
-  suspend fun apiUpdateProfile(rh: Long?, profile: Profile): Pair<Profile, List<Contact>>? {
-    val userId = kotlin.runCatching { currentUserId("apiUpdateProfile") }.getOrElse { return null }
-    val r = sendCmd(rh, CC.ApiUpdateProfile(userId, profile))
+  suspend fun apiUpdateProfile(rh: Long?, profile: Profile, userId: Long? = null): Pair<Profile, List<Contact>>? {
+    val uid = userId ?: kotlin.runCatching { currentUserId("apiUpdateProfile") }.getOrElse { return null }
+    val r = sendCmd(rh, CC.ApiUpdateProfile(uid, profile))
     if (r is API.Result && r.res is CR.UserProfileNoChange) return profile to emptyList()
     if (r is API.Result && r.res is CR.UserProfileUpdated) return r.res.toProfile to r.res.updateSummary.changedContacts
     if (r is API.Error && (r.err is ChatError.ChatErrorStore && r.err.storeError is StoreError.DuplicateName || r.err is ChatError.ChatErrorChat && r.err.errorType is ChatErrorType.UserExists)) {
@@ -2034,9 +2034,9 @@ object ChatController {
   }
 
   // name is the encoded SimplexName (e.g. "@alice.simplex"); null clears it. Throws on rejection.
-  suspend fun apiSetUserDomain(rh: Long?, simplexDomain: String?): User {
-    val userId = currentUserId("apiSetUserDomain")
-    val r = sendCmd(rh, CC.ApiSetUserDomain(userId, simplexDomain))
+  suspend fun apiSetUserDomain(rh: Long?, simplexDomain: String?, userId: Long? = null): User {
+    val uid = userId ?: currentUserId("apiSetUserDomain")
+    val r = sendCmd(rh, CC.ApiSetUserDomain(uid, simplexDomain))
     return when {
       r is API.Result && r.res is CR.UserProfileUpdated -> r.res.user.updateRemoteHostId(rh)
       r is API.Result && r.res is CR.UserProfileNoChange -> r.res.user.updateRemoteHostId(rh)
