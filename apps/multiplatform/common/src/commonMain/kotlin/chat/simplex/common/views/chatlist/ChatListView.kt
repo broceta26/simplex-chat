@@ -1198,7 +1198,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
 
 // Default top-level part used to complete a bare name typed in the search field (search field only;
 // the message parser and the wire format are unchanged).
-private const val DEFAULT_NAME_TLD = "simplex"
+private const val DEFAULT_NAME_TLD = SapatDirectory.TLD
 // Shortest name that offers the button, so it is discoverable but does not flash on short prefixes.
 private const val MIN_NAME_LENGTH = 3
 // Wait this long after the last keystroke before the local name search runs.
@@ -1269,7 +1269,9 @@ internal fun ConnectByNameRow(name: String, searchText: MutableState<TextFieldVa
     // icon and text aligned with the search bar's icon and text (same paddings and icon size)
     val icon = if (name.startsWith("@")) MR.images.ic_at else MR.images.ic_tag
     Icon(painterResource(icon), null, Modifier.padding(start = DEFAULT_PADDING, end = DEFAULT_PADDING_HALF).size(22.dp * fontSizeSqrtMultiplier), tint = MaterialTheme.colors.primary)
-    Text(String.format(generalGetString(MR.strings.connect_plan_connect_to_name), name.removeSuffix(".simplex").removeSuffix(".$DEFAULT_NAME_TLD")), color = MaterialTheme.colors.primary)
+    val suffix = ".$DEFAULT_NAME_TLD"
+    val displayName = if (name.endsWith(suffix, ignoreCase = true)) name.dropLast(suffix.length) else name
+    Text(String.format(generalGetString(MR.strings.connect_plan_connect_to_name), displayName), color = MaterialTheme.colors.primary)
   }
 }
 

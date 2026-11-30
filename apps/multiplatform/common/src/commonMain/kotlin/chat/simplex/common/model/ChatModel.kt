@@ -2838,7 +2838,7 @@ data class SimplexDomainClaim(
   val domain: String,
   val proof: SimplexDomainProof? = null
 ) {
-  val shortName: String get() = domain.removeSuffix(".simplex")
+  val shortName: String get() = domain.removeSuffix(".${SapatDirectory.TLD}")
 }
 
 @Serializable
@@ -5543,11 +5543,12 @@ data class SimplexNameInfo(
   val nameType: SimplexNameType,
   val nameDomain: SimplexDomain
 ) {
-  // mirrors backend shortNameInfoStr: "#name" for a simplex public group, else prefix + full domain
-  val shortStr: String get() = when {
-    nameType == SimplexNameType.publicGroup && nameDomain.nameTLD == SimplexTLD.simplex && nameDomain.subDomain.isEmpty() -> "#" + nameDomain.domain
-    else -> (if (nameType == SimplexNameType.publicGroup) "#" else "@") + nameDomain.displayName
-  }
+  val shortStr: String get() = (if (nameType == SimplexNameType.publicGroup) "#" else "@") + nameDomain.displayName
+
+  // The resolver accepts the short form of a top-level channel name.
+  val connectTarget: String get() =
+    if (nameType == SimplexNameType.publicGroup && nameDomain.nameTLD == SimplexTLD.simplex && nameDomain.subDomain.isEmpty()) shortStr
+    else (if (nameType == SimplexNameType.publicGroup) "#" else "@") + nameDomain.fullDomainName
 }
 
 @Serializable

@@ -613,14 +613,14 @@ fun UriHandler.openUriCatching(uri: String) {
   }
 }
 
-fun UriHandler.openExternalLink(uri: String) {
+fun UriHandler.openExternalLink(uri: String, linkLabel: String? = null) {
   val uriHandler = this
   if (uri.startsWith("https://simplex.chat/contact#") || (uri.startsWith("https://smp") && ".simplex.im/a#" in uri)) {
     uriHandler.openVerifiedSimplexUri(uri)
   } else {
     AlertManager.shared.showAlertDialog(
       title = generalGetString(MR.strings.open_external_link_title),
-      text = displayedUri(uri),
+      text = linkLabel ?: displayedUri(uri),
       confirmText = generalGetString(MR.strings.open_verb),
       onConfirm = { uriHandler.openUriCatching(uri) },
       parseHtml = false

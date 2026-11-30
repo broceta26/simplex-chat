@@ -64,7 +64,10 @@ private fun namePrice(price: NamePrice): String {
   return String.format(generalGetString(MR.strings.simplex_name_price_for_years), dollars, price.years)
 }
 
-private fun openNameHowTo(uriHandler: UriHandler) = openBrowserAlert("https://simplex.domains/#testing", uriHandler)
+private fun openNameHowTo(uriHandler: UriHandler) = openBrowserAlert(
+  "https://simplex.domains/#testing", uriHandler,
+  linkLabel = if (appPlatform.isAndroid) generalGetString(MR.strings.register_test_name) else null
+)
 
 fun showNameWarningAlert(
   rhId: Long?,
@@ -166,8 +169,8 @@ private suspend fun planAndConnectTask(
     }
     val target = strConnectTarget(shortOrFullLink.trim())
     val linkText = if (target is ConnectTarget.Link) "<br><br><u>${target.linkText}</u>" else ""
-    // the name can also resolve to the other kind; its type picks the verb, its short form the label and target
-    val connectOtherLink = otherSimplexName?.shortStr
+    // the name can also resolve to the other kind; its type picks the verb, the displayed name labels the button
+    val connectOtherLink = otherSimplexName?.connectTarget
     val connectOtherButton = otherSimplexName?.let {
       val label = if (it.nameType == SimplexNameType.publicGroup) MR.strings.connect_plan_join_name else MR.strings.connect_plan_connect_to_name
       generalGetString(label).format(it.shortStr)

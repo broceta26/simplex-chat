@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.*
+import chat.simplex.common.model.SapatDirectory
 import chat.simplex.common.platform.*
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.*
@@ -34,7 +35,7 @@ private val simplexNameSaleStart = LocalDateTime(2026, 12, 12, 18, 0).toInstant(
 private const val SIMPLEX_DOMAINS_URL = "https://simplex.domains/"
 
 // Set the user's own (prefix "@") or a channel's (prefix "#") SimpleX name.
-// The field is prefilled with the full prefixed name; `save` receives the encoded name (or null to
+// The field is prefilled with the display name; `save` receives the encoded name (or null to
 // clear) and returns true on success (it shows its own error alert otherwise).
 // `registerBackgroundClose` is set by the contact/start-panel call site so a desktop background click
 // routes through the save-on-close prompt; the channel call site (opened via ModalManager.end) leaves it false.
@@ -49,18 +50,20 @@ fun SetSimplexDomainView(
   save: suspend (String?) -> Boolean,
   close: () -> Unit
 ) {
-  val name = rememberSaveable { mutableStateOf(simplexName) }
+  val displayName = simplexName.removeSuffix(".${SapatDirectory.TLD}")
+  val name = rememberSaveable { mutableStateOf(displayName) }
   val saving = remember { mutableStateOf(false) }
   val editing = rememberSaveable { mutableStateOf(simplexName.isBlank()) }
   val uriHandler = LocalUriHandler.current
   val clipboard = LocalClipboardManager.current
 
   fun addSimplexTLD(s: String): String {
-    return if (s.contains(".")) s else "$s.simplex"
+    return if (s.contains(".")) s else "$s.${SapatDirectory.TLD}"
   }
 
   fun normalized(s: String): String? {
-    val t = s.trim()
+    val typed = s.trim()
+    val t = if (typed.equals(displayName, ignoreCase = true)) simplexName else typed
     return when {
       t.isEmpty() -> null
       t.startsWith("@") || t.startsWith("#") -> addSimplexTLD(t.substring(1).lowercase())
@@ -175,7 +178,12 @@ fun SetSimplexDomainView(
           SettingsActionItem(
             painterResource(MR.images.ic_open_in_new),
             stringResource(MR.strings.register_test_name),
-            { openBrowserAlert("https://simplex.domains/#testing", uriHandler) },
+            {
+              openBrowserAlert(
+                "https://simplex.domains/#testing", uriHandler,
+                linkLabel = if (appPlatform.isAndroid) generalGetString(MR.strings.register_test_name) else null
+              )
+            },
             textColor = MaterialTheme.colors.primary,
             iconColor = MaterialTheme.colors.primary
           )
@@ -216,7 +224,7 @@ fun SetSimplexDomainView(
         append(" ")
         withLink(LinkAnnotation.Url(SIMPLEX_DOMAINS_URL) { uriHandler.openUriCatching(SIMPLEX_DOMAINS_URL) }) {
           withStyle(SpanStyle(color = MaterialTheme.colors.primary)) {
-            append("simplex.domains")
+            append(generalGetString(MR.strings.simplex_name_register))
           }
         }
       })

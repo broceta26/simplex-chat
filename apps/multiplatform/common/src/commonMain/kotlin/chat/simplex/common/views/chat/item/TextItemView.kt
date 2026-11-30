@@ -127,6 +127,11 @@ fun segmentDisplayText(ft: FormattedText, mentions: Map<String, CIMention>?, lin
         ?: if (linkMode == SimplexLinkMode.DESCRIPTION) ft.format.linkType.description else null
       if (t != null) "$t ${ft.format.viaHosts}" else ft.text
     }
+    is Format.SimplexName -> {
+      val suffix = ".${SapatDirectory.TLD}"
+      if (ft.format.nameInfo.nameDomain.nameTLD == SimplexTLD.simplex && ft.text.endsWith(suffix, ignoreCase = true))
+        ft.text.dropLast(suffix.length) else ft.text
+    }
     is Format.Command -> ft.text
     is Format.Escape -> ""
     is Format.Markup -> ft.format.token.drawnText
@@ -418,7 +423,7 @@ fun MarkdownText (
               hasLinks = true
               val ftStyle = Format.linkStyle
               withAnnotation(tag = "SIMPLEX_NAME", annotation = i.toString()) {
-                withStyle(ftStyle) { append(ft.text) }
+                withStyle(ftStyle) { append(segmentDisplayText(ft, mentions, linkMode)) }
               }
             }
             is Format.Email -> {
@@ -680,12 +685,12 @@ private fun selectionHighlight(selectionRange: IntRange?, textLength: Int, layou
     }
   } else Modifier
 
-fun openBrowserAlert(uri: String, uriHandler: UriHandler) {
+fun openBrowserAlert(uri: String, uriHandler: UriHandler, linkLabel: String? = null) {
   val (res, err) = sanitizeUri(uri)
   if (res == null) {
     showInvalidLinkAlert(uri, err)
   } else {
-    val shownUri = displayedUri(uri)
+    val shownUri = linkLabel ?: displayedUri(uri)
     val message = if (shownUri.count() > 160) shownUri.substring(0, 159) + "…" else shownUri
     val sanitizedUri = res.second
     if (sanitizedUri == null) {

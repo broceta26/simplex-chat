@@ -372,18 +372,18 @@ private fun UserAddressLayout(
           }
 
           SectionDividerSpaced()
-          val domain = user?.profile?.contactDomain?.domain
+          val domain = user?.profile?.contactDomain
           SectionView(title = if (domain != null) generalGetString(MR.strings.your_simplex_name) else null) {
             SettingsActionItem(
               painterResource(MR.images.ic_at),
-              if (domain != null) "$domain" else generalGetString(MR.strings.get_simplex_name_beta),
+              if (domain != null) "@${domain.shortName}" else generalGetString(MR.strings.get_simplex_name_beta),
               click = {
                 ModalManager.start.showCustomModal { close ->
                   SetSimplexDomainView(
                     title = generalGetString(MR.strings.set_simplex_name),
                     footer = generalGetString(MR.strings.set_user_simplex_name_footer),
                     placeholder = "@yourname.testing",
-                    simplexName = if (domain == null) "" else "@$domain",
+                    simplexName = if (domain == null) "" else "@${domain.domain}",
                     registerBackgroundClose = true,
                     broadcastWarning = generalGetString(MR.strings.profile_update_will_be_sent_to_contacts),
                     save = { simplexDomain ->

@@ -166,7 +166,7 @@ object SapatDirectory {
 
   /** What the core resolves: a name or a code, as a contact name in the directory's top-level part. */
   fun connectTarget(input: String): String? {
-    val typed = input.trim().removePrefix("@").lowercase()
+    val typed = input.trim().removePrefix("@").lowercase().removeSuffix(".$TLD")
     // a code is shown and read in groups of three, with hyphens or spaces between them
     val s = if (typed.any { it.isDigit() } && typed.all { it.isDigit() || it == '-' || it == ' ' }) typed.filter { it.isDigit() } else typed
     val ok = Regex("^[a-z0-9][a-z0-9-]{2,31}$").matches(s)

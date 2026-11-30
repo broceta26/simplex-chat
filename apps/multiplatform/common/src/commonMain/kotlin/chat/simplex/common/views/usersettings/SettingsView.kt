@@ -237,7 +237,7 @@ fun ChatLockItem(
 }
 
 @Composable fun ContributeItem(uriHandler: UriHandler) {
-  SectionItemView({ uriHandler.openExternalLink("https://github.com/broceta26/simplex-chat#contribute") }) {
+  SectionItemView({ uriHandler.openExternalLink("https://github.com/broceta26/simplex-chat#contribute", linkLabel = "GitHub") }) {
     Icon(
       painterResource(MR.images.ic_keyboard),
       contentDescription = "GitHub",
@@ -265,7 +265,7 @@ fun ChatLockItem(
 }
 
 @Composable fun StarOnGithubItem(uriHandler: UriHandler) {
-  SectionItemView({ uriHandler.openExternalLink("https://github.com/broceta26/simplex-chat") }) {
+  SectionItemView({ uriHandler.openExternalLink("https://github.com/broceta26/simplex-chat", linkLabel = "GitHub") }) {
     Icon(
       painter = painterResource(MR.images.ic_github),
       contentDescription = "GitHub",
@@ -298,7 +298,7 @@ fun ChatLockItem(
 }
 
 @Composable fun InstallTerminalAppItem(uriHandler: UriHandler) {
-  SectionItemView({ uriHandler.openExternalLink("https://github.com/broceta26/simplex-chat") }) {
+  SectionItemView({ uriHandler.openExternalLink("https://github.com/broceta26/simplex-chat", linkLabel = "GitHub") }) {
     Icon(
       painter = painterResource(MR.images.ic_github),
       contentDescription = "GitHub",

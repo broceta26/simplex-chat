@@ -78,7 +78,7 @@ class NameAlertsTest {
   @Test
   fun knownNameExpired() = recordedAlerts("names/plan-known-expired") {
     connect("@alice.simplex")
-    assertTexts("Name expired", "alice.simplex expired on January 1, 2026. Its owner can renew it until January 1, 2099.", "Open chat", "OK")
+    assertTexts("Name expired", "alice expired on January 1, 2026. Its owner can renew it until January 1, 2099.", "Open chat", "OK")
     assertLocalChats("@2")
     press("Open chat")
     assertRequested("/_get chat @2 initial=100")
@@ -87,7 +87,7 @@ class NameAlertsTest {
   @Test
   fun ownNameExpired() = recordedAlerts("names/plan-own-expired") {
     connect("@alice.simplex")
-    assertTexts("Your name has expired", "Your name alice.simplex expired on January 1, 2026. Renew it before January 1, 2099.", "Renew", "OK")
+    assertTexts("Your name has expired", "Your name alice expired on January 1, 2026. Renew it before January 1, 2099.", "Renew", "OK")
     assertLocalChats()
     press("Renew")
     assertTexts("Open web link?", "https://simplex.domains/#testing", "Cancel", "Open")
@@ -96,7 +96,7 @@ class NameAlertsTest {
   @Test
   fun knownNameAvailable() = recordedAlerts("names/plan-known-available") {
     connect("@alice.simplex")
-    assertTexts("Name no longer registered", "alice.simplex is available for registration for \$20 for 2 years.", "Register", "Open chat", "OK")
+    assertTexts("Name no longer registered", "alice is available for registration for \$20 for 2 years.", "Register", "Open chat", "OK")
     assertLocalChats("@2")
     press("Register")
     assertTexts("Open web link?", "https://simplex.domains/#testing", "Cancel", "Open")
@@ -105,7 +105,7 @@ class NameAlertsTest {
   @Test
   fun ownNameAvailable() = recordedAlerts("names/plan-own-available") {
     connect("@alice.simplex")
-    assertTexts("Your name has expired", "Your name alice.simplex is no longer registered. It is available for registration for \$20 for 2 years.", "Re-register", "OK")
+    assertTexts("Your name has expired", "Your name alice is no longer registered. It is available for registration for \$20 for 2 years.", "Re-register", "OK")
     press("Re-register")
     assertTexts("Open web link?", "https://simplex.domains/#testing", "Cancel", "Open")
   }
@@ -113,16 +113,16 @@ class NameAlertsTest {
   @Test
   fun knownNameReserved() = recordedAlerts("names/plan-known-reserved") {
     connect("@alice.simplex")
-    assertTexts("Name not registered", "alice.simplex is reserved for community. Please contact SimpleX Chat if you are interested in using it.", "Connect to SimpleX team", "Open chat", "OK")
+    assertTexts("Name not registered", "alice is reserved for community. Please contact Shapat if you are interested in using it.", "Connect to Shapat team", "Open chat", "OK")
     assertLocalChats("@2")
-    press("Connect to SimpleX team")
+    press("Connect to Shapat team")
     assertRequested("/_connect plan 1 simplex:/a#lrdvu2d8A1GumSmoKb2krQmtKhWXq-tyGpHuM7aMwsw?h=smp6.simplex.im")
   }
 
   @Test
   fun knownNameMoved() = recordedAlerts("names/plan-known-moved") {
     connect("@alice.simplex")
-    assertTexts("cath", "@alice.simplex", "Open new chat", "Cancel")
+    assertTexts("cath", "@alice", "Open new chat", "Cancel")
     assertLocalChats("@2")
     press("Open new chat")
     assertRequested { it.startsWith("/_prepare contact 1 ") && it.contains(" domain=alice.simplex ") }
@@ -140,7 +140,7 @@ class NameAlertsTest {
   @Test
   fun nameAvailable() = recordedAlerts("names/error-available") {
     connect("@nobody.simplex")
-    assertTexts("Name not registered", "nobody.simplex is available for registration for \$20 for 2 years.", "Register", "OK")
+    assertTexts("Name not registered", "nobody is available for registration for \$20 for 2 years.", "Register", "OK")
   }
 
   @Test
@@ -152,41 +152,41 @@ class NameAlertsTest {
   @Test
   fun knownName() = recordedAlerts("names/plan-known") {
     connect("@alice.simplex")
-    assertTexts("alice", "@alice.simplex", "Open chat", "Cancel")
+    assertTexts("alice", "@alice", "Open chat", "Cancel")
     assertLocalChats("@2")
   }
 
   @Test
   fun nameMovedToKnownContact() = recordedAlerts("names/plan-moved-known") {
     connect("@alice.simplex")
-    assertTexts("cath", "@alice.simplex", "Open chat", "Cancel")
+    assertTexts("cath", "@alice", "Open chat", "Cancel")
     assertLocalChats("@3")
   }
 
   @Test
   fun nameMovedToKnownBusiness() = recordedAlerts("names/plan-moved-business") {
     connect("@alice.simplex")
-    assertTexts("cath", "@alice.simplex", "Open chat", "Cancel")
+    assertTexts("cath", "@alice", "Open chat", "Cancel")
     assertLocalChats("#1")
   }
 
   @Test
   fun nameOfOtherKindOffered() = recordedAlerts("names/plan-other-kind") {
     connect("team.simplex")
-    assertTexts("team", "#team", "1 subscriber", "You are a subscriber", "Open channel", "Connect to @team.simplex", "Cancel")
+    assertTexts("team", "#team", "1 subscriber", "You are a subscriber", "Open channel", "Connect to @team", "Cancel")
     assertLocalChats("#1")
-    press("Connect to @team.simplex")
-    assertTexts("alisa", "@team.simplex", "Open new chat", "Cancel")
+    press("Connect to @team")
+    assertTexts("alisa", "@team", "Open new chat", "Cancel")
     assertTrue(chatIds().contains("@2"))
   }
 
   @Test
   fun channelWithoutRelays() = recordedAlerts("names/plan-channel-no-relays") {
     connect("team.simplex")
-    assertTexts("team", "Channel has no active relays. Please try to join later.", "Connect to @team.simplex", "OK")
+    assertTexts("team", "Channel has no active relays. Please try to join later.", "Connect to @team", "OK")
     assertLocalChats()
-    press("Connect to @team.simplex")
-    assertTexts("Unconfirmed name", "The SimpleX name team.simplex is registered, but not added to profile. Please add it to your address or channel profile, if you are the owner.", "OK")
+    press("Connect to @team")
+    assertTexts("Unconfirmed name", "The Shapat name team is registered, but not added to profile. Please add it to your address or channel profile, if you are the owner.", "OK")
   }
 
   @Test
@@ -199,20 +199,20 @@ class NameAlertsTest {
   @Test
   fun knownNameExpiredWithoutGrace() = recordedAlerts("names/plan-known-expired-no-grace") {
     connect("@alice.simplex")
-    assertTexts("Name expired", "alice.simplex expired on January 1, 2026.", "Open chat", "OK")
+    assertTexts("Name expired", "alice expired on January 1, 2026.", "Open chat", "OK")
     assertLocalChats("@2")
   }
 
   @Test
   fun ownNameExpiredWithoutGrace() = recordedAlerts("names/plan-own-expired-no-grace") {
     connect("@alice.simplex")
-    assertTexts("Your name has expired", "Your name alice.simplex expired on January 1, 2026.", "Renew", "OK")
+    assertTexts("Your name has expired", "Your name alice expired on January 1, 2026.", "Renew", "OK")
   }
 
   @Test
   fun ownChannelNameExpired() = recordedAlerts("names/plan-own-channel-expired") {
     connect("#team.simplex")
-    assertTexts("Your name has expired", "Your name team.simplex expired on January 1, 2026. Renew it before January 1, 2099.", "Renew", "Open chat", "OK")
+    assertTexts("Your name has expired", "Your name team expired on January 1, 2026. Renew it before January 1, 2099.", "Renew", "Open chat", "OK")
     assertLocalChats("#1")
   }
 
@@ -267,8 +267,8 @@ class NameAlertsTest {
       AlertManager.shared.showInView()
       AlertManager.privacySensitive.showInView()
     }
-    press("Connect to @alice.simplex")
-    assertTexts("Connect to @alice.simplex", "alice", "@alice.simplex", "Open chat", "Cancel")
+    press("Connect to @alice")
+    assertTexts("Connect to @alice", "alice", "@alice", "Open chat", "Cancel")
     assertLocalChats("@2")
     assertEquals("alice", searchText.value.text)
     assertEquals("@alice.simplex", candidate.value)
@@ -307,7 +307,7 @@ class NameAlertsTest {
     onNode(hasSetTextAction()).performTextInput("team.simplex")
     waitUntil(timeoutMillis = 5_000) { names.all { onAllNodesWithText(it).fetchSemanticsNodes().size > shownBefore.getValue(it) } }
     assertEquals(setOf("@2", "#1"), chatIds().toSet())
-    onNodeWithText("Connect to team.simplex").assertExists()
+    onNodeWithText("Connect to team").assertExists()
   }
 
   @Test
@@ -394,7 +394,7 @@ class NameAlertsTest {
     }
     setContent {
       CompositionLocalProvider(LocalClipboardManager provides clipboard) {
-        SimplexNameView(SIMPLEX_NAME, verified) { verifications++; verification }
+        SimplexNameView("$SIMPLEX_NAME.simplex", verified) { verifications++; verification }
       }
       AlertManager.shared.showInView()
     }
@@ -448,7 +448,7 @@ class NameAlertsTest {
   private fun chatInfo(id: String): ChatInfo = ChatModel.chatsContext.chats.value.first { it.id == id }.chatInfo
 
   private companion object {
-    const val SIMPLEX_NAME = "@alice.simplex"
+    const val SIMPLEX_NAME = "@alice"
   }
 }
 

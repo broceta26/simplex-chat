@@ -186,7 +186,7 @@ fun ModalData.GroupChatInfoView(
       },
       setSimplexName = {
           ModalManager.end.showCustomModal { close ->
-            val domain = groupInfo.groupProfile.publicGroup?.publicGroupAccess?.groupDomainClaim?.shortName
+            val domain = groupInfo.groupProfile.publicGroup?.publicGroupAccess?.groupDomainClaim?.domain
             SetSimplexDomainView(
               title = generalGetString(MR.strings.set_simplex_name),
               footer = generalGetString(MR.strings.set_channel_simplex_name_footer),

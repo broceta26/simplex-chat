@@ -128,6 +128,7 @@ class SapatGatesTest {
   fun nameConnects() {
     assertEquals("@nikola.simplex", SapatDirectory.connectTarget("Nikola"))
     assertEquals("@nikola.simplex", SapatDirectory.connectTarget("@nikola "))
+    assertEquals("@nikola.simplex", SapatDirectory.connectTarget("@Nikola.Simplex "))
     assertEquals("@ana-2.simplex", SapatDirectory.connectTarget("ana-2"))
     for (bad in listOf("", "ab", "ana maria", "-ana", "ana.b")) assertEquals(null, SapatDirectory.connectTarget(bad), bad)
   }

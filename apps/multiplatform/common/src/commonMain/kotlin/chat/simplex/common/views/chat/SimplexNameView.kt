@@ -64,6 +64,7 @@ fun SimplexNameView(
     if (verifiable && chatModel.controller.appPrefs.privacyVerifySimplexNames.get() && verified == null) runVerify(manual = false)
   }
 
+  val displayName = simplexName.removeSuffix(".${SapatDirectory.TLD}")
   val clipboard = LocalClipboardManager.current
   val nameStyle = MaterialTheme.typography.body2.copy(
     color = if (verified == DomainVerification.Verified) MaterialTheme.colors.primary else MaterialTheme.colors.secondary
@@ -75,19 +76,19 @@ fun SimplexNameView(
   ) {
     when {
       showSpinner.value -> {
-        Text(simplexName, style = nameStyle)
+        Text(displayName, style = nameStyle)
         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colors.secondary)
       }
       verified == DomainVerification.Verified ->
-        SimplexNameWithIcon(simplexName, nameStyle, MR.images.ic_check_filled, MaterialTheme.colors.primary) {
-          clipboard.setText(AnnotatedString(simplexName))
+        SimplexNameWithIcon(displayName, nameStyle, MR.images.ic_check_filled, MaterialTheme.colors.primary) {
+          clipboard.setText(AnnotatedString(displayName))
           showToast(generalGetString(MR.strings.copied))
         }
-      !verifiable -> Text(simplexName, style = nameStyle)
+      !verifiable -> Text(displayName, style = nameStyle)
       verified == DomainVerification.Failed || verified == DomainVerification.Moved ->
-        SimplexNameWithIcon(simplexName, nameStyle, MR.images.ic_close, if (verified == DomainVerification.Failed) Color.Red else MaterialTheme.colors.secondary) { runVerify(manual = true) }
+        SimplexNameWithIcon(displayName, nameStyle, MR.images.ic_close, if (verified == DomainVerification.Failed) Color.Red else MaterialTheme.colors.secondary) { runVerify(manual = true) }
       else -> {
-        Text(simplexName, style = nameStyle)
+        Text(displayName, style = nameStyle)
         Text(
           stringResource(MR.strings.verify_simplex_name_action),
           color = MaterialTheme.colors.primary,
@@ -139,7 +140,7 @@ fun ContactSimplexNameView(contact: Contact, verifiable: Boolean = true) {
 fun GroupSimplexNameView(groupInfo: GroupInfo, verifiable: Boolean = true) {
   if (groupInfo.businessChat == null) {
     val access = groupInfo.groupProfile.publicGroup?.publicGroupAccess
-    val domain = access?.groupDomainClaim?.shortName
+    val domain = access?.groupDomainClaim?.domain
     if (domain != null && (groupInfo.groupDomainVerified != null || access.groupDomainClaim?.proof != null)) {
       SimplexNameView(
         simplexName = "#${domain}",
@@ -157,7 +158,7 @@ fun GroupSimplexNameView(groupInfo: GroupInfo, verifiable: Boolean = true) {
   } else {
     val businessClaim = groupInfo.businessChat?.businessDomain
     if (businessClaim != null && (groupInfo.groupDomainVerified != null || businessClaim.proof != null)) {
-      // A business presents as a contact, so the name retains its .simplex suffix; it cannot be re-verified.
+      // A business presents as a contact and cannot be re-verified.
       SimplexNameView(
         simplexName = "@${businessClaim.domain}",
         verified = groupInfo.groupDomainVerified,

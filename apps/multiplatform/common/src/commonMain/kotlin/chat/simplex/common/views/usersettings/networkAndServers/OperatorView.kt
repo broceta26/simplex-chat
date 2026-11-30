@@ -829,7 +829,8 @@ private fun ConditionsLinkView(conditionsLink: String) {
   SectionItemView {
     val uriHandler = LocalUriHandler.current
     Text(stringResource(MR.strings.operator_conditions_failed_to_load), color = MaterialTheme.colors.onBackground)
-    Text(conditionsLink, color = MaterialTheme.colors.primary, modifier = Modifier.clickable { uriHandler.openExternalLink(conditionsLink) })
+    val label = stringResource(MR.strings.operator_open_conditions)
+    Text(label, color = MaterialTheme.colors.primary, modifier = Modifier.clickable { uriHandler.openExternalLink(conditionsLink, linkLabel = label) })
   }
 }
 
@@ -864,12 +865,12 @@ fun ConditionsLinkButton() {
       ItemAction(stringResource(MR.strings.operator_open_conditions), painterResource(MR.images.ic_draft), onClick = {
         val mdUrl = "https://github.com/broceta26/simplex-chat/blob/$commit/PRIVACY.md"
         showMenu.value = false
-        uriHandler.openExternalLink(mdUrl)
+        uriHandler.openExternalLink(mdUrl, linkLabel = generalGetString(MR.strings.operator_open_conditions))
       })
       ItemAction(stringResource(MR.strings.operator_open_changes), painterResource(MR.images.ic_more_horiz), onClick = {
         val commitUrl = "https://github.com/broceta26/simplex-chat/commit/$commit"
         showMenu.value = false
-        uriHandler.openExternalLink(commitUrl)
+        uriHandler.openExternalLink(commitUrl, linkLabel = generalGetString(MR.strings.operator_open_changes))
       })
     }
     IconButton({ showMenu.value = true }) {
