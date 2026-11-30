@@ -262,7 +262,7 @@ fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animate
   }
   val directoryUserId = chatModel.currentUser.value?.userId
   LaunchedEffect(directoryUserId, chatModel.chatRunning.value) {
-    if (directoryUserId != null && chatModel.chatRunning.value == true && !stopped) {
+    if (appPlatform.isAndroid && directoryUserId != null && chatModel.chatRunning.value == true && !stopped) {
       withBGApi { SapatDirectory.ensureRegistered(chatModel.remoteHostId()) }
     }
   }

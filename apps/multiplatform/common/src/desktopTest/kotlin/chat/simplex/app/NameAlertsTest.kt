@@ -146,7 +146,7 @@ class NameAlertsTest {
   @Test
   fun nameNotRegistered() = recordedAlerts("names/error-not-registered") {
     connect("acme.simplex")
-    assertTexts("Name not registered", "This SimpleX name is not registered. Please check the name.", "OK")
+    assertTexts("Name not registered", "This Shapat name is not registered. Please check the name.", "OK")
   }
 
   @Test
@@ -346,7 +346,7 @@ class NameAlertsTest {
   fun failedVerificationShowsReason() = simplexName(DomainVerification.Failed, DomainVerification.Failed to "the name does not resolve to the contact's address") { verifications, _ ->
     onNodeWithText(SIMPLEX_NAME).performClick()
     waitUntil(timeoutMillis = 5_000) { verifications() == 1 && AlertManager.shared.hasAlertsShown() }
-    onNodeWithText("SimpleX name not verified").assertExists()
+    onNodeWithText("Shapat name not verified").assertExists()
     onNodeWithText("the name does not resolve to the contact's address").assertExists()
   }
 
