@@ -20,7 +20,7 @@ operatorSimpleXChat =
       operatorTag = Just OTSimplex,
       tradeName = "Shapat",
       legalName = Just "Balkan Bug LLC",
-      serverDomains = ["148.251.84.251"],
+      serverDomains = ["smp1.shapat.app", "smp2.shapat.app", "148.251.84.251"],
       conditionsAcceptance = CAAccepted Nothing True,
       enabled = True,
       smpRoles = allRoles,
@@ -41,17 +41,22 @@ operatorFlux =
       xftpRoles = allRoles
     }
 
--- Shapat runs only its own relays. If a relay is removed here, keep its address in
--- allPresetServers, or short links created on it stop working.
 allPresetServers :: NonEmpty SMPServer
-allPresetServers = enabledSimplexChatSMPServers
+allPresetServers = enabledSimplexChatSMPServers <> [legacySapatSMPServer]
+
+legacySapatSMPServer :: SMPServer
+legacySapatSMPServer =
+  "smp://6_z0AN7yeIfoZtFI1mCwiVYPOwHHcmpbTw9SdFrjrKc=@148.251.84.251:5223"
 
 simplexChatSMPServers :: [NewUserServer 'PSMP]
 simplexChatSMPServers = map (presetServer' True) (L.toList enabledSimplexChatSMPServers)
 
 enabledSimplexChatSMPServers :: NonEmpty SMPServer
 enabledSimplexChatSMPServers =
-  ["smp://6_z0AN7yeIfoZtFI1mCwiVYPOwHHcmpbTw9SdFrjrKc=@148.251.84.251:5223"]
+  -- Keep the IP as a secondary host so proxy selection excludes this relay for old IP queues.
+  [ "smp://6_z0AN7yeIfoZtFI1mCwiVYPOwHHcmpbTw9SdFrjrKc=@smp1.shapat.app,148.251.84.251:5223",
+    "smp://1xRX9ZAtiZcXBMrhXijZDtiYiZYNLVjBkyBHhe3KGwQ=@smp2.shapat.app:5223"
+  ]
 
 sapatXFTPServers :: [NewUserServer 'PXFTP]
 sapatXFTPServers =

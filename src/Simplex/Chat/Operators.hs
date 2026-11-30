@@ -428,7 +428,18 @@ updatedUserServers (presetOp_, UserOperatorServers {operator, smpServers, xftpSe
               presetHosts :: Set TransportHost
               presetHosts = foldMap' (S.fromList . L.toList . srvHost) presetSrvs
               userServer :: NewUserServer p -> AUserServer p
-              userServer srv@UserServer {server} = maybe (AUS SDBNew srv) (AUS SDBStored) (M.lookup server storedSrvs)
+              userServer srv@UserServer {server} =
+                maybe (AUS SDBNew srv) (AUS SDBStored) $ M.lookup server storedSrvs <|> renamedIPServer server
+              -- Replace a preset IP row in place when the same relay adds a primary DNS name.
+              -- Queue addresses are stored separately and can still use the IP.
+              renamedIPServer :: ProtoServerWithAuth p -> Maybe (UserServer p)
+              renamedIPServer server@(ProtoServerWithAuth addr@ProtocolServer {host = [THDomainName _, ip@THIPv4 {}]} auth)
+                | not (any (\UserServer {server = s} -> s == oldAddress) presetSrvs) = do
+                    old@UserServer {preset = True} <- M.lookup oldAddress storedSrvs
+                    pure old {server}
+                where
+                  oldAddress = ProtoServerWithAuth (addr {host = [ip]}) auth
+              renamedIPServer _ = Nothing
           updatedRelays :: [UserChatRelay] -> [AUserChatRelay]
           updatedRelays relays = map userRelay presetRelays <> storedRelays (filter customRelay relays)
             where

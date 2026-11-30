@@ -24,7 +24,6 @@ import Simplex.Chat.Operators
 import Simplex.Chat.Operators.Presets
 import Simplex.Chat.Protocol (RelayProfile (..), mkRelayProfile)
 import Simplex.Chat.Types
-import Simplex.FileTransfer.Client.Presets (defaultXFTPServers)
 import Simplex.Messaging.Agent.Env.SQLite (ServerCfg (..), ServerRoles (..), allRoles)
 import Simplex.Messaging.Agent.Store.Entity
 import Simplex.Messaging.Encoding.String
@@ -59,8 +58,8 @@ validateServersTest = describe "validate user servers" $ do
     validateUserServers [invalidNoStorage] [] `shouldBe` ([USEStorageMissing aSMP Nothing], [])
   it "should fail with duplicate host" $ do
     validateUserServers [invalidDuplicateSrv] []
-      `shouldBe` ( [ USEDuplicateServer aSMP "smp://0YuTwO05YJWS8rkjn9eLJDjQhFKvIYd8d4xG8X1blIU=@smp8.simplex.im,beccx4yfxxbvyhqypaavemqurytl6hozr47wfc7uuecacjqdvwpw2xid.onion" "smp8.simplex.im",
-                     USEDuplicateServer aSMP "smp://abcd@smp8.simplex.im" "smp8.simplex.im"
+      `shouldBe` ( [ USEDuplicateServer aSMP "smp://1xRX9ZAtiZcXBMrhXijZDtiYiZYNLVjBkyBHhe3KGwQ=@smp2.shapat.app:5223" "smp2.shapat.app",
+                     USEDuplicateServer aSMP "smp://abcd@smp2.shapat.app" "smp2.shapat.app"
                    ],
                    []
                  )
@@ -84,40 +83,57 @@ updatedServersTest = describe "validate user servers" $ do
   it "adding preset operators on first start" $ do
     let ops' :: [(Maybe PresetOperator, Maybe AServerOperator)] =
           updatedServerOperators operators []
-    length ops' `shouldBe` 2
+    length ops' `shouldBe` 1
     all addedPreset ops' `shouldBe` True
     let ops'' :: [(Maybe PresetOperator, Maybe ServerOperator)] =
           saveOps ops' -- mock getUpdateServerOperators
     uss <- groupByOperator' (ops'', [], [], []) -- no stored servers or relays
-    length uss `shouldBe` 3
-    [op1, op2, op3] <- pure $ map updatedUserServers uss
-    [p1, p2] <- pure operators -- presets
-    sameServers p1 op1
-    sameRelays p1 op1
-    sameServers p2 op2
-    sameRelays p2 op2
-    null (servers' SPSMP op3) `shouldBe` True
-    null (servers' SPXFTP op3) `shouldBe` True
-    null (chatRelays' op3) `shouldBe` True
+    [shapat, custom] <- pure $ map updatedUserServers uss
+    sameServers (L.head operators) shapat
+    sameRelays (L.head operators) shapat
+    null (servers' SPSMP custom) `shouldBe` True
+    null (servers' SPXFTP custom) `shouldBe` True
+    null (chatRelays' custom) `shouldBe` True
   it "adding preset operators and assigning servers to operator for existing users" $ do
     let ops' = updatedServerOperators operators []
         ops'' = saveOps ops'
     uss <-
       groupByOperator'
         ( ops'',
-          saveSrvs $ take 3 simplexChatSMPServers <> [newUserServer "smp://abcd@smp.example.im"],
-          saveSrvs $ map (presetServer True) $ L.take 3 defaultXFTPServers,
-          saveRelays $ take 2 simplexChatRelays <> [newChatRelay (mkRelayProfile "custom_relay" Nothing) ["example.im"] customRelayAddr]
+          saveSrvs $ simplexChatSMPServers <> [newUserServer "smp://abcd@smp.example.im"],
+          saveSrvs sapatXFTPServers,
+          saveRelays [newChatRelay (mkRelayProfile "custom_relay" Nothing) ["example.im"] customRelayAddr]
         )
-    [op1, op2, op3] <- pure $ map updatedUserServers uss
-    [p1, p2] <- pure operators -- presets
-    sameServers p1 op1
-    sameRelays p1 op1
-    sameServers p2 op2
-    sameRelays p2 op2
-    map srvHost' (servers' SPSMP op3) `shouldBe` [["smp.example.im"]]
-    null (servers' SPXFTP op3) `shouldBe` True
-    map relayName' (chatRelays' op3) `shouldBe` ["custom_relay"]
+    [shapat, custom] <- pure $ map updatedUserServers uss
+    sameServers (L.head operators) shapat
+    sameRelays (L.head operators) shapat
+    map srvHost' (servers' SPSMP custom) `shouldBe` [["smp.example.im"]]
+    null (servers' SPXFTP custom) `shouldBe` True
+    map relayName' (chatRelays' custom) `shouldBe` ["custom_relay"]
+  it "reuses the domain presets on restart after upgrading from the IP preset" $ do
+    let oldOp = operatorSimpleXChat {operatorId = DBEntityId 1, serverDomains = ["148.251.84.251"]}
+    [(Just presetOp, Just (ASO SDBStored op))] <- pure $ updatedServerOperators operators [oldOp]
+    let ops = [(Just presetOp, Just op)]
+        legacy = presetServer' True legacySapatSMPServer
+    [shapat, custom] <- groupByOperator' (ops, saveSrvs [legacy], saveSrvs sapatXFTPServers, [])
+    map srvHost (servers' SPSMP (snd shapat)) `shouldBe` [["148.251.84.251"]]
+    null (servers' SPSMP (snd custom)) `shouldBe` True
+    let upgraded = updatedUserServers shapat
+    persisted :: [UserServer 'PSMP] <- case servers' SPSMP upgraded of
+      [AUS SDBStored first, AUS SDBNew secondRelay] -> do
+        serverId first `shouldBe` DBEntityId 1
+        srvHost first `shouldBe` ["smp1.shapat.app", "148.251.84.251"]
+        srvHost secondRelay `shouldBe` ["smp2.shapat.app"]
+        pure [first, secondRelay {serverId = DBEntityId 2}]
+      srvs -> fail $ "expected the IP preset to be updated and smp2 inserted, got: " <> show srvs
+    [shapat', custom'] <- groupByOperator' (ops, persisted, saveSrvs sapatXFTPServers, [])
+    case servers' SPSMP (updatedUserServers shapat') of
+      [AUS SDBStored first, AUS SDBStored secondRelay] ->
+        map srvHost [first, secondRelay] `shouldBe` [["smp1.shapat.app", "148.251.84.251"], ["smp2.shapat.app"]]
+      srvs -> expectationFailure $ "expected both domain presets to be reused, got: " <> show srvs
+    null (servers' SPSMP (snd custom')) `shouldBe` True
+    let cfgs = agentServerCfgs SPSMP (operatorDomains [op]) (legacy : simplexChatSMPServers)
+    map (\ServerCfg {operator} -> operator) cfgs `shouldBe` [Just 1, Just 1, Just 1]
   where
     addedPreset = \case
       (Just PresetOperator {operator = Just op}, Just (ASO SDBNew op')) -> operatorTag op == operatorTag op'
@@ -200,9 +216,9 @@ perServerRolesTest = describe "per-server roles" $ do
     -- host matches no operator domain -> self-hosted
     selfHostedSMP :: ServerRolesOverride -> NewUserServer 'PSMP
     selfHostedSMP r = (newUserServer "smp://abcd@self.example.com" :: NewUserServer 'PSMP) {roles = r}
-    -- host matches operator domain simplex.im
+    -- host matches a Shapat operator domain
     opMatchedSMP :: ServerRolesOverride -> NewUserServer 'PSMP
-    opMatchedSMP r = (newUserServer "smp://abcd@smp8.simplex.im" :: NewUserServer 'PSMP) {roles = r}
+    opMatchedSMP r = (newUserServer "smp://abcd@smp2.shapat.app" :: NewUserServer 'PSMP) {roles = r}
     selfHostedUser :: ServerRolesOverride -> UpdatedUserOperatorServers
     selfHostedUser r =
       UpdatedUserOperatorServers
@@ -225,8 +241,8 @@ valid =
   UpdatedUserOperatorServers
     { operator = Just operatorSimpleXChat {operatorId = DBEntityId 1},
       smpServers = map (AUS SDBNew) simplexChatSMPServers,
-      xftpServers = map (AUS SDBNew . presetServer True) $ L.toList defaultXFTPServers,
-      chatRelays = map (AUCR SDBNew) simplexChatRelays
+      xftpServers = map (AUS SDBNew) sapatXFTPServers,
+      chatRelays = [AUCR SDBNew $ presetChatRelay True (mkRelayProfile "chat_relay_4" Nothing) ["example.im"] duplicateAddr]
     }
 
 invalidNoServers :: UpdatedUserOperatorServers
@@ -253,7 +269,7 @@ invalidNoStorage =
 invalidDuplicateSrv :: UpdatedUserOperatorServers
 invalidDuplicateSrv =
   (valid :: UpdatedUserOperatorServers)
-    { smpServers = map (AUS SDBNew) $ simplexChatSMPServers <> [presetServer True "smp://abcd@smp8.simplex.im"]
+    { smpServers = map (AUS SDBNew) $ simplexChatSMPServers <> [presetServer True "smp://abcd@smp2.shapat.app"]
     }
 
 invalidNoChatRelays :: UpdatedUserOperatorServers
@@ -262,13 +278,13 @@ invalidNoChatRelays = (valid :: UpdatedUserOperatorServers) {chatRelays = []}
 duplicateChatRelayName :: UpdatedUserOperatorServers
 duplicateChatRelayName =
   (valid :: UpdatedUserOperatorServers)
-    { chatRelays = map (AUCR SDBNew) $ simplexChatRelays <> [presetChatRelay True (mkRelayProfile "chat_relay_1" Nothing) ["simplex.im"] (either error id $ strDecode "https://smp444.simplex.im/r#Pz9qz7ZVljMofoRxiDDpL_w2DZSazK8IgafxqnWKv6Y")]
+    { chatRelays = chatRelays' valid <> [AUCR SDBNew $ presetChatRelay True (mkRelayProfile "chat_relay_4" Nothing) ["example.im"] (either error id $ strDecode "https://smp444.simplex.im/r#Pz9qz7ZVljMofoRxiDDpL_w2DZSazK8IgafxqnWKv6Y")]
     }
 
 invalidDuplicateChatRelayAddress :: UpdatedUserOperatorServers
 invalidDuplicateChatRelayAddress =
   (valid :: UpdatedUserOperatorServers)
-    { chatRelays = map (AUCR SDBNew) $ simplexChatRelays <> [presetChatRelay True (mkRelayProfile "chat_relay_4" Nothing) ["simplex.im"] duplicateAddr]
+    { chatRelays = AUCR SDBNew (presetChatRelay True (mkRelayProfile "SimpleX Chat Relay 2" Nothing) ["example.im"] duplicateAddr) : chatRelays' valid
     }
 
 duplicateAddr :: ShortLinkContact

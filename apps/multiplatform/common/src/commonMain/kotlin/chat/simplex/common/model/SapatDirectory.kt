@@ -21,7 +21,7 @@ import javax.net.ssl.*
 // Both resolve to the profile's contact address; a contact request still needs the owner's approval.
 // The API certificate is pinned, so only our directory gets the token.
 object SapatDirectory {
-  private const val API = "https://148.251.84.251:5224/api/v1/"
+  private const val API = "https://dir.shapat.app:5224/api/v1/"
   private const val CERT_SHA256 = "A1163DA99BC420B89569B67E9030C825AEBF45EB6B1321E7549C9465943DF386"
   private const val HEARTBEAT_EVERY_MS = 24 * 3600 * 1000L
   const val TLD = "simplex"

@@ -85,7 +85,7 @@ defaultChatConfig =
               [ PresetOperator
                   { operator = Just operatorSimpleXChat,
                     smp = simplexChatSMPServers,
-                    useSMP = 1,
+                    useSMP = 2,
                     xftp = sapatXFTPServers,
                     useXFTP = 1,
                     chatRelays = simplexChatRelays,
@@ -95,10 +95,9 @@ defaultChatConfig =
             ntf = _defaultNtfServers,
             netCfg = defaultNetworkConfig
           },
-      -- please note: if these servers are changed, this option needs to be split to two,
-      -- to have a different set of servers on the receiving end and on the sending end.
-      -- To preserve backward compatibility receiving end should update before the sending.
-      shortLinkPresetServers = allPresetServers,
+      -- Expand existing IP-only short links and include full addresses in links on the new
+      -- relays so older clients can open them.
+      shortLinkPresetServers = [legacySapatSMPServer],
       presetDomains = [],
       tbqSize = 1024,
       maxChats = 5000,
