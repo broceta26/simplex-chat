@@ -49,7 +49,11 @@ legacySapatSMPServer =
   "smp://6_z0AN7yeIfoZtFI1mCwiVYPOwHHcmpbTw9SdFrjrKc=@148.251.84.251:5223"
 
 simplexChatSMPServers :: [NewUserServer 'PSMP]
-simplexChatSMPServers = map (presetServer' True) (L.toList enabledSimplexChatSMPServers)
+simplexChatSMPServers = zipWith srv [emptyServerRolesOverride, noNames] (L.toList enabledSimplexChatSMPServers)
+  where
+    srv r s = (presetServer' True s :: NewUserServer 'PSMP) {roles = r}
+    -- smp2 has no [NAMES] resolver: the directory is reachable only from smp1.
+    noNames = ServerRolesOverride {storage = Nothing, proxy = Nothing, names = Just False}
 
 enabledSimplexChatSMPServers :: NonEmpty SMPServer
 enabledSimplexChatSMPServers =
