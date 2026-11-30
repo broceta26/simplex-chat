@@ -32,10 +32,11 @@ fun SapatIdentityView() {
   val clipboard = LocalClipboardManager.current
 
   LaunchedEffect(Unit) {
-    if (entry == null) {
-      busy = true
-      entry = SapatDirectory.ensureRegistered(chatModel.remoteHostId())
+    busy = true
+    try {
+      entry = SapatDirectory.ensureRegistered(chatModel.remoteHostId(), refresh = true)
       nameText = entry?.name ?: ""
+    } finally {
       busy = false
     }
   }
@@ -52,6 +53,11 @@ fun SapatIdentityView() {
       } catch (e: Exception) {
         AlertManager.shared.showAlertMsg(generalGetString(MR.strings.sapat_error), e.message)
       } finally {
+        val saved = SapatDirectory.entry(userId)
+        if (saved != entry) {
+          entry = saved
+          nameText = saved?.name ?: ""
+        }
         busy = false
       }
     }

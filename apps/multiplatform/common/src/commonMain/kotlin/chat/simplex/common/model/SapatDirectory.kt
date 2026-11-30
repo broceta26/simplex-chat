@@ -5,6 +5,7 @@ import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.Log
 import chat.simplex.common.platform.TAG
 import chat.simplex.common.platform.chatModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,7 +57,7 @@ object SapatDirectory {
   fun wantsClaim(userId: Long): Boolean = userId.toString() in claims()
   fun clearClaim(userId: Long) = appPrefs.sapatClaimName.set((claims() - userId.toString()).joinToString(",").ifEmpty { null })
 
-  class DirectoryError(val error: String) : Exception(error)
+  class DirectoryError(val error: String, val status: Int? = null) : Exception(error)
 
   private val json = Json { ignoreUnknownKeys = true }
 
@@ -80,20 +81,31 @@ object SapatDirectory {
     val all = entries()
     all.remove(userId.toString())
     appPrefs.sapatDirectory.set(json.encodeToString(all))
+    saved.value += 1
   }
 
   private val registering = Mutex()
 
   /** Registers the current profile once, keeps its address up to date and sends the daily heartbeat. */
-  suspend fun ensureRegistered(rh: Long?): Entry? = registering.withLock {
+  suspend fun ensureRegistered(rh: Long?, refresh: Boolean = false): Entry? = registering.withLock {
     val userId = chatModel.currentUser.value?.userId ?: return@withLock null
     val address = currentAddress(rh) ?: return@withLock null
     val existing = entry(userId)
     try {
-      registerOrRefresh(userId, address, existing).also { claimName(rh, userId, it.name) }
+      val updated = when {
+        existing == null -> register(userId, address)
+        existing.address != address -> update(rh, userId, "address", buildJsonObject { put("address", address) }, address = address)
+        refresh || System.currentTimeMillis() - existing.checkedAt > HEARTBEAT_EVERY_MS ->
+          update(rh, userId, "heartbeat", buildJsonObject { }, address = address)
+        else -> existing
+      }
+      claimName(rh, userId, updated.name)
+      updated
+    } catch (e: CancellationException) {
+      throw e
     } catch (e: Exception) {
       Log.e(TAG, "SapatDirectory.ensureRegistered: ${e.message}")
-      existing
+      entry(userId)
     }
   }
 
@@ -115,29 +127,16 @@ object SapatDirectory {
     }
   }
 
-  private suspend fun registerOrRefresh(userId: Long, address: String, existing: Entry?): Entry = when {
-    existing == null -> {
-      val r = post("register", buildJsonObject { put("address", address) }, null)
-      fromStatus(r, r["token"]!!.jsonPrimitive.content, address).also { save(userId, it) }
-    }
-    existing.address != address -> {
-      val r = post("address", buildJsonObject { put("address", address) }, existing.token)
-      fromStatus(r, existing.token, address, existing.chosen).also { save(userId, it) }
-    }
-    System.currentTimeMillis() - existing.checkedAt > HEARTBEAT_EVERY_MS -> {
-      val r = post("heartbeat", buildJsonObject { }, existing.token)
-      fromStatus(r, existing.token, address, existing.chosen).also { save(userId, it) }
-    }
-    else -> existing
+  private suspend fun register(userId: Long, address: String): Entry {
+    val r = post("register", buildJsonObject { put("address", address) }, null)
+    return fromStatus(r, r["token"]!!.jsonPrimitive.content, address).also { save(userId, it) }
   }
 
   suspend fun setName(userId: Long, name: String): Entry? = registering.withLock {
     val rh = chatModel.remoteHostId()
     if (chatModel.currentUser.value?.userId != userId) throw DirectoryError("noProfile")
     val normalized = name.trim().lowercase()
-    val existing = entry(userId)
-    val updated = if (existing != null && existing.chosen && existing.name == normalized) existing
-      else update(userId, "name", buildJsonObject { put("name", normalized) }, chosen = true)
+    val updated = update(rh, userId, "name", buildJsonObject { put("name", normalized) }, chosen = true)
 
     claimName(rh, userId, updated.name)
     val user = chatModel.currentUser.value?.takeIf { it.userId == userId && it.remoteHostId == rh }
@@ -155,13 +154,45 @@ object SapatDirectory {
     updated
   }
 
-  suspend fun reserveName(userId: Long): Entry = update(userId, "reserve", buildJsonObject { })
-  suspend fun newCode(userId: Long): Entry = update(userId, "rotate", buildJsonObject { })
+  suspend fun reserveName(userId: Long): Entry = registering.withLock {
+    update(chatModel.remoteHostId(), userId, "reserve", buildJsonObject { })
+  }
 
-  private suspend fun update(userId: Long, op: String, body: JsonObject, chosen: Boolean = false): Entry {
-    val e = entry(userId) ?: throw DirectoryError("noProfile")
-    val r = post(op, body, e.token)
-    return fromStatus(r, e.token, e.address, chosen || e.chosen).also { save(userId, it) }
+  suspend fun newCode(userId: Long): Entry = registering.withLock {
+    update(chatModel.remoteHostId(), userId, "rotate", buildJsonObject { })
+  }
+
+  private suspend fun update(rh: Long?, userId: Long, op: String, body: JsonObject, chosen: Boolean = false, address: String? = null): Entry {
+    val existing = entry(userId) ?: throw DirectoryError("noProfile")
+    val updatedAddress = address ?: existing.address
+
+    suspend fun send(e: Entry): Entry {
+      val r = try {
+        post(op, body, e.token)
+      } catch (err: DirectoryError) {
+        if (err.status == 404 && err.error == "noProfile") forget(userId)
+        throw err
+      }
+      return fromStatus(r, e.token, updatedAddress ?: e.address, chosen || e.chosen).also { save(userId, it) }
+    }
+
+    return try {
+      send(existing)
+    } catch (err: DirectoryError) {
+      if (err.status != 404 || err.error != "noProfile") throw err
+      val registrationAddress = updatedAddress ?: run {
+        val user = chatModel.currentUser.value
+        if (user?.userId != userId || user.remoteHostId != rh) throw err
+        currentAddress(rh) ?: throw err
+      }
+      val registered = register(userId, registrationAddress)
+      if (op == "address" || op == "heartbeat") return registered
+      try {
+        send(registered)
+      } finally {
+        claimName(rh, userId, entry(userId)?.name)
+      }
+    }
   }
 
   /** What the core resolves: a name or a code, as a contact name in the directory's top-level part. */
@@ -228,7 +259,7 @@ object SapatDirectory {
     val code = conn.responseCode
     val text = (if (code < 400) conn.inputStream else conn.errorStream)?.use { it.readBytes().decodeToString() } ?: "{}"
     val obj = runCatching { json.parseToJsonElement(text).jsonObject }.getOrElse { JsonObject(emptyMap()) }
-    if (code >= 400) throw DirectoryError(obj["error"]?.jsonPrimitive?.contentOrNull ?: "http$code")
+    if (code >= 400) throw DirectoryError(obj["error"]?.jsonPrimitive?.contentOrNull ?: "http$code", status = code)
     obj
   }
 
