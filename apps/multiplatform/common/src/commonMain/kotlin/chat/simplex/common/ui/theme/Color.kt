@@ -32,5 +32,9 @@ val WarningYellow = Color(255, 192, 0, 255)
 val FileLight = Color(191, 194, 199, 255)
 val FileDark = Color(94, 94, 98, 255)
 
-val MenuTextColor: Color @Composable get () = if (isInDarkTheme()) LocalContentColor.current.copy(alpha = 0.8f) else Color.Black
+// onSurface, not LocalContentColor: Material picks the menu's content colour by matching the surface against
+// the other palette roles, and the terminal palette's surface equals its secondaryVariant (content colour onSecondary, dark).
+val MenuTextColor: Color @Composable get () = if (isInDarkTheme()) MaterialTheme.colors.onSurface.copy(alpha = 0.8f) else Color.Black
+// destructive menu items (delete, moderate, cancel): the palette's error colour, readable on its own surface
+val MenuDangerColor: Color @Composable get () = MaterialTheme.colors.error
 val NoteFolderIconColor: Color @Composable get() = MaterialTheme.appColors.primaryVariant2

@@ -856,7 +856,7 @@ fun CancelFileItemAction(
       showMenu.value = false
       cancelFileAlertDialog(fileId, cancelFile = cancelFile, cancelAction = cancelAction)
     },
-    color = Color.Red
+    color = MenuDangerColor
   )
 }
 
@@ -923,7 +923,7 @@ fun DeleteItemAction(
         deleteMessageAlertDialog(cItem, questionText, cInfo, deleteMessage = deleteMessage)
       }
     },
-    color = Color.Red
+    color = MenuDangerColor
   )
 }
 
@@ -941,7 +941,7 @@ fun ModerateItemAction(
       showMenu.value = false
       moderateMessageAlertDialog(cItem, questionText, deleteMessage = deleteMessage)
     },
-    color = Color.Red
+    color = MenuDangerColor
   )
 }
 
@@ -1050,7 +1050,7 @@ private fun ReportItemAction(
       )
       showMenu.value = false
     },
-    color = Color.Red
+    color = MenuDangerColor
   )
 }
 
