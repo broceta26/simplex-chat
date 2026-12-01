@@ -13,6 +13,7 @@ export const T = {
     "/povezi – poveži svoj Signal nalog\n" +
     "/status – stanje veze\n" +
     "/odvezi – prekini vezu sa Signal-om i obriši razgovore mosta\n" +
+    "/pisi +38164… ili /pisi Ime – otvori razgovor sa nekim na Signal-u\n" +
     "/pozovi Ime – pozivnica za prijatelja (samo administrator)",
   alreadyLinked: (acc: string) => `Već si povezan sa Signal nalogom ${acc}. Ako želiš ponovo da povežeš, prvo pošalji /odvezi.`,
   linkInProgress: "Povezivanje je već u toku. Skeniraj QR kod koji sam poslao. Ako ne uspe, za par minuta pošalji /povezi ponovo.",
@@ -38,6 +39,13 @@ export const T = {
     `Nova poruka sa Signal-a od: ${name}.\nDodirni link da otvoriš razgovor sa ${name} ovde (poruka čeka):\n${link}`,
   reopenContact: (name: string, link: string) =>
     `${name} ti ponovo piše sa Signal-a, a razgovor je bio obrisan. Dodirni link da ga otvoriš:\n${link}`,
+  writeUsage: "Napiši broj ili ime sa Signal-a, na primer: /pisi +381641234567 ili /pisi Marko",
+  writeNotOnSignal: (n: string) => `Broj ${n} nije na Signal-u (ili je pogrešno upisan).`,
+  writeNoMatch: (q: string) => `Među tvojim Signal kontaktima nema „${q}”. Probaj deo imena ili broj telefona (/pisi +381…).`,
+  writeMany: (names: string[], total: number) =>
+    `Više kontakata odgovara (${total}):\n${names.join("\n")}\nNapiši tačnije ime ili broj.`,
+  writeOpen: (name: string, link: string) => `Dodirni link da otvoriš razgovor sa ${name} (Signal) ovde u Shapat-u:\n${link}`,
+  writeExists: (name: string) => `Razgovor „${name} · Signal” već postoji u tvojoj listi razgovora. Piši tamo.`,
   inviteOnlyAdmin: "Samo administrator može da pravi pozivnice.",
   inviteUsage: "Napiši ime prijatelja, na primer: /pozovi Marko",
   inviteCreated: (name: string, link: string) =>

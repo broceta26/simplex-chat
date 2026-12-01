@@ -293,7 +293,7 @@ export class Bridge {
 
   private async onCommand(f: Friend, text: string) {
     const [cmd0, ...rest] = text.split(/\s+/);
-    const cmd = cmd0.toLowerCase().replace(/^\//, "").replace("ž", "z");
+    const cmd = cmd0.toLowerCase().replace(/^\//, "").replace("ž", "z").replace("š", "s");
     try {
       switch (cmd) {
         case "povezi":
@@ -304,6 +304,8 @@ export class Bridge {
           return await this.cmdUnlink(f);
         case "pozovi":
           return await this.cmdInvite(f, rest.join(" ").trim());
+        case "pisi":
+          return await this.cmdWrite(f, rest.join(" ").trim());
         default:
           return await this.toFriend(f, T.help);
       }
@@ -393,6 +395,51 @@ export class Bridge {
     const r = await this.chat.createInvitation(this.controlUserId);
     this.store.addInvite(r.connId, "friend", null, r.link);
     await this.toFriend(f, T.inviteCreated(name, r.link));
+  }
+
+  /** /pisi +381... or /pisi Ime: open a conversation with a Signal contact before they write first. */
+  private async cmdWrite(f: Friend, q: string) {
+    if (!f.signal_account) return this.toFriend(f, T.notLinked);
+    if (!q) return this.toFriend(f, T.writeUsage);
+    let peerId: string;
+    let peerName: string;
+    const digits = q.replace(/[\s\-\/().]/g, "");
+    if (/^(\+|00|0)\d{6,}$/.test(digits)) {
+      const number = digits.startsWith("+") ? digits : digits.startsWith("00") ? `+${digits.slice(2)}` : `+381${digits.slice(1)}`;
+      const r = await this.signal.request("getUserStatus", { account: f.signal_account, recipient: [number] });
+      const st = Array.isArray(r) ? r[0] : null;
+      if (!st?.isRegistered || !st.uuid) return this.toFriend(f, T.writeNotOnSignal(number));
+      peerId = st.uuid;
+      peerName = (await this.lookupName(f.signal_account, peerId)) || number;
+    } else {
+      const all: any[] = (await this.signal.request("listContacts", { account: f.signal_account })) || [];
+      const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "dj").toLowerCase();
+      const needle = fold(q);
+      const named = all
+        .filter((c) => c.uuid && c.uuid !== f.signal_aci && !c.isBlocked)
+        .map((c) => ({ c, name: contactLabel(c) }))
+        .filter((x) => x.name);
+      const exact = named.filter((x) => fold(x.name) === needle);
+      const hits = exact.length ? exact : named.filter((x) => fold(x.name).includes(needle));
+      if (!hits.length) return this.toFriend(f, T.writeNoMatch(q));
+      if (hits.length > 1)
+        return this.toFriend(f, T.writeMany(hits.slice(0, 10).map((x) => `${x.name}${x.c.number ? ` (${x.c.number})` : ""}`), hits.length));
+      peerId = hits[0].c.uuid;
+      peerName = hits[0].name;
+    }
+    if (peerId === f.signal_aci) return this.toFriend(f, T.writeNoMatch(q));
+    await this.withLock(`${f.id}:${peerId}`, async () => {
+      const b = this.store.bridge(f.id, peerId);
+      if (!b) {
+        await this.createBridge(f, peerId, peerName, "outgoing");
+      } else if (b.contact_id) {
+        await this.toFriend(f, T.writeExists(b.peer_name));
+      } else {
+        const inv = this.store.inviteForBridge(b.id);
+        if (inv) await this.toFriend(f, T.writeOpen(b.peer_name, inv.link));
+        else await this.inviteFriend(f, b, "outgoing");
+      }
+    });
   }
 
   // ---------- Signal side ----------
@@ -485,7 +532,7 @@ export class Bridge {
         const q = this.queues.get(b.id) || [];
         if (q.length < MAX_QUEUE) q.push(msg);
         this.queues.set(b.id, q);
-        if (!this.store.inviteForBridge(b.id)) await this.inviteFriend(f, b, true);
+        if (!this.store.inviteForBridge(b.id)) await this.inviteFriend(f, b, "reopen");
       }
     });
   }
@@ -500,7 +547,7 @@ export class Bridge {
     }
   }
 
-  private async createBridge(f: Friend, peerId: string, peerName: string): Promise<BridgeRow> {
+  private async createBridge(f: Friend, peerId: string, peerName: string, why: InviteWhy = "new"): Promise<BridgeRow> {
     const base = `${peerName.slice(0, 40).trim()} · Signal`;
     let user: any = null;
     for (let i = 1; i < 20 && !user; i++) {
@@ -522,14 +569,15 @@ export class Bridge {
     await this.chat.setChatItemTTL(user.userId, config.chatItemTTL);
     const b = this.store.addBridge(f.id, peerId, peerName, user.userId);
     log(`Novi Signal kontakt za korisnika ${f.id}: profil ${user.userId}`);
-    await this.inviteFriend(f, b, false);
+    await this.inviteFriend(f, b, why);
     return b;
   }
 
-  private async inviteFriend(f: Friend, b: BridgeRow, reopen: boolean) {
+  private async inviteFriend(f: Friend, b: BridgeRow, why: InviteWhy) {
     const r = await this.chat.createInvitation(b.user_id);
     this.store.addInvite(r.connId, "bridge", b.id, r.link);
-    await this.toFriend(f, reopen ? T.reopenContact(b.peer_name, r.link) : T.newContact(b.peer_name, r.link));
+    const text = why === "reopen" ? T.reopenContact : why === "outgoing" ? T.writeOpen : T.newContact;
+    await this.toFriend(f, text(b.peer_name, r.link));
   }
 
   private async flushQueue(b: BridgeRow) {
@@ -565,4 +613,12 @@ export class Bridge {
 function short(s: string, n: number) {
   s = String(s).replace(/\s+/g, " ");
   return s.length > n ? s.slice(0, n - 1) + "…" : s;
+}
+
+type InviteWhy = "new" | "reopen" | "outgoing";
+
+function contactLabel(c: any): string {
+  const profile = [c.profile?.givenName, c.profile?.familyName].filter(Boolean).join(" ");
+  const given = [c.givenName, c.familyName].filter(Boolean).join(" ");
+  return (c.name || c.nickName || given || profile || "").trim();
 }
