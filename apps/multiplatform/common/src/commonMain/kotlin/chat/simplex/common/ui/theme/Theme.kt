@@ -814,7 +814,7 @@ val NordColorPaletteApp = AppColors(
 
 fun sapatStyleB(): Boolean = appPreferences.sapatStyle.get() != "A"
 
-fun sapatStyleTerminal(): Boolean = appPreferences.sapatStyle.get().let { it == "A" || it == "T" }
+fun sapatStyleTerminal(): Boolean = !sapatStyleB()
 
 var systemInDarkThemeCurrently: Boolean = isInNightMode()
 
