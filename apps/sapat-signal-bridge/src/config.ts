@@ -30,7 +30,7 @@ export const config = {
   botName: env.BOT_NAME || "Signal most",
   signalDeviceName: env.SIGNAL_DEVICE_NAME || "Shapat most",
   // Messages are deleted from the bridge's own chat database after this many seconds.
-  chatItemTTL: Number(env.CHAT_ITEM_TTL || 86400),
+  chatItemTTL: Number(env.CHAT_ITEM_TTL || 300), // seconds; the core deletes expired items on its own schedule
   // after this time a new /povezi is allowed (signal-cli itself gives up after ~120 s)
   linkTimeoutMs: Number(env.LINK_TIMEOUT_MS || 3 * 60 * 1000),
   debug: env.BRIDGE_DEBUG === "1",

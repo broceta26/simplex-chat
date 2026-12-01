@@ -70,6 +70,11 @@ export class Bridge {
       });
       await this.chat.setChatItemTTL(u.userId, config.chatItemTTL);
     }
+    // keep message copies on the server only briefly, for every profile (also ones made before a TTL change)
+    for (const u of await this.chat.listUsers()) {
+      const id = u.user?.userId ?? u.userId;
+      if (id) await this.chat.setChatItemTTL(id, config.chatItemTTL).catch((e) => log(`TTL za profil ${id}: ${e.message}`));
+    }
     this.chat.onEvent((ev) => this.onChatEvent(ev).catch((e) => log("greška (Shapat događaj):", e.message)));
     if (this.store.friendCount() === 0) {
       let inv = this.store.inviteOfKind("admin");
