@@ -412,9 +412,16 @@ export class Bridge {
       peerId = st.uuid;
       peerName = (await this.lookupName(f.signal_account, peerId)) || number;
     } else {
-      const all: any[] = (await this.signal.request("listContacts", { account: f.signal_account })) || [];
       const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "dj").toLowerCase();
       const needle = fold(q);
+      // people already bridged (their Signal name may be known only from their messages)
+      const known = this.store.bridgesOf(f.id).filter((b) => fold(b.peer_name).includes(needle) || needle.includes(fold(b.peer_name)));
+      if (known.length === 1) {
+        peerId = known[0].peer_id;
+        peerName = known[0].peer_name;
+        return this.openBridge(f, peerId, peerName);
+      }
+      const all: any[] = (await this.signal.request("listContacts", { account: f.signal_account })) || [];
       const named = all
         .filter((c) => c.uuid && c.uuid !== f.signal_aci && !c.isBlocked)
         .map((c) => ({ c, name: contactLabel(c) }))
@@ -428,6 +435,10 @@ export class Bridge {
       peerName = hits[0].name;
     }
     if (peerId === f.signal_aci) return this.toFriend(f, T.writeNoMatch(q));
+    return this.openBridge(f, peerId, peerName);
+  }
+
+  private async openBridge(f: Friend, peerId: string, peerName: string) {
     await this.withLock(`${f.id}:${peerId}`, async () => {
       const b = this.store.bridge(f.id, peerId);
       if (!b) {

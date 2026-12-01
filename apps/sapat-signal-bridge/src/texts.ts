@@ -40,7 +40,7 @@ export const T = {
   reopenContact: (name: string, link: string) =>
     `${name} ti ponovo piše sa Signal-a, a razgovor je bio obrisan. Dodirni link da ga otvoriš:\n${link}`,
   writeUsage: "Napiši broj ili ime sa Signal-a, na primer: /pisi +381641234567 ili /pisi Marko",
-  writeNotOnSignal: (n: string) => `Broj ${n} nije na Signal-u (ili je pogrešno upisan).`,
+  writeNotOnSignal: (n: string) => `Signal ne daje nalog za broj ${n}: ili broj nije na Signal-u, ili je ta osoba sakrila da može da se nađe po broju. Kad ti ona prva piše, razgovor se otvara sam.`,
   writeNoMatch: (q: string) => `Među tvojim Signal kontaktima nema „${q}”. Probaj deo imena ili broj telefona (/pisi +381…).`,
   writeMany: (names: string[], total: number) =>
     `Više kontakata odgovara (${total}):\n${names.join("\n")}\nNapiši tačnije ime ili broj.`,
