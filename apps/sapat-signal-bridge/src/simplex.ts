@@ -172,7 +172,7 @@ export class SimplexClient {
   }
 
   async setChatItemTTL(userId: number, seconds: number): Promise<void> {
-    await this.expect(null, `/_ttl ${userId} ${seconds}`, ["cmdOk"]);
+    await this.expect(userId, `/_ttl ${userId} ${seconds}`, ["cmdOk"]);
   }
 
   async sendText(userId: number, contactId: number, text: string): Promise<void> {
