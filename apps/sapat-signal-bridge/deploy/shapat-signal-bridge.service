@@ -1,0 +1,22 @@
+# Example systemd *user* unit. NOT installed. To use (after the owner approves deployment):
+#   mkdir -p ~/.config/systemd/user && cp deploy/shapat-signal-bridge.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now shapat-signal-bridge
+# For the service to run without an open login session, an admin must run once:
+#   sudo loginctl enable-linger agent
+[Unit]
+Description=Shapat <-> Signal most
+After=network-online.target
+
+[Service]
+Type=simple
+Environment=BRIDGE_DIR=%h/shapat-bridge-runtime
+WorkingDirectory=%h/shapat-signal-bridge/apps/sapat-signal-bridge
+ExecStart=/usr/local/bin/node --disable-warning=ExperimentalWarning src/main.ts
+Restart=on-failure
+RestartSec=30
+UMask=0077
+# Message bodies are never logged by the bridge; keep journal output small anyway.
+LogLevelMax=info
+
+[Install]
+WantedBy=default.target
