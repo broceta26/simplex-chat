@@ -116,7 +116,7 @@ export class Bridge {
   }
 
   private async toFriend(f: Friend, text: string) {
-    await this.chat.sendText(this.controlUserId, f.contact_id, text);
+    await this.chat.sendText(this.controlUserId, f.contact_id, appLinks(text));
   }
 
   // ---------- Shapat side ----------
@@ -621,4 +621,12 @@ function contactLabel(c: any): string {
   const profile = [c.profile?.givenName, c.profile?.familyName].filter(Boolean).join(" ");
   const given = [c.givenName, c.familyName].filter(Boolean).join(" ");
   return (c.name || c.nickName || given || profile || "").trim();
+}
+
+/** https://smp1.host/i#KEY?h=IP&... -> simplex:/i#KEY?h=smp1.host,IP&... (the form the Shapat app opens). */
+export function appLinks(text: string): string {
+  return text.replace(/https:\/\/([a-z0-9.-]+)\/([iacg])#([^\s?]+)(\?[^\s]*)?/gi, (_m, host, kind, key, q) => {
+    const query = q ? (/[?&]h=/.test(q) ? q.replace(/([?&]h=)/, `$1${host},`) : `${q}&h=${host}`) : `?h=${host}`;
+    return `simplex:/${kind}#${key}${query}`;
+  });
 }
