@@ -4,7 +4,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
-import androidx.compose.ui.graphics.painter.Painter
 import dev.icerock.moko.resources.compose.painterResource
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,21 +15,35 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import chat.simplex.common.platform.appPlatform
+import chat.simplex.common.ui.theme.MenuDangerColor
+import chat.simplex.common.ui.theme.SimplexGreen
+import chat.simplex.common.views.helpers.generalGetString
 import chat.simplex.res.*
+
+// Shapat: the keypad's action keys. Submit is the green check; cancel is the red X, or clears the digits when cancel is null.
+class PasscodeKeys(
+  val submitLabel: String,
+  val submitEnabled: Boolean,
+  val submit: () -> Unit,
+  val cancelLabel: String,
+  val cancel: (() -> Unit)?,
+  val cancelEnabled: Boolean = true,
+)
 
 @Composable
 fun PasscodeEntry(
   password: MutableState<String>,
   vertical: Boolean,
+  keys: PasscodeKeys,
   modifier: Modifier = Modifier,
 ) {
   Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
     PasscodeView(password)
-    BoxWithConstraints {
+    BoxWithConstraints(Modifier.weight(1f)) {
       if (vertical) {
-        VerticalPasswordGrid(password)
+        VerticalPasswordGrid(password, keys)
       } else {
-        HorizontalPasswordGrid(password)
+        HorizontalPasswordGrid(password, keys)
       }
     }
   }
@@ -46,57 +59,87 @@ fun PasscodeView(password: MutableState<String>) {
   )
 }
 
+// the keypad fills the space down to the bottom edge; on a wide desktop window the keys stop growing in width
+private val DesktopKeyMax = 160.dp
+
 @Composable
-private fun BoxWithConstraintsScope.VerticalPasswordGrid(password: MutableState<String>) {
-  val s = if (appPlatform.isAndroid) minOf(maxWidth, maxHeight) / 4 - 1.dp else minOf(minOf(maxWidth, maxHeight) / 4 - 1.dp, 100.dp)
+private fun BoxWithConstraintsScope.VerticalPasswordGrid(password: MutableState<String>, keys: PasscodeKeys) {
+  var w = maxWidth / 3 - 1.dp
+  var h = maxHeight / 4 - 1.dp
+  if (!appPlatform.isAndroid) {
+    w = minOf(w, DesktopKeyMax)
+    h = minOf(h, w * 1.5f)
+  }
   Column(Modifier.width(IntrinsicSize.Min)) {
-    DigitsRow(s, 1, 2, 3, password)
+    DigitsRow(w, h, 1, 2, 3, password)
     Divider()
-    DigitsRow(s, 4, 5, 6, password)
+    DigitsRow(w, h, 4, 5, 6, password)
     Divider()
-    DigitsRow(s, 7, 8, 9, password)
+    DigitsRow(w, h, 7, 8, 9, password)
     Divider()
-    Row(Modifier.requiredHeight(s)) {
-      PasswordEdit(s, painterResource(MR.images.ic_close)) {
-        password.value = ""
-      }
+    Row(Modifier.requiredHeight(h)) {
+      CancelKey(w, h, password, keys)
       VerticalDivider()
-      PasswordDigit(s, 0, password)
+      PasswordDigit(w, h, 0, password)
       VerticalDivider()
-      PasswordEdit(s, painterResource(MR.images.ic_backspace)) {
-        password.value = password.value.dropLast(1)
-      }
+      SubmitKey(w, h, keys)
     }
   }
 }
 
 @Composable
-private fun BoxWithConstraintsScope.HorizontalPasswordGrid(password: MutableState<String>) {
-  val s = minOf(maxWidth, maxHeight) / 3.5f - 1.dp
+private fun BoxWithConstraintsScope.HorizontalPasswordGrid(password: MutableState<String>, keys: PasscodeKeys) {
+  val w = minOf(maxWidth / 4 - 1.dp, maxHeight / 3 * 1.5f)
+  val h = maxHeight / 3 - 1.dp
   Column(Modifier.width(IntrinsicSize.Min)) {
     Row(Modifier.height(IntrinsicSize.Min)) {
-      DigitsRow(s, 1, 2, 3, password);
+      DigitsRow(w, h, 1, 2, 3, password)
       VerticalDivider()
-      PasswordEdit(s, painterResource(MR.images.ic_close)) {
-        password.value = ""
-      }
+      CancelKey(w, h, password, keys)
     }
     Divider()
     Row(Modifier.height(IntrinsicSize.Min)) {
-      DigitsRow(s, 4, 5, 6, password)
+      DigitsRow(w, h, 4, 5, 6, password)
       VerticalDivider()
-      PasswordDigit(s, 0, password)
+      PasswordDigit(w, h, 0, password)
     }
     Divider()
     Row(Modifier.height(IntrinsicSize.Min)) {
-      DigitsRow(s, 7, 8, 9, password)
+      DigitsRow(w, h, 7, 8, 9, password)
       VerticalDivider()
-      PasswordEdit(s, painterResource(MR.images.ic_backspace)) {
-        password.value = password.value.dropLast(1)
-      }
+      SubmitKey(w, h, keys)
     }
   }
 }
+
+@Composable
+private fun CancelKey(w: Dp, h: Dp, password: MutableState<String>, keys: PasscodeKeys) {
+  val cancel = keys.cancel
+  val enabled = cancel == null || keys.cancelEnabled
+  PasswordButton(w, h, enabled = enabled, action = { if (cancel != null) cancel() else password.value = "" }) {
+    Icon(
+      painterResource(MR.images.ic_close),
+      if (cancel != null) keys.cancelLabel else generalGetString(MR.strings.clear_verb),
+      Modifier.size(KeyIconSize),
+      tint = MenuDangerColor.copy(alpha = if (enabled) 1f else DisabledAlpha)
+    )
+  }
+}
+
+@Composable
+private fun SubmitKey(w: Dp, h: Dp, keys: PasscodeKeys) {
+  PasswordButton(w, h, enabled = keys.submitEnabled, action = keys.submit) {
+    Icon(
+      painterResource(MR.images.ic_done_filled),
+      keys.submitLabel,
+      Modifier.size(KeyIconSize),
+      tint = SimplexGreen.copy(alpha = if (keys.submitEnabled) 1f else DisabledAlpha)
+    )
+  }
+}
+
+private val KeyIconSize = 36.dp
+private const val DisabledAlpha = 0.3f
 
 private fun splitPassword(showPassword: Boolean, password: String): String {
   val n = if (password.length < 8) 8 else 4
@@ -104,20 +147,20 @@ private fun splitPassword(showPassword: Boolean, password: String): String {
 }
 
 @Composable
-private fun DigitsRow(size: Dp, d1: Int, d2: Int, d3: Int, password: MutableState<String>) {
-  Row(Modifier.height(size)) {
-    PasswordDigit(size, d1, password)
+private fun DigitsRow(w: Dp, h: Dp, d1: Int, d2: Int, d3: Int, password: MutableState<String>) {
+  Row(Modifier.height(h)) {
+    PasswordDigit(w, h, d1, password)
     VerticalDivider()
-    PasswordDigit(size, d2, password)
+    PasswordDigit(w, h, d2, password)
     VerticalDivider()
-    PasswordDigit(size, d3, password)
+    PasswordDigit(w, h, d3, password)
   }
 }
 
 @Composable
-private fun PasswordDigit(size: Dp, d: Int, password: MutableState<String>) {
+private fun PasswordDigit(w: Dp, h: Dp, d: Int, password: MutableState<String>) {
   val s = d.toString()
-  return PasswordButton(size, action = {
+  return PasswordButton(w, h, action = {
     if (password.value.length < 16) {
       password.value += s
     }
@@ -135,18 +178,11 @@ private fun PasswordDigit(size: Dp, d: Int, password: MutableState<String>) {
 }
 
 @Composable
-private fun PasswordEdit(size: Dp, image: Painter, action: () -> Unit) {
-  PasswordButton(size, action) {
-    Icon(image, null, tint = MaterialTheme.colors.secondary)
-  }
-}
-
-@Composable
-private fun PasswordButton(size: Dp, action: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+private fun PasswordButton(w: Dp, h: Dp, action: () -> Unit, enabled: Boolean = true, content: @Composable BoxScope.() -> Unit) {
   return Box(
-    Modifier.size(size)
+    Modifier.size(w, h)
       .background(MaterialTheme.colors.background, RoundedCornerShape(50))
-      .clickable { action() },
+      .clickable(enabled = enabled) { action() },
     contentAlignment = Alignment.Center
   ) {
     content()

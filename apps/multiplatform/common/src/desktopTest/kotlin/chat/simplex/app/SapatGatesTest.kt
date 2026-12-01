@@ -1,7 +1,11 @@
 package chat.simplex.app
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +23,7 @@ import chat.simplex.common.ui.theme.SimpleXTheme
 import chat.simplex.common.views.chatlist.SapatName
 import chat.simplex.common.views.helpers.generalGetString
 import chat.simplex.common.views.localauth.SapatWipe
+import chat.simplex.common.views.localauth.PasscodeView
 import chat.simplex.common.views.localauth.SetAppPasscodeView
 import chat.simplex.res.*
 import kotlin.test.BeforeTest
@@ -50,14 +55,25 @@ class SapatGatesTest {
   fun mandatoryPinCanNotBeCancelled() = runComposeUiTest {
     var cancelled = false
     setContent { SimpleXTheme { SetAppPasscodeView(mandatory = true, submit = {}, cancel = { cancelled = true }, close = { cancelled = true }) } }
+    // no bottom buttons and no cancel key: the red X only clears the digits
     onAllNodesWithText(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
+    onAllNodesWithContentDescription(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
     for (d in "1379") onNodeWithText(d.toString()).performClick()
-    onNodeWithContentDescription(generalGetString(MR.strings.save_verb)).performClick()
-    // the confirmation can be cancelled, back to the first entry
-    onNodeWithText(generalGetString(MR.strings.confirm_passcode)).assertExists()
-    onNodeWithText(generalGetString(MR.strings.cancel_verb)).performClick()
+    onNodeWithText("●●●●").assertExists()
+    onNodeWithContentDescription(generalGetString(MR.strings.clear_verb)).performClick()
+    onNodeWithText("●●●●").assertDoesNotExist()
     onNodeWithText(generalGetString(MR.strings.new_passcode)).assertExists()
+    assertFalse(cancelled)
+    // the green check is the submit key, disabled until 4 digits
+    onNodeWithContentDescription(generalGetString(MR.strings.save_verb)).assertIsNotEnabled()
+    for (d in "1379") onNodeWithText(d.toString()).performClick()
+    onNodeWithContentDescription(generalGetString(MR.strings.save_verb)).assertIsEnabled().performClick()
+    // the confirmation can be cancelled with the X key, back to the first entry
+    onNodeWithText(generalGetString(MR.strings.confirm_passcode)).assertExists()
     onAllNodesWithText(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
+    onNodeWithContentDescription(generalGetString(MR.strings.cancel_verb)).performClick()
+    onNodeWithText(generalGetString(MR.strings.new_passcode)).assertExists()
+    onAllNodesWithContentDescription(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
     assertFalse(cancelled)
   }
 
@@ -65,7 +81,31 @@ class SapatGatesTest {
   fun optionalPasscodeCanBeCancelled() = runComposeUiTest {
     var cancelled = false
     setContent { SimpleXTheme { SetAppPasscodeView(submit = {}, cancel = { cancelled = true }, close = {}) } }
-    onNodeWithText(generalGetString(MR.strings.cancel_verb)).performClick()
+    onAllNodesWithText(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
+    onNodeWithContentDescription(generalGetString(MR.strings.cancel_verb)).performClick()
+    assertTrue(cancelled)
+  }
+
+  @Test
+  fun checkKeySubmitsTheEnteredPin() = runComposeUiTest {
+    var submitted: String? = null
+    var cancelled = false
+    val pin = mutableStateOf("")
+    setContent {
+      SimpleXTheme {
+        PasscodeView(pin, generalGetString(MR.strings.la_enter_app_passcode), generalGetString(MR.strings.auth_unlock), generalGetString(MR.strings.submit_passcode),
+          submit = { submitted = pin.value }, cancel = { cancelled = true })
+      }
+    }
+    onNodeWithText(generalGetString(MR.strings.la_enter_app_passcode)).assertExists()
+    onNodeWithText(generalGetString(MR.strings.auth_unlock)).assertExists()
+    onAllNodesWithText(generalGetString(MR.strings.submit_passcode)).assertCountEquals(0)
+    for (d in "246") onNodeWithText(d.toString()).performClick()
+    onNodeWithContentDescription(generalGetString(MR.strings.submit_passcode)).assertIsNotEnabled()
+    onNodeWithText("0").performClick()
+    onNodeWithContentDescription(generalGetString(MR.strings.submit_passcode)).assertIsEnabled().performClick()
+    assertEquals("2460", submitted)
+    onNodeWithContentDescription(generalGetString(MR.strings.cancel_verb)).performClick()
     assertTrue(cancelled)
   }
 

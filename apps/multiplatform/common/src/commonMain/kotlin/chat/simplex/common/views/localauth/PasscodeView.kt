@@ -2,23 +2,16 @@ package chat.simplex.common.views.localauth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.input.key.*
-import dev.icerock.moko.resources.compose.painterResource
 import androidx.compose.ui.unit.dp
 import chat.simplex.common.platform.*
 import chat.simplex.common.ui.theme.DEFAULT_PADDING
 import chat.simplex.common.views.chat.group.ProgressIndicator
-import chat.simplex.common.views.helpers.SimpleButton
 import chat.simplex.common.views.helpers.*
 import chat.simplex.res.*
 
@@ -31,7 +24,7 @@ fun PasscodeView(
   submitEnabled: ((String) -> Boolean)? = null,
   buttonsEnabled: State<Boolean> = remember { mutableStateOf(true) },
   showCancel: Boolean = true,
-  checkOnly: Boolean = false,
+  @Suppress("UNUSED_PARAMETER") checkOnly: Boolean = false,
   submit: () -> Unit,
   cancel: () -> Unit,
 ) {
@@ -68,46 +61,37 @@ fun PasscodeView(
     }
   }
 
+  // Shapat: the keypad itself carries Submit (green check, bottom right) and Cancel (red X, bottom left);
+  // where cancelling is not allowed the X clears the entered digits instead.
+  val submitAllowed = submitEnabled?.invoke(passcode.value) != false && passcode.value.length >= 4 && buttonsEnabled.value
+  val keys = PasscodeKeys(
+    submitLabel = submitLabel,
+    submitEnabled = submitAllowed,
+    submit = submit,
+    cancelLabel = generalGetString(MR.strings.cancel_verb),
+    cancel = if (showCancel) cancel else null,
+    cancelEnabled = buttonsEnabled.value,
+  )
+
   @Composable
   fun VerticalLayout() {
     Column(
-      Modifier.systemBarsPadding().handleKeyboard().focusRequester(focusRequester),
+      Modifier.fillMaxSize().systemBarsPadding().handleKeyboard().focusRequester(focusRequester),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.SpaceEvenly
     ) {
-      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      Column(Modifier.padding(top = DEFAULT_PADDING), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(title, style = MaterialTheme.typography.h1)
         if (reason != null) {
           Text(reason, Modifier.padding(top = 5.dp), style = MaterialTheme.typography.subtitle1)
         }
       }
-      PasscodeEntry(passcode, true, Modifier.weight(1f, fill = false))
-      if (checkOnly) {
-        // Shapat: the confirm button is a round check in the bottom right corner
-        val enabled = !(submitEnabled?.invoke(passcode.value) == false || passcode.value.length < 4 || !buttonsEnabled.value)
-        Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-          if (showCancel) SimpleButton(generalGetString(MR.strings.cancel_verb), icon = painterResource(MR.images.ic_close), disabled = !buttonsEnabled.value, click = cancel)
-          Spacer(Modifier.weight(1f))
-          Box(
-            Modifier.size(56.dp).clip(CircleShape).background(if (enabled) MaterialTheme.colors.primary else MaterialTheme.colors.secondary.copy(alpha = 0.3f)).clickable(enabled = enabled, onClick = submit),
-            contentAlignment = Alignment.Center
-          ) {
-            Icon(painterResource(MR.images.ic_done_filled), submitLabel, Modifier.size(28.dp), tint = MaterialTheme.colors.onPrimary)
-          }
-        }
-      } else Row(Modifier.heightIn(min = 70.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (showCancel) {
-          SimpleButton(generalGetString(MR.strings.cancel_verb), icon = painterResource(MR.images.ic_close), disabled = !buttonsEnabled.value, click = cancel)
-          Spacer(Modifier.size(20.dp))
-        }
-        SimpleButton(submitLabel, icon = painterResource(MR.images.ic_done_filled), disabled = submitEnabled?.invoke(passcode.value) == false || passcode.value.length < 4 || !buttonsEnabled.value, click = submit)
-      }
+      PasscodeEntry(passcode, true, keys, Modifier.weight(1f))
     }
   }
 
   @Composable
   fun HorizontalLayout() {
-    Row(Modifier.systemBarsPadding().padding(horizontal = DEFAULT_PADDING).handleKeyboard().focusRequester(focusRequester), horizontalArrangement = Arrangement.Center) {
+    Row(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = DEFAULT_PADDING).handleKeyboard().focusRequester(focusRequester), horizontalArrangement = Arrangement.Center) {
       Column(
         Modifier.weight(1f, fill = false).padding(start = DEFAULT_PADDING, end = DEFAULT_PADDING, top = DEFAULT_PADDING),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -119,32 +103,7 @@ fun PasscodeView(
             Text(reason, Modifier.padding(top = 5.dp), style = MaterialTheme.typography.subtitle1)
           }
         }
-        PasscodeEntry(passcode, false)
-      }
-
-      Column(
-        Modifier.padding(start = DEFAULT_PADDING, end = DEFAULT_PADDING, top = DEFAULT_PADDING),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
-      ) {
-        // Just to fill space to correctly calculate the height
-        Column {
-          Text("", style = MaterialTheme.typography.h1)
-          if (reason != null) {
-            Text("", Modifier.padding(top = 5.dp), style = MaterialTheme.typography.subtitle1)
-          }
-          PasscodeView(remember { mutableStateOf("") })
-        }
-        BoxWithConstraints {
-          val s = minOf(maxWidth, maxHeight) / 3.5f
-          Column(
-            Modifier.padding(start = 30.dp).height(s * 3),
-            verticalArrangement = Arrangement.SpaceEvenly
-          ) {
-            if (showCancel) SimpleButton(generalGetString(MR.strings.cancel_verb), icon = painterResource(MR.images.ic_close), disabled = !buttonsEnabled.value, click = cancel)
-            SimpleButton(submitLabel, icon = painterResource(MR.images.ic_done_filled), disabled = submitEnabled?.invoke(passcode.value) == false || passcode.value.length < 4 || !buttonsEnabled.value, click = submit)
-          }
-        }
+        PasscodeEntry(passcode, false, keys, Modifier.weight(1f))
       }
     }
   }
