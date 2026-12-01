@@ -2046,14 +2046,23 @@ fun BoxScope.ChatItemsList(
           if (terminal) {
             val rowInteractionSource = remember { TerminalRowInteractionSource() }
             val highlighted = remember { derivedStateOf { highlightedItems.value.contains(cItem.id) } }
-            val rowColor = animateColorAsState(
+            val messageBackground = when {
+              cItem.content.msgContent == null -> Color.Transparent
+              sent -> MaterialTheme.appColors.sentMessage
+              else -> MaterialTheme.appColors.receivedMessage
+            }
+            val rowHighlight = animateColorAsState(
               when {
                 selectedChatItems.value?.contains(cItem.id) == true -> MaterialTheme.colors.primary.copy(alpha = 0.1f)
                 highlighted.value -> MaterialTheme.colors.primary.copy(alpha = 0.14f)
                 else -> Color.Transparent
               }
             )
-            ChatItemBox(Modifier.drawBehind { drawRect(rowColor.value) }.terminalRowIndication(rowInteractionSource), top = 0.dp, bottom = if (itemSeparation.date != null) TERMINAL_LEVEL_STEP.toDp() else 0.dp) {
+            val rowModifier = Modifier.drawBehind {
+              drawRect(messageBackground)
+              drawRect(rowHighlight.value)
+            }.terminalRowIndication(rowInteractionSource)
+            ChatItemBox(rowModifier, top = 0.dp, bottom = if (itemSeparation.date != null) TERMINAL_LEVEL_STEP.toDp() else 0.dp) {
               AnimatedVisibility(selectionVisible, enter = fadeIn(), exit = fadeOut()) {
                 SelectedListItem(Modifier.padding(start = 8.dp), cItem.id, selectedChatItems)
               }
@@ -3984,7 +3993,7 @@ fun PreviewGroupChatLayout() = GroupChatLayoutPreview(
 
 @Composable
 private fun GroupChatLayoutPreview(chatItems: List<ChatItem>) = BubblePreview {
-  SimpleXTheme {
+  val content: @Composable () -> Unit = {
     val unreadCount = remember { mutableStateOf(chatItems.count { it.isRcvNew }) }
     val searchValue = remember { mutableStateOf("") }
     ChatLayout(
@@ -4043,6 +4052,13 @@ private fun GroupChatLayoutPreview(chatItems: List<ChatItem>) = BubblePreview {
       availableContent = remember { mutableStateOf(ContentFilter.initialList) },
       searchPlaceholder = null
     )
+  }
+  SimpleXTheme {
+    if (LocalTerminalLayout.current) {
+      SimpleXThemeOverride(retroTheme(CurrentColors.collectAsState().value), RetroTypography, content)
+    } else {
+      content()
+    }
   }
 }
 
