@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, extname, isAbsolute, join } from "node:path";
 import QRCode from "qrcode";
 import { config } from "./config.ts";
@@ -86,7 +86,23 @@ export class Bridge {
     const accounts = await this.signal.listAccounts();
     log(`Signal nalozi u signal-cli: ${accounts.length}`);
     await this.signal.subscribe();
+    this.watchLinkRequests();
     log("Most radi.");
+  }
+
+  // The operator can start linking from the server (no round trip through the relays):
+  // write a friend id to <dir>/povezi-zahtev; the link URI is written to <dir>/povezi-link.txt.
+  private watchLinkRequests() {
+    const req = join(config.dir, "povezi-zahtev");
+    setInterval(() => {
+      if (!existsSync(req)) return;
+      let id = NaN;
+      try { id = Number(readFileSync(req, "utf8").trim()); unlinkSync(req); } catch {}
+      const f = this.store.friendById(id);
+      if (!f) return log(`Zahtev za povezivanje: nepoznat korisnik ${id}`);
+      this.linking.delete(f.id);
+      this.cmdLink(f).catch((e) => log("greška (povezivanje sa servera):", e.message));
+    }, 500);
   }
 
   // serialize work per key (e.g. one Signal contact of one friend)
@@ -306,6 +322,7 @@ export class Bridge {
     let deviceLinkUri: string;
     try {
       deviceLinkUri = (await this.signal.startLink()).deviceLinkUri;
+      writeFileSync(join(config.dir, "povezi-link.txt"), deviceLinkUri + "\n", { mode: 0o600 });
       const png = join(config.filesDir, `povezi-signal-${f.id}-${attempt}.png`);
       await QRCode.toFile(png, deviceLinkUri, { width: 720, margin: 3, errorCorrectionLevel: "M" });
       await this.toFriend(f, T.linkSteps);
