@@ -338,6 +338,62 @@ jobs:
           retention-days: 3
           if-no-files-found: warn
 
+  # A release APK for signing outside CI: the build has no signing config for release and the job no key,
+  # so the APK stays unsigned. Only this branch builds it.
+  release-apk:
+    name: unsigned release APK
+    needs: [plan, core]
+    if: ${{ !cancelled() && !failure() && github.ref == 'refs/heads/mesindzer/release-apk' && needs.plan.result == 'success' && needs.core.result != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      RELEASE_APK: android-foss-arm64-v8a-release-unsigned.apk
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Download core library
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.plan.outputs.core }}
+          path: ~/core
+          run-id: ${{ needs.plan.outputs.core-run || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Install core library
+        run: scripts/ci/android/install-core.sh ~/core/${{ env.CORE_PKG }}
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: corretto
+          java-version: ${{ env.JAVA_VER }}
+
+      - name: Build app
+        working-directory: apps/multiplatform
+        run: |
+          ./gradlew --no-daemon --console=plain -Psimplex.assets.dir=../../assets-sapat -Pandroid.injected.build.abi=arm64-v8a :android:assembleFossRelease
+          find android/build -name '*.apk' -exec ls -l {} +
+          apk=$(find android/build -name "$RELEASE_APK" | head -n 1)
+          [ -n "$apk" ] || { echo "::error::no $RELEASE_APK"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/release-apk"
+          cp "$apk" "$RUNNER_TEMP/release-apk/"
+
+      - name: Check APK
+        run: scripts/ci/android/check-release-apk.sh "$RUNNER_TEMP/release-apk/$RELEASE_APK" assets-sapat
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-foss-arm64-v8a-release-unsigned
+          path: ${{ runner.temp }}/release-apk/${{ env.RELEASE_APK }}
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
   # Claude Code repeats the smoke test with the ui helper. Each run spends the Claude subscription's usage
   # limits, so it runs only when asked for. The app-sim-claude environment's branch rule decides which branches
   # may use the token.
