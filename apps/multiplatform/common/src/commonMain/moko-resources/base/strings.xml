@@ -3444,8 +3444,8 @@
   <string name="sapat_deleted_message">Message deleted</string>
   <string name="sapat_you_prefix">You:</string>
   <string name="sapat_style">Style</string>
-  <string name="sapat_style_a">A · Classic</string>
-  <string name="sapat_style_c">C · Midnight and gold</string>
+  <string name="sapat_style_terminal">Terminal</string>
+  <string name="sapat_style_a">Classic</string>
   <string name="sapat_filter_all">All</string>
   <string name="sapat_filter_unread">Unread</string>
   <string name="sapat_filter_groups">Groups</string>
@@ -3460,7 +3460,7 @@
   <string name="sapat_invite_sent">Sent</string>
   <string name="sapat_invite_none">No contacts with a phone number</string>
   <string name="sapat_invite_desktop">Inviting from contacts is available on the phone app.</string>
-  <string name="sapat_style_footer">Midnight and gold uses dark blue and gold with chat bubbles. Classic supports light paper and blue terminal themes.</string>
+  <string name="sapat_style_footer">Terminal is dark, with monospace text and chats like terminal lines. Classic supports light paper and blue terminal themes.</string>
   <string name="sapat_messages">Messages</string>
   <string name="sapat_profiles">Profiles</string>
   <string name="sapat_verified">Verified</string>

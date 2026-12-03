@@ -14,7 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chat.simplex.common.ui.theme.sapatStyleB
 
-// Shapat building blocks that follow the chosen style: graphite cards and amber buttons in style B, rounded classic ones in style A.
+// Shapat building blocks that follow the chosen style: dark cards and blue buttons in Terminal, rounded classic ones in Classic (A).
+// Interactive outlines use the muted colour (3:1 or more on the background); the line colour is only for decorative edges.
 
 private val bRadius = RoundedCornerShape(12.dp)
 private val aRadius = RoundedCornerShape(24.dp)
@@ -37,7 +38,7 @@ fun SapatSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier =
   OutlinedButton(
     onClick, modifier.height(if (b) 46.dp else 44.dp), enabled = enabled,
     shape = if (b) bRadius else aRadius,
-    border = androidx.compose.foundation.BorderStroke(1.dp, if (b) MaterialTheme.colors.secondaryVariant else MaterialTheme.colors.primary.copy(alpha = 0.5f)),
+    border = androidx.compose.foundation.BorderStroke(1.dp, if (b) MaterialTheme.colors.secondary else MaterialTheme.colors.primary.copy(alpha = 0.5f)),
     colors = ButtonDefaults.outlinedButtonColors(
       backgroundColor = if (b) MaterialTheme.colors.background else androidx.compose.ui.graphics.Color.Transparent,
       contentColor = if (b) MaterialTheme.colors.onBackground else MaterialTheme.colors.primary
@@ -83,7 +84,8 @@ fun SapatCodeText(code: String) {
 fun sapatFieldColors(): TextFieldColors =
   if (sapatStyleB()) TextFieldDefaults.outlinedTextFieldColors(
     backgroundColor = MaterialTheme.colors.surface,
-    unfocusedBorderColor = MaterialTheme.colors.secondaryVariant,
+    // the muted colour, not the line colour: an input needs a 3:1 outline
+    unfocusedBorderColor = MaterialTheme.colors.secondary,
     focusedBorderColor = MaterialTheme.colors.primary,
     cursorColor = MaterialTheme.colors.primary,
     focusedLabelColor = MaterialTheme.colors.primary,

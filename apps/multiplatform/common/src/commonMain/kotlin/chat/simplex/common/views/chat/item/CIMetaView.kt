@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import chat.simplex.common.model.*
 import chat.simplex.common.platform.appPreferences
 import chat.simplex.common.ui.theme.isInDarkTheme
+import chat.simplex.common.ui.theme.KaliOk
+import chat.simplex.common.ui.theme.sapatStyleB
 import chat.simplex.res.*
 
 @Composable
@@ -111,7 +113,8 @@ private fun CIMetaText(
   }
   if (showStatus) {
     Spacer(Modifier.width(4.dp))
-    val statusIcon = meta.statusIcon(MaterialTheme.colors.primary, color, paleColor)
+    // Shapat Terminal: sent and delivered ticks in the "ok" green
+    val statusIcon = meta.statusIcon(MaterialTheme.colors.primary, if (sapatStyleB() && color.alpha > 0f) KaliOk else color, paleColor)
     if (statusIcon != null) {
       val (icon, statusColor) = statusIcon
       if (meta.tallStatusIcon) {

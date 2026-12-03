@@ -56,8 +56,9 @@ object ThemeManager {
   // Spec: spec/services/theme.md#currentColors
   fun currentColors(themeOverridesForType: WallpaperType?, perChatTheme: ThemeModeOverride?, perUserTheme: ThemeModeOverrides?, appSettingsTheme: List<ThemeOverrides>): ActiveTheme {
     val themeName = appPrefs.currentTheme.get()!!
-    if (appPrefs.sapatStyle.get() != "A") {
-      return ActiveTheme(DefaultTheme.DARK.themeName, DefaultTheme.DARK, GoldColorPalette, GoldColorPaletteApp, AppWallpaper(background = GoldColorPalette.background))
+    if (!sapatStyleIsClassic(appPrefs.sapatStyle.get())) {
+      // Terminal: the same dark palette in system light and dark mode
+      return ActiveTheme(DefaultTheme.DARK.themeName, DefaultTheme.DARK, KaliColorPalette, KaliColorPaletteApp, AppWallpaper(background = KaliColorPalette.background))
     }
     val nonSystemThemeName = nonSystemThemeName()
     val defaultTheme = defaultActiveTheme(appSettingsTheme)

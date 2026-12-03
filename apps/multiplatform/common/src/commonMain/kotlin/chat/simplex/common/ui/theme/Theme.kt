@@ -770,25 +770,43 @@ val GraphiteColorPaletteApp = AppColors(
   receivedQuote = Color(0xFF2A2D31),
 )
 
-val GoldColorPalette = darkColors(
-  primary = Color(0xFFD9A93C),
-  primaryVariant = Color(0xFFD9A93C),
-  secondary = Color(0xFF8C9CC0),
-  secondaryVariant = Color(0xFF2A3E6B),
-  background = Color(0xFF0B1B3A),
-  surface = Color(0xFF12285A),
-  error = Color(0xFFFF6B6B),
-  onPrimary = Color(0xFF0B1B3A),
-  onBackground = Color(0xFFF1ECE0),
-  onSurface = Color(0xFFF1ECE0),
+// Shapat "Terminal", the default style: a Kali-style terminal at night, always dark
+val KaliDesktop = Color(0xFF07090C)
+val KaliWindow = Color(0xFF0D0F13)
+val KaliBar = Color(0xFF1B1F26)
+val KaliLine = Color(0xFF2A2F38)
+val KaliText = Color(0xFFD6DAE1)
+val KaliMuted = Color(0xFF8B93A1)
+val KaliRoot = Color(0xFFFF5C5C)
+val KaliPath = Color(0xFF5AA9FF)
+val KaliOk = Color(0xFF3DDC97)
+val KaliWarn = Color(0xFFE8C46A)
+val KaliError = Color(0xFFFF6B6B)
+
+val KaliColorPalette = darkColors(
+  primary = KaliPath,
+  primaryVariant = KaliPath,
+  secondary = KaliMuted,
+  secondaryVariant = KaliLine,
+  background = KaliWindow,
+  surface = KaliBar,
+  error = KaliError,
+  onPrimary = KaliWindow,
+  onSecondary = KaliWindow,
+  onBackground = KaliText,
+  onSurface = KaliText,
+  onError = KaliWindow,
 )
-val GoldColorPaletteApp = AppColors(
-  title = Color(0xFFF1ECE0),
-  primaryVariant2 = Color(0xFF1B3470),
-  sentMessage = Color(0xFFD9A93C),
-  sentQuote = Color(0xFFB88A28),
-  receivedMessage = Color(0xFF1B3470),
-  receivedQuote = Color(0xFF2A4A8F),
+val KaliColorPaletteApp = AppColors(
+  title = KaliRoot,
+  primaryVariant2 = KaliBar,
+  // your lines sit on the bar colour, theirs on the window: a subtle difference, like a highlighted prompt
+  sentMessage = KaliBar,
+  // quotes swap the two: a quote inside your line sits on the window colour, a quote in theirs on the bar colour.
+  // The line colour is never a text background (muted and red text would fall under 4.5:1 on it).
+  sentQuote = KaliWindow,
+  receivedMessage = KaliWindow,
+  receivedQuote = KaliBar,
 )
 
 val NordColorPalette = darkColors(
@@ -812,9 +830,17 @@ val NordColorPaletteApp = AppColors(
   receivedQuote = Color(0xFF434C5E),
 )
 
-fun sapatStyleB(): Boolean = appPreferences.sapatStyle.get() != "A"
+// Shapat styles: "A" is Classic; anything else ("K", the old "C", or unset) is Terminal, the default.
+const val SAPAT_STYLE_CLASSIC = "A"
+const val SAPAT_STYLE_TERMINAL = "K"
 
-fun sapatStyleTerminal(): Boolean = !sapatStyleB()
+fun sapatStyleIsClassic(style: String?): Boolean = style == SAPAT_STYLE_CLASSIC
+
+// true for the Terminal style (dark Kali palette, monospace everywhere), false for Classic
+fun sapatStyleB(): Boolean = !sapatStyleIsClassic(appPreferences.sapatStyle.get())
+
+// monospace everywhere in the Terminal style; Classic keeps the default typography outside the chat
+fun sapatTypography(): androidx.compose.material.Typography = if (sapatStyleB()) RetroTypography else Typography
 
 var systemInDarkThemeCurrently: Boolean = isInNightMode()
 
@@ -891,7 +917,7 @@ fun SimpleXTheme(darkTheme: Boolean? = null, content: @Composable () -> Unit) {
   }
   MaterialTheme(
     colors = theme.colors,
-    typography = Typography,
+    typography = sapatTypography(),
     shapes = Shapes,
     content = {
       val density = Density(LocalDensity.current.density * desktopDensityScaleMultiplier, LocalDensity.current.fontScale * fontSizeMultiplier)
@@ -917,7 +943,7 @@ fun SimpleXTheme(darkTheme: Boolean? = null, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun SimpleXThemeOverride(theme: ThemeManager.ActiveTheme, typography: androidx.compose.material.Typography = Typography, content: @Composable () -> Unit) {
+fun SimpleXThemeOverride(theme: ThemeManager.ActiveTheme, typography: androidx.compose.material.Typography = sapatTypography(), content: @Composable () -> Unit) {
   MaterialTheme(
     colors = theme.colors,
     typography = typography,

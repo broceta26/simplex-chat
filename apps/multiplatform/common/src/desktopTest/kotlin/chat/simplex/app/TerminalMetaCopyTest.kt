@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -12,6 +13,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
@@ -21,6 +23,10 @@ import androidx.compose.ui.unit.sp
 import chat.simplex.common.model.*
 import chat.simplex.common.ui.theme.Inter
 import chat.simplex.common.ui.theme.SimpleXTheme
+import chat.simplex.common.ui.theme.SimpleXThemeOverride
+import chat.simplex.common.ui.theme.CurrentColors
+import chat.simplex.common.ui.theme.RetroTypography
+import chat.simplex.common.ui.theme.Typography
 import chat.simplex.common.views.chat.item.LocalTerminalLayout
 import chat.simplex.common.views.chat.item.MarkdownText
 import chat.simplex.common.views.chat.item.metaReserveCopy
@@ -44,10 +50,10 @@ class TerminalMetaCopyTest {
       density = density, bodyFontSize = 16.sp, direction = direction, breakBefore = breakBefore
     )
 
-  private fun paragraph(text: AnnotatedString, density: Density, textDirection: TextDirection, width: Int) =
+  private fun paragraph(text: AnnotatedString, density: Density, textDirection: TextDirection, width: Int, fontFamily: FontFamily = Inter) =
     Paragraph(
       text = text.text,
-      style = TextStyle(fontFamily = Inter, fontSize = 16.sp, textDirection = textDirection),
+      style = TextStyle(fontFamily = fontFamily, fontSize = 16.sp, textDirection = textDirection),
       constraints = Constraints(maxWidth = width),
       density = density,
       fontFamilyResolver = resolver,
@@ -95,23 +101,28 @@ class TerminalMetaCopyTest {
     }
   }
 
+  // in the default typography (Inter) and in the monospace one the Terminal style uses everywhere
   @Test
   fun ruleOnlyMessageAsWideAsCopy() {
-    val placed = mutableMapOf<String, Placed>()
-    renderScene {
-      SimpleXTheme {
-        CompositionLocalProvider(LocalTerminalLayout provides true, LocalDensity provides Density(1f)) {
-          Box(Modifier.width(IntrinsicSize.Max)) {
-            MarkdownText(
-              "---", listOf(FormattedText("---")), listOf(MarkdownBlock.Rule(SegmentRange(0, 1))), meta = sentEdited,
-              toggleSecrets = false, linkMode = SimplexLinkMode.DESCRIPTION, blockLayout = true, modifier = Modifier.record(placed, "rule")
-            )
+    for ((family, typography) in listOf(Inter to Typography, FontFamily.Monospace to RetroTypography)) {
+      val placed = mutableMapOf<String, Placed>()
+      renderScene {
+        SimpleXTheme {
+          SimpleXThemeOverride(CurrentColors.collectAsState().value, typography) {
+            CompositionLocalProvider(LocalTerminalLayout provides true, LocalDensity provides Density(1f)) {
+              Box(Modifier.width(IntrinsicSize.Max)) {
+                MarkdownText(
+                  "---", listOf(FormattedText("---")), listOf(MarkdownBlock.Rule(SegmentRange(0, 1))), meta = sentEdited,
+                  toggleSecrets = false, linkMode = SimplexLinkMode.DESCRIPTION, blockLayout = true, modifier = Modifier.record(placed, "rule")
+                )
+              }
+            }
           }
         }
       }
+      val copyWidth = paragraph(copy(sentEdited, Density(1f), LayoutDirection.Ltr), Density(1f), TextDirection.Ltr, 1000, family).maxIntrinsicWidth
+      assertTrue(abs(placed.getValue("rule").width - copyWidth) <= 1f, "$family: rule ${placed.getValue("rule").width} px, copy $copyWidth px")
     }
-    val copyWidth = paragraph(copy(sentEdited, Density(1f), LayoutDirection.Ltr), Density(1f), TextDirection.Ltr, 1000).maxIntrinsicWidth
-    assertTrue(abs(placed.getValue("rule").width - copyWidth) <= 1f, "rule ${placed.getValue("rule").width} px, copy $copyWidth px")
   }
 
   @Test
