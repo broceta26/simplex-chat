@@ -24,6 +24,8 @@ private val PaperReceived = Color(0xFFDED9CA)
 private val PaperAccent = Color(0xFF2F4F9F)
 
 fun retroTheme(theme: ThemeManager.ActiveTheme): ThemeManager.ActiveTheme {
+  // the Terminal style draws its chat lines in its own palette; the C64 and paper colours below are Classic only
+  if (sapatStyleB()) return theme.copy(colors = KaliColorPalette, appColors = KaliColorPaletteApp, wallpaper = AppWallpaper(background = KaliColorPalette.background))
   val dark = !theme.colors.isLight
   val colors = if (dark) darkColors(
     primary = C64Bright,

@@ -183,4 +183,27 @@ class SapatGatesTest {
     assertEquals(auto, SapatDirectory.acceptSettings(manual, manualAccept = false))
     assertEquals(null, SapatDirectory.acceptSettings(auto, manualAccept = false))
   }
+
+  // Terminal is the default style: unset and the old "C" (Midnight and gold) read as Terminal, "A" stays Classic
+  @Test
+  fun terminalIsTheDefaultStyle() {
+    val prefs = chat.simplex.common.model.ChatController.appPrefs
+    val style = prefs.sapatStyle.get()
+    val theme = prefs.currentTheme.get()!!
+    try {
+      for (st in listOf("K", "C")) for (base in listOf(chat.simplex.common.ui.theme.DefaultTheme.LIGHT, chat.simplex.common.ui.theme.DefaultTheme.DARK)) {
+        prefs.sapatStyle.set(st)
+        chat.simplex.common.ui.theme.ThemeManager.applyTheme(base.themeName)
+        assertTrue(chat.simplex.common.ui.theme.sapatStyleB(), "$st is Terminal")
+        assertEquals(chat.simplex.common.ui.theme.KaliColorPalette, chat.simplex.common.ui.theme.CurrentColors.value.colors, "$st in ${base.themeName} uses the Terminal palette")
+      }
+      prefs.sapatStyle.set("A")
+      chat.simplex.common.ui.theme.ThemeManager.applyTheme(chat.simplex.common.ui.theme.DefaultTheme.LIGHT.themeName)
+      assertFalse(chat.simplex.common.ui.theme.sapatStyleB(), "A is Classic")
+      assertTrue(chat.simplex.common.ui.theme.CurrentColors.value.colors.isLight, "Classic keeps its light theme")
+    } finally {
+      prefs.sapatStyle.set(style)
+      chat.simplex.common.ui.theme.ThemeManager.applyTheme(theme)
+    }
+  }
 }

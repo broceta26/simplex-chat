@@ -20,15 +20,17 @@ import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 
-// Shapat: two themes — light (paper terminal) and dark (Commodore 64) — or follow the phone.
+// Shapat: two styles — Terminal (the default, always dark) and Classic, which has a light (paper terminal)
+// and a dark (Commodore 64) theme or follows the phone.
 @Composable
 fun SapatThemeView() {
   val current = remember { ChatModel.controller.appPrefs.currentTheme.state }
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.sapat_theme))
-    val style = if (remember { ChatModel.controller.appPrefs.sapatStyle.state }.value == "A") "A" else "C"
+    // Terminal is the default; installs that stored the old "C" (Midnight and gold) read as Terminal too
+    val style = if (sapatStyleIsClassic(remember { ChatModel.controller.appPrefs.sapatStyle.state }.value)) SAPAT_STYLE_CLASSIC else SAPAT_STYLE_TERMINAL
     SectionView(stringResource(MR.strings.sapat_style)) {
-      listOf("C" to MR.strings.sapat_style_c, "A" to MR.strings.sapat_style_a).forEach { (st, label) ->
+      listOf(SAPAT_STYLE_TERMINAL to MR.strings.sapat_style_terminal, SAPAT_STYLE_CLASSIC to MR.strings.sapat_style_a).forEach { (st, label) ->
         SectionItemViewSpaceBetween({
           ChatModel.controller.appPrefs.sapatStyle.set(st)
           ThemeManager.applyTheme(current.value ?: DefaultTheme.SYSTEM_THEME_NAME)
@@ -41,7 +43,7 @@ fun SapatThemeView() {
       }
     }
     SectionTextFooter(stringResource(MR.strings.sapat_style_footer))
-    if (style == "A") SectionView {
+    if (style == SAPAT_STYLE_CLASSIC) SectionView {
       listOf(
         DefaultTheme.SYSTEM_THEME_NAME to MR.strings.theme_system,
         DefaultTheme.LIGHT.themeName to MR.strings.theme_light,
@@ -55,7 +57,8 @@ fun SapatThemeView() {
         }
       }
     }
-    SectionTextFooter(stringResource(MR.strings.sapat_theme_footer))
+    // the light/dark choice exists only in Classic; Terminal is always dark
+    if (style == SAPAT_STYLE_CLASSIC) SectionTextFooter(stringResource(MR.strings.sapat_theme_footer))
     SectionBottomSpacer()
   }
 }

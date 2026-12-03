@@ -46,6 +46,8 @@ import chat.simplex.common.model.*
 import chat.simplex.common.platform.appPlatform
 import chat.simplex.common.platform.chatModel
 import chat.simplex.common.ui.theme.DEFAULT_PADDING_HALF
+import chat.simplex.common.ui.theme.appColors
+import chat.simplex.common.ui.theme.sapatStyleB
 import chat.simplex.common.views.chat.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.res.*
@@ -382,7 +384,9 @@ private fun SenderNameAndRole(sender: ChatItemSender, modifier: Modifier) {
       Modifier.weight(1f, false),
       fontSize = MaterialTheme.typography.body1.fontSize,
       fontWeight = FontWeight.SemiBold,
-      color = if (sender.own) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
+      // Shapat Terminal: names read like a shell prompt, your own in the root red, others in the path blue
+      color = if (sapatStyleB()) (if (sender.own) MaterialTheme.appColors.title else MaterialTheme.colors.primary)
+        else if (sender.own) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
       overflow = TextOverflow.Ellipsis,
       maxLines = 1
     )

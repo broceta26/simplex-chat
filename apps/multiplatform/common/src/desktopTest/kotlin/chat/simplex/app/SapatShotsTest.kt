@@ -29,7 +29,7 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.test.Test
 
-// Renders the Shapat screens in style A (light and dark) and style B, for review. Runs only when SAPAT_SHOTS is set.
+// Renders the Shapat screens in Terminal (K) and Classic (A), each in system light and dark mode, for review. Runs only when SAPAT_SHOTS is set.
 class SapatShotsTest {
   private val w = 390
   private val h = 844
@@ -77,16 +77,18 @@ class SapatShotsTest {
     appPrefs.themeOverrides.set(listOf())
     val chats = sampleChats()
     try {
-      for ((st, base) in listOf("A" to DefaultTheme.LIGHT, "A" to DefaultTheme.DARK, "C" to DefaultTheme.DARK)) {
+      for ((st, base) in listOf("K" to DefaultTheme.LIGHT, "K" to DefaultTheme.DARK, "A" to DefaultTheme.LIGHT, "A" to DefaultTheme.DARK)) {
         appPrefs.sapatStyle.set(st)
         ThemeManager.applyTheme(base.themeName)
-        val tag = if (st == "A") "A-${base.name.lowercase()}" else st
+        val tag = "$st-${base.name.lowercase()}"
         ChatModel.chatRunning.value = true
         ChatModel.chatsContext.chats.value = androidx.compose.runtime.snapshots.SnapshotStateList<Chat>().apply { addAll(chats) }
         shot(File(dir, "$tag-1-pocetna.png")) { SapatHomeView(ChatModel, MutableStateFlow(AnimatedViewState.GONE), stopped = false) }
         shot(File(dir, "$tag-2-razgovor.png")) {
-          if (st == "A") PreviewGroupChatLayoutTerminal() else PreviewChatLayout()
+          PreviewGroupChatLayoutTerminal()
         }
+        // Terminal with the bubble layout, for people who switch the chat layout to bubbles
+        if (st == "K") shot(File(dir, "$tag-2b-razgovor-oblacici.png")) { PreviewChatLayout() }
         shot(File(dir, "$tag-3-grupa.png")) { PreviewGroupChatInfoLayout() }
         shot(File(dir, "$tag-4-tema.png")) { SapatThemeView() }
         shot(File(dir, "$tag-6-pin.png")) {

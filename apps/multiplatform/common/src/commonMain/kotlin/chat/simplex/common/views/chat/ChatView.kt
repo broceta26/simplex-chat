@@ -265,7 +265,7 @@ fun ChatView(
       }
     }
     val clipboard = LocalClipboardManager.current
-    val terminal = sapatStyleTerminal() && chatInfo.activeChatLayout(user) == ChatLayoutMode.Terminal
+    val terminal = chatInfo.activeChatLayout(user) == ChatLayoutMode.Terminal
     CompositionLocalProvider(
       LocalAppBarHandler provides rememberAppBarHandler(chatInfo.id, keyboardCoversBar = false),
       LocalSelectionManager provides selectionManager,
@@ -280,7 +280,7 @@ fun ChatView(
         val fullDeleteAllowed = remember(chatInfo) { chatInfo.featureEnabled(ChatFeature.FullDelete) }
 
         val baseTheme = overrides ?: CurrentColors.collectAsState().value
-        SimpleXThemeOverride(if (terminal) retroTheme(baseTheme) else baseTheme, if (terminal) RetroTypography else Typography) {
+        SimpleXThemeOverride(if (terminal) retroTheme(baseTheme) else baseTheme, if (terminal) RetroTypography else sapatTypography()) {
           val onSearchValueChanged: (String) -> Unit = onSearchValueChanged@{ value ->
             val sameText = searchText.value == value
             // showSearch can be false with empty text when it was closed manually after clicking on message from search to load .around it

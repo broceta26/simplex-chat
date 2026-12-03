@@ -25,14 +25,19 @@ import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-// Shapat: the long-press message menu must be readable in every style — Midnight and gold, Classic light and dark,
-// and the Classic terminal chat screen (C64 dark, paper light). Checks the colours the menu really resolves inside its popup,
+// Shapat: the long-press message menu must be readable in every style — Terminal (the default, in system light and dark
+// mode, on its screens and its chat screen; "C" is a stored value from before Terminal and reads as Terminal), Classic light
+// and dark, and the Classic terminal chat screen (C64 dark, paper light). Checks the colours the menu really resolves inside its popup,
 // and the pixels it really draws.
 class MenuContrastTest {
   private data class Variant(val tag: String, val style: String, val base: DefaultTheme, val terminal: Boolean)
 
   private val variants = listOf(
-    Variant("C", "C", DefaultTheme.DARK, false),
+    Variant("K-light", "K", DefaultTheme.LIGHT, false),
+    Variant("K-dark", "K", DefaultTheme.DARK, false),
+    Variant("K-terminal-light", "K", DefaultTheme.LIGHT, true),
+    Variant("K-terminal-dark", "K", DefaultTheme.DARK, true),
+    Variant("C-legacy-terminal", "C", DefaultTheme.DARK, true),
     Variant("A-light", "A", DefaultTheme.LIGHT, false),
     Variant("A-dark", "A", DefaultTheme.DARK, false),
     Variant("A-terminal-light", "A", DefaultTheme.LIGHT, true),

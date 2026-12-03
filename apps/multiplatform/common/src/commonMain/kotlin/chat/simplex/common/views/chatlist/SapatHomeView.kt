@@ -55,7 +55,7 @@ fun SapatHomeView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animat
       .filter { q.isEmpty() || it.chatInfo.chatViewName.lowercase().contains(q) }
   }
   Box(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
-    val styleB = remember { chatModel.controller.appPrefs.sapatStyle.state }.value != "A"
+    val styleB = !sapatStyleIsClassic(remember { chatModel.controller.appPrefs.sapatStyle.state }.value)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
       if (styleB) SapatTopBarB(chatModel, userPickerState, search, stopped) else SapatTopBar(chatModel, userPickerState, searching, search)
       if (styleB) SapatFilterChips(filter)

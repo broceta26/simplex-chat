@@ -2732,8 +2732,6 @@
     <string name="sapat_deleted_message">Poruka je obrisana</string>
     <string name="sapat_you_prefix">Ti:</string>
     <string name="sapat_style">Stil</string>
-    <string name="sapat_style_a">A · Klasični</string>
-    <string name="sapat_style_c">C · Ponoć i zlato</string>
     <string name="sapat_filter_all">Svi</string>
     <string name="sapat_filter_unread">Nepročitano</string>
     <string name="sapat_filter_groups">Grupe</string>
@@ -2748,7 +2746,6 @@
     <string name="sapat_invite_sent">Poslato</string>
     <string name="sapat_invite_none">Nema kontakata sa brojem telefona</string>
     <string name="sapat_invite_desktop">Pozivanje iz imenika je dostupno u aplikaciji na telefonu.</string>
-    <string name="sapat_style_footer">Ponoć i zlato koristi tamnoplavu i zlatnu boju i oblačiće za poruke. Klasični stil nudi svetlu papirnu i plavu terminalsku temu.</string>
     <string name="sapat_messages">Poruke</string>
     <string name="sapat_profiles">Profili</string>
     <string name="sapat_verified">Provereno</string>
