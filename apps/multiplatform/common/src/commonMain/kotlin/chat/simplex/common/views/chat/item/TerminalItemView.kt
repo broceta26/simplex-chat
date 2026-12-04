@@ -47,12 +47,12 @@ import chat.simplex.common.platform.appPlatform
 import chat.simplex.common.platform.chatModel
 import chat.simplex.common.ui.theme.DEFAULT_PADDING_HALF
 import chat.simplex.common.ui.theme.appColors
-import chat.simplex.common.ui.theme.sapatStyleB
 import chat.simplex.common.views.chat.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -385,8 +385,7 @@ private fun SenderNameAndRole(sender: ChatItemSender, modifier: Modifier) {
       fontSize = MaterialTheme.typography.body1.fontSize,
       fontWeight = FontWeight.SemiBold,
       // Shapat Terminal: names read like a shell prompt, your own in the root red, others in the path blue
-      color = if (sapatStyleB()) (if (sender.own) MaterialTheme.appColors.title else MaterialTheme.colors.primary)
-        else if (sender.own) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
+      color = terminalSenderColor(sender),
       overflow = TextOverflow.Ellipsis,
       maxLines = 1
     )
@@ -411,24 +410,23 @@ val TERMINAL_AVATAR_GAP: Dp = 10.dp
 fun terminalGutter(chatInfo: ChatInfo): Dp =
   if (chatInfo is ChatInfo.Group) TERMINAL_MEMBER_IMAGE_SIZE * fontSizeSqrtMultiplier + TERMINAL_AVATAR_GAP - TERMINAL_AVATAR_OVERSHOOT else 0.dp
 
+// Shapat: every message is one log line, "HH:MM name> text". The time and the name are a prefix on the first line;
+// the message hangs after it, so wrapped lines and cards stay in the message column.
 @Composable
 fun TerminalChatItemRow(
   sender: ChatItemSender?,
   gutter: Dp,
   topGap: Dp,
   modifier: Modifier = Modifier,
+  time: String? = null,
   content: @Composable () -> Unit
 ) {
-  val cardGap = TERMINAL_PARAGRAPH_GAP.toDp()
   Layout(
     content = {
       Box {
-        sender?.image?.invoke()
-      }
-      Box {
         if (sender != null) {
           ProvideTextStyle(LocalTextStyle.current.merge(chatTextStyle(MaterialTheme.typography.body1.fontSize))) {
-            SenderNameAndRole(sender, Modifier.padding(start = CHAT_ITEM_TEXT_PADDING))
+            TerminalPrefix(sender, time, Modifier.padding(start = CHAT_ITEM_TEXT_PADDING))
           }
         }
       }
@@ -439,20 +437,54 @@ fun TerminalChatItemRow(
     modifier.fillMaxWidth()
   ) { measurables, constraints ->
     val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
-    val column = gutter.roundToPx()
-    val columnConstraints = looseConstraints.copy(maxWidth = (constraints.maxWidth - column).coerceAtLeast(0))
-    val avatar = measurables[0].measure(looseConstraints)
-    val name = measurables[1].measure(columnConstraints)
-    val message = measurables[2].measure(columnConstraints)
-    val nameTop = topGap.roundToPx()
-    val avatarTop = nameTop + (name.height - avatar.height) / 2
-    val messageTop = nameTop + name.height + if (sender != null && message[CardTop] == 0) cardGap.roundToPx() else 0
-    layout(constraints.maxWidth, max(messageTop + message.height, avatarTop + avatar.height)) {
-      avatar.placeRelative((CHAT_ITEM_TEXT_PADDING - TERMINAL_AVATAR_OVERSHOOT).roundToPx(), avatarTop)
-      name.placeRelative(column, nameTop)
-      message.placeRelative(column, messageTop)
+    val maxPrefix = (constraints.maxWidth * 0.45f).roundToInt()
+    val prefix = measurables[0].measure(looseConstraints.copy(maxWidth = maxPrefix))
+    val textPadding = CHAT_ITEM_TEXT_PADDING.roundToPx()
+    val space = TERMINAL_PREFIX_SPACE.roundToPx()
+    val column = if (sender == null) gutter.roundToPx() else (prefix.width + space - textPadding).coerceAtLeast(0)
+    val message = measurables[1].measure(looseConstraints.copy(maxWidth = (constraints.maxWidth - column).coerceAtLeast(0)))
+    val top = topGap.roundToPx()
+    layout(constraints.maxWidth, top + max(message.height, prefix.height)) {
+      prefix.placeRelative(0, top)
+      message.placeRelative(column, top)
     }
   }
+}
+
+private val TERMINAL_PREFIX_SPACE: Dp = 7.dp
+
+// "12:38 ana>" — the time muted, the name in its steady colour (you in red)
+@Composable
+private fun TerminalPrefix(sender: ChatItemSender, time: String?, modifier: Modifier) {
+  Text(
+    androidx.compose.ui.text.buildAnnotatedString {
+      if (time != null) {
+        pushStyle(androidx.compose.ui.text.SpanStyle(color = MaterialTheme.colors.secondary))
+        append(time)
+        append(" ")
+        pop()
+      }
+      pushStyle(androidx.compose.ui.text.SpanStyle(color = terminalSenderColor(sender), fontWeight = FontWeight.Bold))
+      append(sender.name)
+      append(">")
+      pop()
+    },
+    modifier,
+    fontSize = MaterialTheme.typography.body1.fontSize,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis
+  )
+}
+
+// you are red; in a direct chat the other side is blue; group members each get a steady colour
+// (only group senders come with a member image)
+fun terminalSenderColor(sender: ChatItemSender): Color =
+  if (!sender.own && sender.image == null) chat.simplex.common.ui.theme.KaliPath else memberColor(sender.name, sender.own)
+
+// 24-hour HH:MM, as a terminal log prints it
+fun terminalTime(item: ChatItem): String {
+  val t = item.meta.itemTs.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+  return "%02d:%02d".format(t.hour, t.minute)
 }
 
 val LocalTerminalGutter = staticCompositionLocalOf { 0.dp }

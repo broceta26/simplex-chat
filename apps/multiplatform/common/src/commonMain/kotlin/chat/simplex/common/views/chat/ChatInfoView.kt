@@ -716,57 +716,7 @@ fun ChatInfoLayout(
 
 @Composable
 fun ChatInfoHeader(cInfo: ChatInfo, contact: Contact) {
-  if (sapatStyleB()) return SapatInfoHeaderB(cInfo, generalGetString(if (contact.verified) MR.strings.sapat_verified else MR.strings.sapat_not_verified))
-  Column(
-    Modifier.padding(horizontal = DEFAULT_PADDING),
-    horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    ChatInfoImage(cInfo, size = 160.dp, iconColor = if (isInDarkTheme()) GroupDark else SettingsSecondaryLight, modifier = Modifier.centeredIn(192.dp))
-    val displayName = contact.profile.displayName.trim()
-    val badge = cInfo.nameBadge
-    val text = buildAnnotatedString {
-      if (contact.verified) {
-        appendInlineContent(id = "shieldIcon")
-      }
-      append(displayName)
-      if (badge != null) {
-        append(" ")
-        appendInlineContent(id = "nameBadge")
-      }
-    }
-    val nameFontSize = MaterialTheme.typography.h1.fontSize
-    val uriHandler = LocalUriHandler.current
-    val inlineContent: Map<String, InlineTextContent> = buildMap {
-      put(
-        "shieldIcon",
-        InlineTextContent(
-          Placeholder(24.sp, 24.sp, PlaceholderVerticalAlign.TextCenter)
-        ) {
-          Icon(painterResource(MR.images.ic_verified_user), null, tint = MaterialTheme.colors.secondary)
-        }
-      )
-      if (badge != null) {
-        put("nameBadge", nameBadgeInline(badge, nameFontSize) { showBadgeInfoAlert(displayName, badge, uriHandler) })
-      }
-    }
-    val clipboard = LocalClipboardManager.current
-    val copyNameToClipboard = fun (name: String) {
-      clipboard.setText(AnnotatedString(name))
-      showToast(generalGetString(MR.strings.copied))
-    }
-    val copyDisplayName = { copyNameToClipboard(displayName) }
-    Text(
-      text,
-      inlineContent = inlineContent,
-      style = MaterialTheme.typography.h1.copy(fontWeight = FontWeight.Normal),
-      textAlign = TextAlign.Center,
-      maxLines = 3,
-      overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.combinedClickable(onClick = copyDisplayName, onLongClick = copyDisplayName).onRightClick(copyDisplayName)
-    )
-    ChatInfoDescription(cInfo, displayName, copyNameToClipboard)
-    ContactSimplexNameView(contact)
-  }
+  SapatInfoHeaderB(cInfo, generalGetString(if (contact.verified) MR.strings.sapat_verified else MR.strings.sapat_not_verified))
 }
 
 @Composable
@@ -1075,11 +1025,10 @@ fun InfoViewActionButton(
   disabledLook: Boolean,
   onClick: () -> Unit
 ) {
-  if (sapatStyleB()) {
-    // Shapat style B: a graphite tile with the icon above its label
+  // Shapat: a bordered terminal tile with the icon above its label
     Column(
-      modifier.padding(4.dp).height(64.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colors.surface)
-        .border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(12.dp))
+      modifier.padding(4.dp).height(64.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colors.background)
+        .border(1.dp, MaterialTheme.colors.secondary.copy(alpha = 0.55f), RoundedCornerShape(3.dp))
         .clickable(enabled = !disabled, onClick = onClick),
       horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
@@ -1087,46 +1036,6 @@ fun InfoViewActionButton(
       Spacer(Modifier.height(6.dp))
       Text(title.capitalize(Locale.current), fontSize = 12.sp, color = if (disabledLook) MaterialTheme.colors.secondary else MaterialTheme.colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    return
-  }
-  Box(modifier) {
-    Column(
-      Modifier
-        .fillMaxWidth()
-        .padding(8.dp),
-      horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-      IconButton(
-        onClick = onClick,
-        enabled = !disabled
-      ) {
-        Box(
-          Modifier
-            .size(56.dp)
-            .background(
-              if (disabledLook) MaterialTheme.colors.secondaryVariant else MaterialTheme.colors.primary,
-              shape = CircleShape
-            ),
-          contentAlignment = Alignment.Center
-        ) {
-          Icon(
-            icon,
-            contentDescription = null,
-            Modifier.size(22.dp * fontSizeSqrtMultiplier),
-            tint = if (disabledLook) MaterialTheme.colors.secondary else MaterialTheme.colors.onPrimary
-          )
-        }
-      }
-      Text(
-        title.capitalize(Locale.current),
-        Modifier.padding(top = DEFAULT_SPACE_AFTER_ICON),
-        style = MaterialTheme.typography.subtitle2.copy(fontWeight = FontWeight.Normal, fontSize = 12.sp),
-        color = MaterialTheme.colors.secondary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-      )
-    }
-  }
 }
 
 @Composable
@@ -1585,9 +1494,9 @@ fun SapatInfoHeaderB(cInfo: ChatInfo, subtitle: String) {
   Row(Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     chat.simplex.common.views.chatlist.SapatAvatar(cInfo, 68.dp)
     Column(Modifier.padding(start = 16.dp)) {
-      Text(cInfo.displayName, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+      Text(cInfo.displayName, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (cInfo is ChatInfo.Group) KaliGroup else KaliPath, maxLines = 2, overflow = TextOverflow.Ellipsis)
       Spacer(Modifier.height(4.dp))
-      Text(subtitle.uppercase(), fontSize = 11.sp, letterSpacing = 1.6.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = MaterialTheme.colors.secondary)
+      Text("-- ${subtitle.lowercase()} --", fontSize = 13.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = MaterialTheme.colors.secondary)
     }
   }
 }

@@ -782,6 +782,15 @@ val KaliPath = Color(0xFF5AA9FF)
 val KaliOk = Color(0xFF3DDC97)
 val KaliWarn = Color(0xFFE8C46A)
 val KaliError = Color(0xFFFF6B6B)
+// groups in the chat list
+val KaliGroup = Color(0xFFC9A7FF)
+// tmux status bar: green with dark text; the active window tab is inverted (dark with green text)
+val TmuxGreen = Color(0xFF1F8F5F)
+val TmuxInk = Color(0xFF04140B)
+// the selected chat row in the desktop two-pane layout
+val KaliSelected = Color(0xFF1B2230)
+// group members each get a steady colour from this palette; you are always KaliRoot
+val KaliMemberColors = listOf(KaliPath, KaliOk, KaliWarn, KaliGroup, Color(0xFF6FD3E3), Color(0xFFF59ABF))
 
 val KaliColorPalette = darkColors(
   primary = KaliPath,
@@ -800,11 +809,11 @@ val KaliColorPalette = darkColors(
 val KaliColorPaletteApp = AppColors(
   title = KaliRoot,
   primaryVariant2 = KaliBar,
-  // your lines sit on the bar colour, theirs on the window: a subtle difference, like a highlighted prompt
-  sentMessage = KaliBar,
+  // every line sits on the window colour, as in a terminal log; the coloured name tells yours from theirs
+  sentMessage = KaliWindow,
   // quotes swap the two: a quote inside your line sits on the window colour, a quote in theirs on the bar colour.
   // The line colour is never a text background (muted and red text would fall under 4.5:1 on it).
-  sentQuote = KaliWindow,
+  sentQuote = KaliBar,
   receivedMessage = KaliWindow,
   receivedQuote = KaliBar,
 )
@@ -830,17 +839,9 @@ val NordColorPaletteApp = AppColors(
   receivedQuote = Color(0xFF434C5E),
 )
 
-// Shapat styles: "A" is Classic; anything else ("K", the old "C", or unset) is Terminal, the default.
-const val SAPAT_STYLE_CLASSIC = "A"
-const val SAPAT_STYLE_TERMINAL = "K"
-
-fun sapatStyleIsClassic(style: String?): Boolean = style == SAPAT_STYLE_CLASSIC
-
-// true for the Terminal style (dark Kali palette, monospace everywhere), false for Classic
-fun sapatStyleB(): Boolean = !sapatStyleIsClassic(appPreferences.sapatStyle.get())
-
-// monospace everywhere in the Terminal style; Classic keeps the default typography outside the chat
-fun sapatTypography(): androidx.compose.material.Typography = if (sapatStyleB()) RetroTypography else Typography
+// Shapat has one look: a dark Kali-style terminal, monospace everywhere. The old "SapatStyle" preference
+// (Classic "A", Terminal "K", Midnight and gold "C") is no longer read; every install gets the terminal.
+fun sapatTypography(): androidx.compose.material.Typography = RetroTypography
 
 var systemInDarkThemeCurrently: Boolean = isInNightMode()
 

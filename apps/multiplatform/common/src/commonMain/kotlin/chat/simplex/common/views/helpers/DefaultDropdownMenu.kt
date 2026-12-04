@@ -1,5 +1,6 @@
 package chat.simplex.common.views.helpers
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CornerSize
@@ -19,7 +20,8 @@ fun DefaultDropdownMenu(
   dropdownMenuItems: (@Composable () -> Unit)?
 ) {
   MaterialTheme(
-    shapes = MaterialTheme.shapes.copy(medium = RoundedCornerShape(corner = CornerSize(25.dp)))
+    // Shapat: a terminal popup, square with a thin border
+    shapes = MaterialTheme.shapes.copy(medium = RoundedCornerShape(corner = CornerSize(3.dp)))
   ) {
     DropdownMenu(
       expanded = showMenu.value,
@@ -27,6 +29,7 @@ fun DefaultDropdownMenu(
       modifier = modifier
         .widthIn(min = 250.dp)
         .background(MaterialTheme.colors.surface)
+        .border(1.dp, chat.simplex.common.ui.theme.KaliLine, RoundedCornerShape(3.dp))
         .padding(vertical = 4.dp),
       offset = offset,
     ) {

@@ -41,26 +41,20 @@ actual fun ChatListNavLinkLayout(
   CompositionLocalProvider(
     LocalIndication provides if (selectedChat.value && !disabled) NoIndication else LocalIndication.current
   ) {
-    Box(modifier) {
+    // Shapat: the selected chat is a highlighted row, as in a terminal file list; rows are split by dashed lines
+    Box(modifier.then(if (selectedChat.value) Modifier.background(chat.simplex.common.ui.theme.KaliSelected) else Modifier)) {
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(start = 8.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+          .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
         verticalAlignment = Alignment.Top
       ) {
         chatLinkPreview()
-      }
-      if (selectedChat.value) {
-        Box(Modifier.matchParentSize().background(MaterialTheme.colors.onBackground.copy(0.05f)))
       }
       if (dropdownMenuItems != null) {
         DefaultDropdownMenu(showMenu, dropdownMenuItems = dropdownMenuItems)
       }
     }
   }
-  if (selectedChat.value || nextChatSelected.value) {
-    Divider()
-  } else {
-    Divider(Modifier.padding(horizontal = 8.dp))
-  }
+  DashedLine(Modifier.padding(horizontal = 12.dp))
 }

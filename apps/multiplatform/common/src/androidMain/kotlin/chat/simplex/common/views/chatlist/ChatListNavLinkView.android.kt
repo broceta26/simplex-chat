@@ -29,7 +29,7 @@ actual fun ChatListNavLinkLayout(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 16.dp, vertical = 10.dp),
+        .padding(horizontal = 12.dp, vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically
     ) {
       chatLinkPreview()
@@ -38,4 +38,6 @@ actual fun ChatListNavLinkLayout(
       DefaultDropdownMenu(showMenu, dropdownMenuItems = dropdownMenuItems)
     }
   }
+  // Shapat: rows of the chat list are split by dashed lines
+  DashedLine(Modifier.padding(horizontal = 12.dp))
 }

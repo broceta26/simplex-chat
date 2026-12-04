@@ -1,94 +1,250 @@
 package chat.simplex.common.views.helpers
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import chat.simplex.common.ui.theme.sapatStyleB
+import chat.simplex.common.ui.theme.*
 
-// Shapat building blocks that follow the chosen style: dark cards and blue buttons in Terminal, rounded classic ones in Classic (A).
+// Shapat building blocks. The whole app is one dark terminal: monospace, square edges, bracketed buttons,
+// a green tmux status bar on top, prompts and key bars at the bottom.
 // Interactive outlines use the muted colour (3:1 or more on the background); the line colour is only for decorative edges.
 
-private val bRadius = RoundedCornerShape(12.dp)
-private val aRadius = RoundedCornerShape(24.dp)
+private val termRadius = RoundedCornerShape(3.dp)
+private val mono = FontFamily.Monospace
+
+// The Shapat release number people see ("Shapat 15 (tty1)", "version = 15 (7.1.6)"); raise it with every release
+const val SAPAT_RELEASE = 15
+
+// the smallest touch target for anything tappable
+val SAPAT_TOUCH: Dp = 44.dp
 
 @Composable
 fun SapatPrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-  val b = sapatStyleB()
-  Button(
-    onClick, modifier.fillMaxWidth().height(if (b) 52.dp else 48.dp), enabled = enabled,
-    shape = if (b) bRadius else aRadius, elevation = null,
-    colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.primary, contentColor = MaterialTheme.colors.onPrimary)
+  val color = if (enabled) KaliOk else MaterialTheme.colors.secondary
+  Box(
+    modifier.fillMaxWidth().heightIn(min = 52.dp).clip(termRadius).border(1.dp, color, termRadius)
+      .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
+    contentAlignment = Alignment.Center
   ) {
-    Text(text, fontWeight = if (b) FontWeight.SemiBold else FontWeight.Medium, fontSize = 16.sp)
+    Text("[ $text ]", color = color, fontFamily = mono, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
   }
 }
 
 @Composable
 fun SapatSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-  val b = sapatStyleB()
-  OutlinedButton(
-    onClick, modifier.height(if (b) 46.dp else 44.dp), enabled = enabled,
-    shape = if (b) bRadius else aRadius,
-    border = androidx.compose.foundation.BorderStroke(1.dp, if (b) MaterialTheme.colors.secondary else MaterialTheme.colors.primary.copy(alpha = 0.5f)),
-    colors = ButtonDefaults.outlinedButtonColors(
-      backgroundColor = if (b) MaterialTheme.colors.background else androidx.compose.ui.graphics.Color.Transparent,
-      contentColor = if (b) MaterialTheme.colors.onBackground else MaterialTheme.colors.primary
-    )
+  Box(
+    modifier.heightIn(min = 46.dp).clip(termRadius).border(1.dp, MaterialTheme.colors.secondary, termRadius)
+      .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
+    contentAlignment = Alignment.Center
   ) {
-    Text(text, fontWeight = FontWeight.Medium)
+    Text("[ $text ]", color = if (enabled) MaterialTheme.colors.onBackground else MaterialTheme.colors.secondary, fontFamily = mono, fontWeight = FontWeight.Medium)
   }
 }
 
 @Composable
 fun SapatCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-  val b = sapatStyleB()
   Column(
-    modifier.fillMaxWidth().clip(RoundedCornerShape(if (b) 14.dp else 18.dp))
-      .background(if (b) MaterialTheme.colors.surface else MaterialTheme.colors.primary.copy(alpha = 0.07f))
-      .then(if (b) Modifier.border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(14.dp)) else Modifier)
+    modifier.fillMaxWidth().clip(termRadius)
+      .background(MaterialTheme.colors.surface)
+      .border(1.dp, MaterialTheme.colors.secondaryVariant, termRadius)
       .padding(16.dp),
     content = content
   )
 }
 
-// A small label above a value: monospace capitals in style B, plain secondary text in style A.
+// A section label like a config file section: [profile]
 @Composable
 fun SapatLabel(text: String, modifier: Modifier = Modifier) {
-  if (sapatStyleB()) {
-    Text(text.uppercase(), modifier, color = MaterialTheme.colors.secondary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = 1.6.sp)
-  } else {
-    Text(text, modifier, color = MaterialTheme.colors.secondary, fontSize = 14.sp)
-  }
+  Text("[${text.lowercase().replace(' ', '_')}]", modifier, color = KaliWarn, fontFamily = mono, fontSize = 14.sp)
 }
 
 @Composable
 fun SapatCodeText(code: String) {
-  val b = sapatStyleB()
-  Text(
-    code, fontFamily = FontFamily.Monospace, fontSize = if (b) 26.sp else 28.sp, letterSpacing = if (b) 2.sp else 0.sp,
-    fontWeight = if (b) FontWeight.Medium else FontWeight.Bold,
-    color = if (b) MaterialTheme.colors.primary else MaterialTheme.colors.onBackground
-  )
+  Text(code, fontFamily = mono, fontSize = 26.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colors.primary)
 }
 
 @Composable
 fun sapatFieldColors(): TextFieldColors =
-  if (sapatStyleB()) TextFieldDefaults.outlinedTextFieldColors(
-    backgroundColor = MaterialTheme.colors.surface,
+  TextFieldDefaults.outlinedTextFieldColors(
+    backgroundColor = MaterialTheme.colors.background,
     // the muted colour, not the line colour: an input needs a 3:1 outline
     unfocusedBorderColor = MaterialTheme.colors.secondary,
-    focusedBorderColor = MaterialTheme.colors.primary,
-    cursorColor = MaterialTheme.colors.primary,
-    focusedLabelColor = MaterialTheme.colors.primary,
-  ) else TextFieldDefaults.outlinedTextFieldColors()
+    focusedBorderColor = KaliOk,
+    cursorColor = MaterialTheme.colors.onBackground,
+    focusedLabelColor = KaliOk,
+  )
 
-fun sapatFieldShape(): androidx.compose.ui.graphics.Shape = if (sapatStyleB()) RoundedCornerShape(12.dp) else RoundedCornerShape(4.dp)
+fun sapatFieldShape(): androidx.compose.ui.graphics.Shape = termRadius
+
+// --- terminal pieces ---
+
+// One tmux window tab: the active one is inverted (dark with green text).
+class TmuxTab(val label: String, val active: Boolean, val onClick: (() -> Unit)? = null)
+
+// The green tmux status bar: window tabs on the left, a status on the right.
+@Composable
+fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier, onStatusClick: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}) {
+  Row(
+    modifier.fillMaxWidth().background(TmuxGreen).heightIn(min = 36.dp).padding(start = 6.dp, end = 4.dp),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+      tabs.forEach { tab ->
+        val click = tab.onClick
+        Box(
+          Modifier.heightIn(min = 36.dp).then(if (click != null) Modifier.clickable(role = Role.Tab, onClick = click) else Modifier).padding(horizontal = 1.dp),
+          contentAlignment = Alignment.Center
+        ) {
+          Text(
+            tab.label,
+            Modifier.then(if (tab.active) Modifier.background(TmuxInk) else Modifier).padding(horizontal = 5.dp, vertical = 2.dp),
+            color = if (tab.active) KaliOk else TmuxInk,
+            fontFamily = mono, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false
+          )
+        }
+      }
+    }
+    if (status != null) {
+      Text(
+        status,
+        Modifier.then(if (onStatusClick != null) Modifier.heightIn(min = 36.dp).clickable(onClick = onStatusClick).wrapContentHeight() else Modifier).padding(horizontal = 6.dp),
+        color = TmuxInk, fontFamily = mono, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+      )
+    }
+    trailing()
+  }
+}
+
+// The shell prompt: user@host:path$ — the user in red, the path in blue.
+fun sapatPrompt(user: String, host: String = "shapat", path: String? = "~", command: String = ""): AnnotatedString = buildAnnotatedString {
+  withStyle(SpanStyle(color = KaliRoot, fontWeight = FontWeight.Bold)) { append(user) }
+  withStyle(SpanStyle(color = KaliText)) { append("@") }
+  withStyle(SpanStyle(color = if (path == null) KaliPath else KaliRoot, fontWeight = FontWeight.Bold)) { append(host) }
+  if (path != null) {
+    withStyle(SpanStyle(color = KaliText)) { append(":") }
+    withStyle(SpanStyle(color = KaliPath, fontWeight = FontWeight.Bold)) { append(path) }
+  }
+  withStyle(SpanStyle(color = KaliText)) { append("$ ") }
+  if (command.isNotEmpty()) withStyle(SpanStyle(color = KaliText)) { append(command) }
+}
+
+// A blinking block cursor.
+@Composable
+fun TermCursor(height: Dp = 18.dp, color: Color = KaliText) {
+  val t = rememberInfiniteTransition()
+  val a by t.animateFloat(1f, 0f, infiniteRepeatable(keyframes { durationMillis = 1100; 1f at 0; 1f at 549; 0f at 550; 0f at 1099 }))
+  Box(Modifier.padding(start = 1.dp).size(width = 9.dp, height = height).alpha(a).background(color))
+}
+
+// A prompt line with a blinking cursor at the end.
+@Composable
+fun PromptLine(prompt: AnnotatedString, modifier: Modifier = Modifier, cursor: Boolean = true, fontSize: TextUnit = 15.sp) {
+  Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Text(prompt, fontFamily = mono, fontSize = fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
+    if (cursor) TermCursor()
+  }
+}
+
+// A key in a bottom key bar: [+] new
+@Composable
+fun TermKey(key: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentDescription: String? = null) {
+  Box(
+    modifier.heightIn(min = SAPAT_TOUCH).widthIn(min = SAPAT_TOUCH).clickable(enabled = enabled, role = Role.Button, onClickLabel = contentDescription, onClick = onClick).padding(horizontal = 8.dp),
+    contentAlignment = Alignment.Center
+  ) {
+    Text(
+      buildAnnotatedString {
+        withStyle(SpanStyle(color = if (enabled) KaliOk else KaliMuted)) { append("[$key]") }
+        if (label.isNotEmpty()) withStyle(SpanStyle(color = if (enabled) KaliText else KaliMuted)) { append(" $label") }
+      },
+      fontFamily = mono, fontSize = 15.sp, maxLines = 1
+    )
+  }
+}
+
+// The bottom key bar.
+@Composable
+fun KeyBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+  Column(modifier.fillMaxWidth().background(KaliBar)) {
+    Box(Modifier.fillMaxWidth().height(1.dp).background(KaliLine))
+    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically, content = content)
+  }
+}
+
+// A bordered square key, as on the lock keypad and next to the message prompt.
+@Composable
+fun BoxKey(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentDescription: String? = null, content: @Composable BoxScope.() -> Unit) {
+  Box(
+    modifier.sizeIn(minWidth = SAPAT_TOUCH, minHeight = SAPAT_TOUCH).clip(termRadius).border(1.dp, KaliMuted.copy(alpha = 0.55f), termRadius)
+      .clickable(enabled = enabled, role = Role.Button, onClickLabel = contentDescription, onClick = onClick),
+    contentAlignment = Alignment.Center,
+    content = content
+  )
+}
+
+// A dashed separator line between rows.
+@Composable
+fun DashedLine(modifier: Modifier = Modifier, color: Color = KaliLine) {
+  androidx.compose.foundation.Canvas(modifier.fillMaxWidth().height(1.dp)) {
+    drawLine(color, androidx.compose.ui.geometry.Offset(0f, 0.5f), androidx.compose.ui.geometry.Offset(size.width, 0.5f), 1.dp.toPx(),
+      pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+  }
+}
+
+// A config file line: key = value, or key [x], or key → action. The whole row is tappable.
+@Composable
+fun ConfigLine(key: String, value: AnnotatedString, onClick: (() -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+  Row(
+    modifier.fillMaxWidth().heightIn(min = SAPAT_TOUCH).then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+      .padding(horizontal = 16.dp),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    Text(key, Modifier.weight(1f).padding(end = 8.dp), color = if (enabled) KaliText else KaliMuted, fontFamily = mono, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(value, fontFamily = mono, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp))
+  }
+}
+
+fun configValue(v: String): AnnotatedString = buildAnnotatedString {
+  withStyle(SpanStyle(color = KaliText)) { append("= ") }
+  withStyle(SpanStyle(color = KaliText)) { append(v) }
+}
+
+fun configAction(v: String): AnnotatedString = buildAnnotatedString {
+  withStyle(SpanStyle(color = KaliOk)) { append("→ $v") }
+}
+
+fun configToggle(on: Boolean): AnnotatedString = buildAnnotatedString {
+  withStyle(SpanStyle(color = if (on) KaliOk else KaliText)) { append(if (on) "[x]" else "[ ]") }
+}
+
+// A config key from a label: "Your privacy" → your_privacy
+fun configKey(label: String): String =
+  label.trim().lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_')
+
+// A stable colour for a group member's name; you are always red.
+fun memberColor(name: String, own: Boolean): Color =
+  if (own) KaliRoot else KaliMemberColors[Math.floorMod(name.hashCode(), KaliMemberColors.size)]

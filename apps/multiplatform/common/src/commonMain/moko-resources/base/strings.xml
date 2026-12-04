@@ -3414,8 +3414,6 @@
   <string name="sapat_err_name_taken">This name is taken. Try another one.</string>
   <string name="sapat_err_bad_name">A name has 3 to 32 characters: small letters a–z, digits and hyphens, and starts with a letter.</string>
   <string name="sapat_err_cannot_reserve">You can reserve your name 30 days after you start using the app.</string>
-  <string name="sapat_theme">Theme</string>
-  <string name="sapat_theme_footer">Light is a paper terminal, dark is a Commodore 64 screen. "System" follows your phone.</string>
   <string name="sapat_advanced">Advanced</string>
   <string name="sapat_incognito_footer">When on, each new contact gets a new random profile instead of yours, so different contacts can\'t link you together.</string>
   <string name="sapat_use_tor">Use Tor</string>
@@ -3443,12 +3441,6 @@
   <string name="sapat_new_group_descr">Chat with several people</string>
   <string name="sapat_deleted_message">Message deleted</string>
   <string name="sapat_you_prefix">You:</string>
-  <string name="sapat_style">Style</string>
-  <string name="sapat_style_terminal">Terminal</string>
-  <string name="sapat_style_a">Classic</string>
-  <string name="sapat_filter_all">All</string>
-  <string name="sapat_filter_unread">Unread</string>
-  <string name="sapat_filter_groups">Groups</string>
   <string name="sapat_tab_chats">Chats</string>
   <string name="sapat_tab_devices">Devices</string>
   <string name="sapat_invite_contacts">Invite contacts</string>
@@ -3460,8 +3452,6 @@
   <string name="sapat_invite_sent">Sent</string>
   <string name="sapat_invite_none">No contacts with a phone number</string>
   <string name="sapat_invite_desktop">Inviting from contacts is available on the phone app.</string>
-  <string name="sapat_style_footer">Terminal is dark, with monospace text and chats like terminal lines. Classic supports light paper and blue terminal themes.</string>
-  <string name="sapat_messages">Messages</string>
   <string name="sapat_profiles">Profiles</string>
   <string name="sapat_verified">Verified</string>
   <string name="sapat_disappears_in">Disappears in %s</string>
@@ -3482,4 +3472,20 @@
   <string name="sapat_share_my_name">Add me on Shapat. My name: %1$s (code %2$s)</string>
   <string name="sapat_manual_accept">I approve who adds me</string>
   <string name="sapat_manual_accept_text">When on, you get a request to accept or reject when someone enters your name or code. When off, they connect with you automatically.</string>
+  <string name="sapat_session_with">session with %s, encrypted</string>
+  <string name="sapat_key_new">new</string>
+  <string name="sapat_key_find">find</string>
+  <string name="sapat_key_config">config</string>
+  <string name="sapat_config_help_title">~/.shapatrc</string>
+  <string name="sapat_config_help">Tap a line to change it. [x] is on, [ ] is off. A line with → opens its own screen.</string>
+  <string name="sapat_add_who">Who do you want to add?</string>
+  <string name="sapat_add_type_name">Type their Shapat name or code.</string>
+  <string name="sapat_add_found">found %s</string>
+  <string name="sapat_add_send_request">send request?</string>
+  <string name="sapat_add_other">Other:</string>
+  <string name="sapat_add_paste_link">paste a link</string>
+  <string name="sapat_add_new_group">new group</string>
+  <string name="sapat_add_invite">invite from contacts</string>
+  <string name="sapat_yes">yes</string>
+  <string name="sapat_no">no</string>
 </resources>

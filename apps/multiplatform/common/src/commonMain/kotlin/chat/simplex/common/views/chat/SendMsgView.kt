@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.*
 import chat.simplex.common.model.*
 import chat.simplex.common.ui.theme.*
@@ -69,9 +72,8 @@ fun SendMsgView(
   ) {
   val showCustomDisappearingMessageDialog = remember { mutableStateOf(false) }
   val padding = if (appPlatform.isAndroid) PaddingValues(vertical = 8.dp) else PaddingValues(top = 3.dp, bottom = 4.dp)
-  // Shapat style B: the message field is a graphite pill
-  val pill = if (sapatStyleB()) Modifier.padding(vertical = 6.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colors.surface).border(1.dp, MaterialTheme.colors.secondary, RoundedCornerShape(22.dp)).padding(start = 6.dp, end = 4.dp) else Modifier
-  Box(pill.padding(padding)) {
+  // Shapat: the message field sits right after the prompt, no frame
+  Box(Modifier.padding(padding)) {
     val cs = composeState.value
     val showVoiceButton = !nextConnect && cs.message.text.isEmpty() && showVoiceRecordIcon && !composeState.value.editing &&
         !composeState.value.forwarding && cs.liveMessage == null && (cs.preview is ComposePreview.NoPreview || recState.value is RecordingState.Started) && (cs.contextItem !is ComposeContextItem.ReportedItem)
@@ -179,7 +181,8 @@ fun SendMsgView(
         }
         else -> {
           val cs = composeState.value
-          val icon = if (cs.editing || cs.liveMessage != null) painterResource(MR.images.ic_check_filled) else painterResource(MR.images.ic_arrow_upward)
+          val isReturn = !(cs.editing || cs.liveMessage != null)
+          val icon = if (!isReturn) painterResource(MR.images.ic_check_filled) else painterResource(MR.images.ic_arrow_upward)
           val showDropdown = rememberSaveable { mutableStateOf(false) }
 
           @Composable
@@ -248,7 +251,7 @@ fun SendMsgView(
           if (!hideSendButton) {
             val menuItems = MenuItems()
             if (menuItems.isNotEmpty()) {
-              SendMsgButton(icon, sendButtonSize, sendButtonAlpha, sendButtonColor, !sendMsgButtonDisabled, sendToConnect, sendMessage) { showDropdown.value = true }
+              SendMsgButton(icon, sendButtonSize, sendButtonAlpha, sendButtonColor, !sendMsgButtonDisabled, sendToConnect, sendMessage, isReturn = isReturn) { showDropdown.value = true }
               DefaultDropdownMenu(showDropdown) {
                 menuItems.forEach { composable -> composable() }
               }
@@ -258,7 +261,7 @@ fun SendMsgView(
                 customDisappearingMessageTimePref = customDisappearingMessageTimePref
               )
             } else {
-              SendMsgButton(icon, sendButtonSize, sendButtonAlpha, sendButtonColor, !sendMsgButtonDisabled, sendToConnect, sendMessage)
+              SendMsgButton(icon, sendButtonSize, sendButtonAlpha, sendButtonColor, !sendMsgButtonDisabled, sendToConnect, sendMessage, isReturn = isReturn)
             }
           }
         }
@@ -420,16 +423,13 @@ private fun StopRecordButton(onClick: () -> Unit) {
 
 @Composable
 private fun RecordVoiceButton(interactionSource: MutableInteractionSource) {
-  val b = sapatStyleB()
-  IconButton({}, Modifier.size(36.dp), interactionSource = interactionSource) {
+  // Shapat: a bordered terminal key with the microphone
+  IconButton({}, Modifier.size(40.dp), interactionSource = interactionSource) {
     Icon(
       painterResource(MR.images.ic_keyboard_voice_filled),
       stringResource(MR.strings.icon_descr_record_voice_message),
-      tint = if (b) MaterialTheme.colors.onPrimary else MaterialTheme.colors.primary,
-      modifier = if (b) Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colors.primary).padding(6.dp)
-      else Modifier
-        .size(34.dp)
-        .padding(4.dp)
+      tint = KaliOk,
+      modifier = Modifier.size(38.dp).clip(RoundedCornerShape(3.dp)).border(1.dp, KaliMuted.copy(alpha = 0.55f), RoundedCornerShape(3.dp)).padding(8.dp)
     )
   }
 }
@@ -464,12 +464,13 @@ private fun SendMsgButton(
   enabled: Boolean,
   sendToConnect: (() -> Unit)?,
   sendMessage: (Int?) -> Unit,
+  isReturn: Boolean = false,
   onLongClick: (() -> Unit)? = null
 ) {
   val interactionSource = remember { MutableInteractionSource() }
   val ripple = remember { ripple(bounded = false, radius = 24.dp) }
   Box(
-    modifier = Modifier.requiredSize(36.dp)
+    modifier = Modifier.requiredSize(40.dp)
       .combinedClickable(
         onClick = {
           if (sendToConnect != null) {
@@ -487,18 +488,22 @@ private fun SendMsgButton(
       .onRightClick { onLongClick?.invoke() },
     contentAlignment = Alignment.Center
   ) {
-    Icon(
-      icon,
-      stringResource(MR.strings.icon_descr_send_message),
-      tint = if (sapatStyleB()) MaterialTheme.colors.onPrimary else Color.White,
-      modifier = Modifier
-        .size(sizeDp.value.dp)
-        .padding(4.dp)
+    // Shapat: a bordered terminal key; the return sign ⏎ sends, a tick confirms an edit
+    Box(
+      Modifier
+        .size((sizeDp.value + 2).dp)
         .alpha(alpha.value)
-        .clip(CircleShape)
-        .background(if (enabled) sendButtonColor else MaterialTheme.colors.secondary.copy(alpha = 0.75f))
-        .padding(3.dp)
-    )
+        .clip(RoundedCornerShape(3.dp))
+        .border(1.dp, if (enabled) KaliMuted.copy(alpha = 0.55f) else KaliLine, RoundedCornerShape(3.dp)),
+      contentAlignment = Alignment.Center
+    ) {
+      if (isReturn) {
+        Text("⏎", color = if (enabled) KaliOk else MaterialTheme.colors.secondary, fontSize = 18.sp, fontFamily = FontFamily.Monospace,
+          modifier = Modifier.semantics { contentDescription = generalGetString(MR.strings.icon_descr_send_message) })
+      } else {
+        Icon(icon, stringResource(MR.strings.icon_descr_send_message), Modifier.size(22.dp), tint = if (enabled) KaliOk else MaterialTheme.colors.secondary)
+      }
+    }
   }
 }
 

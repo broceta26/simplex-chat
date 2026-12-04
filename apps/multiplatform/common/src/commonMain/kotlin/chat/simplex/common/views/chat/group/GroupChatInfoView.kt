@@ -965,54 +965,7 @@ fun ChatTTLOption(chatItemTTL: State<ChatItemTTL?>, setChatItemTTL: (ChatItemTTL
 
 @Composable
 private fun GroupChatInfoHeader(cInfo: ChatInfo, groupInfo: GroupInfo) {
-  if (sapatStyleB()) return SapatInfoHeaderB(cInfo, String.format(generalGetString(MR.strings.sapat_members_count), groupInfo.groupSummary.currentMembers))
-  Column(
-    Modifier.padding(horizontal = DEFAULT_PADDING),
-    horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    ChatInfoImage(cInfo, size = 160.dp, iconColor = if (isInDarkTheme()) GroupDark else SettingsSecondaryLight, modifier = Modifier.centeredIn(192.dp))
-    val clipboard = LocalClipboardManager.current
-    val copyNameToClipboard = fun(name: String) {
-      clipboard.setText(AnnotatedString(name))
-      showToast(generalGetString(MR.strings.copied))
-    }
-    val displayName = groupInfo.groupProfile.displayName.trim()
-    val copyDisplayName = { copyNameToClipboard(displayName) }
-    Text(
-      displayName,
-      style = MaterialTheme.typography.h1.copy(fontWeight = FontWeight.Normal),
-      color = MaterialTheme.colors.onBackground,
-      textAlign = TextAlign.Center,
-      maxLines = 3,
-      overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.combinedClickable(onClick = copyDisplayName, onLongClick = copyDisplayName).onRightClick(copyDisplayName)
-    )
-    ChatInfoDescription(cInfo, displayName, copyNameToClipboard)
-    GroupSimplexNameView(groupInfo)
-    val webPage = groupInfo.groupProfile.publicGroup?.publicGroupAccess?.groupWebPage
-    if (webPage != null) {
-      val uriHandler = LocalUriHandler.current
-      Text(
-        webPage,
-        style = MaterialTheme.typography.body2,
-        color = MaterialTheme.colors.primary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.clickable { uriHandler.openUriCatching(webPage) }
-      )
-    }
-    if (groupInfo.useRelays) {
-      val count = groupInfo.groupSummary.publicMemberCount
-      if (count != null && count > 0) {
-        Text(
-          subscriberCountStr(count),
-          style = MaterialTheme.typography.body2,
-          color = MaterialTheme.colors.secondary,
-          modifier = Modifier.padding(bottom = 2.dp)
-        )
-      }
-    }
-  }
+  SapatInfoHeaderB(cInfo, String.format(generalGetString(MR.strings.sapat_members_count), groupInfo.groupSummary.currentMembers))
 }
 
 @Composable

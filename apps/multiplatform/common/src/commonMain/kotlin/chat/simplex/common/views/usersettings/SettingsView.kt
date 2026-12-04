@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
@@ -101,44 +102,62 @@ fun SettingsLayout(
     hideKeyboard(view)
   }
   val notificationsMode = remember { chatModel.controller.appPrefs.notificationsMode.state }
-  ColumnWithScrollBar {
-    AppBarTitle(stringResource(MR.strings.your_settings))
-
-    SectionView {
-      SettingsActionItem(painterResource(MR.images.ic_at), stringResource(MR.strings.sapat_name_and_code), showSettingsModal { SapatIdentityView() }, disabled = stopped)
-      LinkDevicesItem(stopped)
-      SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.sapat_theme), showSettingsModal { SapatThemeView() })
-      SettingsActionItem(painterResource(MR.images.ic_lock), stringResource(MR.strings.your_privacy), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, disabled = stopped)
-      if (appPlatform == AppPlatform.ANDROID) {
-        SettingsActionItem(painterResource(if (notificationsMode.value == NotificationsMode.OFF) MR.images.ic_bolt_off else MR.images.ic_bolt), stringResource(MR.strings.notifications), showSettingsModal { NotificationsSettingsView(it) }, disabled = stopped)
+  val protectScreen = remember { chatModel.controller.appPrefs.privacyProtectScreen.state }
+  val me = chatModel.currentUser.value?.displayName ?: "shapat"
+  val userId = chatModel.currentUser.value?.userId
+  val dirName = remember(userId, SapatDirectory.saved.value) { userId?.let { SapatDirectory.entry(it) } }?.let { it.name ?: it.code } ?: me
+  // Shapat: the settings are a config file, ~/.shapatrc — [sections] in amber, key = value lines, [x]/[ ] toggles,
+  // "→" for a line that opens a screen. Every line is a 44dp row.
+  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    TmuxBar(listOf(TmuxTab("config", true)), "~/.shapatrc", Modifier.statusBarsPadding())
+    Box(Modifier.weight(1f)) {
+    ColumnWithScrollBarNoAppBar {
+      Text(sapatPrompt(me, command = "shapat config"), Modifier.padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp), fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+      ConfigSection("profile")
+      ConfigLine("name", configValue(dirName), showSettingsModal { SapatIdentityView() }, enabled = !stopped)
+      ConfigSection("devices")
+      ConfigLine(configKey(linkDevicesLabel()), configAction("link"), linkDevicesAction(), enabled = !stopped)
+      ConfigSection("security")
+      ConfigLine("privacy", configAction("open"), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, enabled = !stopped)
+      if (appPlatform.isAndroid) {
+        ConfigLine("block_screenshots", configToggle(protectScreen.value), { chatModel.controller.appPrefs.privacyProtectScreen.set(!protectScreen.value) })
+        ConfigSection("notifications")
+        ConfigLine("notifications", configValue(notificationsMode.value.name.lowercase()), showSettingsModal { NotificationsSettingsView(it) }, enabled = !stopped)
       }
-      SettingsActionItem(painterResource(MR.images.ic_videocam), stringResource(MR.strings.settings_audio_video_calls), showSettingsModal { CallSettingsView(it, showModal) }, disabled = stopped)
-      SettingsActionItem(painterResource(MR.images.ic_ios_share), stringResource(MR.strings.migrate_from_device_to_another_device), { withAuth(generalGetString(MR.strings.auth_open_migration_to_another_device), generalGetString(MR.strings.auth_log_in_using_credential)) { ModalManager.fullscreen.showCustomModal { close -> MigrateFromDeviceView(close) } } }, disabled = stopped)
-    }
-    SectionDividerSpaced()
-
-    SectionView {
-      SettingsActionItem(painterResource(MR.images.ic_settings), stringResource(MR.strings.sapat_advanced), showSettingsModal { SapatAdvancedView(it, showSettingsModal, stopped) })
+      ConfigSection("calls")
+      ConfigLine("audio_video_calls", configAction("open"), showSettingsModal { CallSettingsView(it, showModal) }, enabled = !stopped)
+      ConfigSection("data")
+      ConfigLine("migrate_to_another_device", configAction("open"), { withAuth(generalGetString(MR.strings.auth_open_migration_to_another_device), generalGetString(MR.strings.auth_log_in_using_credential)) { ModalManager.fullscreen.showCustomModal { close -> MigrateFromDeviceView(close) } } }, enabled = !stopped)
+      ConfigLine("advanced", configAction("open"), showSettingsModal { SapatAdvancedView(it, showSettingsModal, stopped) })
       // Shapat: developer tools only in test builds
       if (appPlatform.isAndroid && chatModel.controller.appPrefs.developerTools.get()) {
         AdvancedSettingsAppSection(showSettingsModal, withAuth)
       }
       AppShutdownItem()
-      AppVersionItem(showVersion, versionInfo)
-    }
-
-    if (crowdfundingAvailable()) {
-      SectionDividerSpaced()
-      SectionView(stringResource(MR.strings.invest_settings_title)) {
-        SettingsActionItem(
-          painterResource(MR.images.ic_redeem),
-          stringResource(MR.strings.v7_0_crowdfunding),
-          { ModalManager.start.showModalCloseable(cardScreen = true) { close -> GetStakeView(showFirstImage = true, close = close) } }
-        )
+      ConfigSection("about")
+      ConfigLine("version", configValue("$SAPAT_RELEASE (" + versionInfo.first + ")"), showVersion)
+      if (crowdfundingAvailable()) {
+        ConfigLine(configKey(generalGetString(MR.strings.v7_0_crowdfunding)), configAction("open"), { ModalManager.start.showModalCloseable(cardScreen = true) { close -> GetStakeView(showFirstImage = true, close = close) } })
       }
+      Spacer(Modifier.height(DEFAULT_PADDING))
     }
-    SectionBottomSpacer()
+    }
+    val back = LocalSettingsBack.current
+    KeyBar {
+      if (back != null) TermKey("←", stringResource(MR.strings.back).lowercase(), back)
+      TermKey("?", "help", {
+        AlertManager.shared.showAlertMsg(generalGetString(MR.strings.sapat_config_help_title), generalGetString(MR.strings.sapat_config_help))
+      })
+    }
   }
+}
+
+// Set by the screen that opens the settings, so the key bar can close them
+val LocalSettingsBack = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+@Composable
+fun ConfigSection(name: String) {
+  SapatLabel(name, Modifier.padding(start = 16.dp, top = 8.dp, bottom = 2.dp))
 }
 
 @Composable
@@ -173,8 +192,7 @@ fun HelpAndSupportView(
   }
 }
 
-// Shapat: phone <-> computer linking. Upstream shows it only in the profile picker, which the Terminal style has no way to open,
-// so it is also here, near the top of the settings, in every style.
+// Shapat: phone <-> computer linking. Upstream shows it only in the profile picker, so it is also here, in [devices].
 @Composable
 fun linkDevicesLabel(): String =
   if (appPlatform.isAndroid) {
@@ -182,6 +200,10 @@ fun linkDevicesLabel(): String =
   } else {
     generalGetString(if (remember { chatModel.remoteHosts }.isEmpty()) MR.strings.link_a_mobile else MR.strings.linked_mobiles)
   }
+
+fun linkDevicesAction(): () -> Unit =
+  if (appPlatform.isAndroid) {{ ModalManager.start.showCustomModal { close -> ConnectDesktopView(close) } }}
+  else {{ ModalManager.start.showModal { ConnectMobileView() } }}
 
 @Composable
 fun LinkDevicesItem(stopped: Boolean) {

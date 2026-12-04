@@ -210,8 +210,6 @@ class AppPreferences {
   val appLanguage = mkStrPreference(SHARED_PREFS_APP_LANGUAGE, null)
   val sapatDirectory = mkStrPreference(SHARED_PREFS_SAPAT_DIRECTORY, null)
   val sapatWipePins = mkStrPreference(SHARED_PREFS_SAPAT_WIPE_PINS, null)
-  // Shapat style: "A" classic (blue, terminal chats), "B" graphite (dark, amber, bubbles), "C" midnight and gold (bubbles), "T" Nord tmux (terminal chats)
-  val sapatStyle = mkStrPreference(SHARED_PREFS_SAPAT_STYLE, SAPAT_STYLE_TERMINAL)
   val sapatWrongPins = mkIntPreference(SHARED_PREFS_SAPAT_WRONG_PINS, 0)
   val sapatWipeOnWrongPin = mkBoolPreference(SHARED_PREFS_SAPAT_WIPE_ON_WRONG_PIN, false)
   val sapatPinPauseLeft = mkIntPreference(SHARED_PREFS_SAPAT_PIN_PAUSE_LEFT, 0)
@@ -456,7 +454,6 @@ class AppPreferences {
     private const val SHARED_PREFS_APP_LANGUAGE = "AppLanguage"
     private const val SHARED_PREFS_SAPAT_DIRECTORY = "SapatDirectory"
     private const val SHARED_PREFS_SAPAT_WIPE_PINS = "SapatWipePins"
-    private const val SHARED_PREFS_SAPAT_STYLE = "SapatStyle"
     private const val SHARED_PREFS_SAPAT_WRONG_PINS = "SapatWrongPins"
     private const val SHARED_PREFS_SAPAT_WIPE_ON_WRONG_PIN = "SapatWipeOnWrongPin"
     private const val SHARED_PREFS_SAPAT_PIN_PAUSE_LEFT = "SapatPinPauseLeft"

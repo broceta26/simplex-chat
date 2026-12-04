@@ -21,17 +21,14 @@ import kotlin.test.assertTrue
 
 class TerminalChatItemRowTest {
   private val density = Density(1f)
-  private val cardGap = with(density) { TERMINAL_PARAGRAPH_GAP.roundToPx() }
   private val alice = ChatItemSender("alice", null, null, own = false, image = null)
   private val placed = mutableMapOf<String, Placed>()
-  private val aliceWithAvatar = ChatItemSender("alice", null, null, own = false) { Box(Modifier.size(27.dp).record(placed, "avatar")) }
-  private val column = 27.dp + TERMINAL_AVATAR_GAP - TERMINAL_AVATAR_OVERSHOOT
 
-  private fun messagePlaced(sender: ChatItemSender?, gutter: Dp = 0.dp, topGap: Dp = 0.dp, fontScale: Float = 1f, message: @Composable (Modifier) -> Unit): Placed {
+  private fun messagePlaced(sender: ChatItemSender?, gutter: Dp = 0.dp, topGap: Dp = 0.dp, fontScale: Float = 1f, time: String? = null, message: @Composable (Modifier) -> Unit): Placed {
     renderScene {
       CompositionLocalProvider(LocalTerminalLayout provides true, LocalDensity provides Density(1f, fontScale)) {
         Box(Modifier.width(300.dp).record(placed, "row")) {
-          TerminalChatItemRow(sender, gutter, topGap) { message(Modifier.record(placed, "message")) }
+          TerminalChatItemRow(sender, gutter, topGap, time = time) { message(Modifier.record(placed, "message")) }
         }
       }
     }
@@ -40,88 +37,32 @@ class TerminalChatItemRowTest {
 
   private fun messageTop(sender: ChatItemSender?, message: @Composable (Modifier) -> Unit): Int = messagePlaced(sender, message = message).y
 
-  private fun avatar(): Placed = placed.getValue("avatar").relativeTo(placed.getValue("row"))
-
+  // Shapat: every message is one log line, "12:38 alice> text": the time and name are a prefix on the first line
+  // and the message hangs after it, on the same line, with no gap above — text and cards alike.
   @Test
-  fun cardRightBelowNameTakesParagraphGap() {
-    val textTop = messageTop(alice) { Box(it.fixed(100, 22, 17)) }
-    assertEquals(textTop + cardGap, messageTop(alice) { Box(it.messageCard().fixed(100, 40, null)) })
+  fun messageStartsOnThePrefixLine() {
+    assertEquals(0, messageTop(alice) { Box(it.fixed(100, 22, 17)) })
+    assertEquals(0, messageTop(alice) { Box(it.messageCard().fixed(100, 40, null)) })
+    assertEquals(20, messagePlaced(alice, topGap = 20.dp) { Box(it.fixed(100, 22, 17)) }.y)
   }
 
   @Test
-  fun cardBelowTextTakesNoGapUnderName() {
-    val textTop = messageTop(alice) { Box(it.fixed(100, 22, 17)) }
-    val cardSecond = messageTop(alice) {
-      Column(it) {
-        Box(Modifier.fixed(100, 22, 17))
-        Box(Modifier.messageCard().fixed(100, 40, null))
-      }
-    }
-    assertEquals(textTop, cardSecond)
+  fun messageHangsAfterThePrefix() {
+    val short = messagePlaced(ChatItemSender("al", null, null, own = false, image = null), time = "12:38") { Box(it.fixed(100, 22, 17)) }
+    val long = messagePlaced(ChatItemSender("alexandra", null, null, own = false, image = null), time = "12:38") { Box(it.fixed(100, 22, 17)) }
+    assertTrue(short.x > 0, "after the prefix: ${short.x}")
+    assertTrue(long.x > short.x, "a longer name pushes the text: ${short.x} ${long.x}")
   }
 
   @Test
-  fun cardWithoutNameTakesNoGap() {
+  fun prefixTakesAtMostAboutHalfTheRow() {
+    val m = messagePlaced(ChatItemSender("a".repeat(80), null, null, own = false, image = null), time = "12:38") { Box(it.fixed(100, 22, 17)) }
+    assertTrue(m.x <= 300 * 0.45f + 10, "message at ${m.x}")
+  }
+
+  @Test
+  fun withoutSenderTheMessageStartsAtTheGutter() {
+    assertEquals(0, messagePlaced(null) { Box(it.fixed(100, 22, 17)) }.x)
     assertEquals(0, messageTop(null) { Box(it.messageCard().fixed(100, 40, null)) })
-  }
-
-  @Test
-  fun messageInColumnBelowNameLine() {
-    val nameLine = messageTop(alice) { Box(it.fixed(100, 22, 17)) }
-    val message = messagePlaced(aliceWithAvatar, gutter = column) { Box(it.fixed(100, 22, 17)) }
-    assertEquals(35, message.x)
-    assertEquals(nameLine, message.y)
-  }
-
-  @Test
-  fun laterRowsInColumn() {
-    val message = messagePlaced(null, gutter = column) { Box(it.fillMaxWidth().height(22.dp)) }
-    assertEquals(35, message.x)
-    assertEquals(0, message.y)
-    assertEquals(300 - 35, message.width)
-  }
-
-  @Test
-  fun avatarOvershootsPadding() {
-    messagePlaced(aliceWithAvatar, gutter = column) { Box(it.fixed(100, 22, 17)) }
-    assertEquals(with(density) { (CHAT_ITEM_TEXT_PADDING - TERMINAL_AVATAR_OVERSHOOT).roundToPx() }, avatar().x)
-  }
-
-  @Test
-  fun avatarCentredOnNameLine() {
-    val nameLine = messageTop(alice) { Box(it.fixed(100, 40, 30)) }
-    val message = messagePlaced(aliceWithAvatar, gutter = column, topGap = 20.dp) { Box(it.fixed(100, 40, 30)) }
-    val avatar = avatar()
-    assertTrue(abs(2 * avatar.y + avatar.height - (2 * message.y - nameLine)) <= 1, "avatar at ${avatar.y}, name line of $nameLine above ${message.y}")
-  }
-
-  @Test
-  fun avatarOverhangsGapAboveRow() {
-    val nameLine = messageTop(alice) { Box(it.fixed(100, 22, 17)) }
-    assertTrue(nameLine < 27, "name line $nameLine")
-    val message = messagePlaced(aliceWithAvatar, gutter = column, topGap = 20.dp) { Box(it.fixed(100, 22, 17)) }
-    assertEquals(20 + nameLine, message.y)
-    assertEquals(20 + (nameLine - 27) / 2, avatar().y)
-    messagePlaced(aliceWithAvatar, gutter = column, topGap = 0.dp) { Box(it.fixed(100, 22, 17)) }
-    assertEquals((nameLine - 27) / 2, avatar().y)
-  }
-
-  @Test
-  fun cardTakesParagraphGapBelowNameLineWithAvatar() {
-    val text = messagePlaced(aliceWithAvatar, gutter = column) { Box(it.fixed(100, 22, 17)) }.y
-    assertEquals(text + cardGap, messagePlaced(aliceWithAvatar, gutter = column) { Box(it.messageCard().fixed(100, 40, null)) }.y)
-  }
-
-  @Test
-  fun textBelowNameLineTallerThanAvatarStartsAtItsBottom() {
-    val nameLine = messagePlaced(alice, fontScale = 2f) { Box(it.fixed(100, 44, 34)) }.y
-    val message = messagePlaced(aliceWithAvatar, gutter = column, fontScale = 2f) { Box(it.fixed(100, 44, 34)) }
-    assertTrue(nameLine > 27, "name line $nameLine")
-    assertEquals(nameLine, message.y)
-  }
-
-  @Test
-  fun textWithoutAvatarTakesNoGap() {
-    assertEquals(22, messageTop(alice) { Box(it.fixed(100, 22, 17)) })
   }
 }

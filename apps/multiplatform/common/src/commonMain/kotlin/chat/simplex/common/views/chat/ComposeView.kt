@@ -1,6 +1,9 @@
 @file:UseSerializers(UriSerializer::class, ComposeMessageSerializer::class)
 package chat.simplex.common.views.chat
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import SectionItemView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -1332,17 +1335,13 @@ fun ComposeView(
           && sendMsgEnabled.value
           && !isGroupAndProhibitedFiles
           && !nextSendGrpInv.value
-    IconButton(
-      attachmentClicked,
-      enabled = attachmentEnabled
-    ) {
+    // Shapat: a bordered terminal key, [📎]
+    BoxKey(attachmentClicked, Modifier.padding(horizontal = 4.dp).size(44.dp), enabled = attachmentEnabled, contentDescription = stringResource(MR.strings.attach)) {
       Icon(
         painterResource(MR.images.ic_attach_file_filled_500),
         contentDescription = stringResource(MR.strings.attach),
-        tint = if (attachmentEnabled) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
-        modifier = Modifier
-          .size(28.dp)
-          .clip(CircleShape)
+        tint = if (attachmentEnabled) KaliOk else MaterialTheme.colors.secondary,
+        modifier = Modifier.size(22.dp)
       )
     }
   }
@@ -1514,7 +1513,8 @@ fun ComposeView(
       showSign = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.useRelays == true,
       signMessageAlertShown = chatModel.controller.appPrefs.signMessageAlertShown,
       customDisappearingMessageTimePref = chatModel.controller.appPrefs.customDisappearingMessageTime,
-      placeholder = if (userCantSendReason.value != null) "" else placeholder ?: composeState.value.placeholder,
+      // Shapat: the prompt shows only a cursor, no placeholder text
+      placeholder = if (userCantSendReason.value != null) "" else placeholder ?: "",
       sendMessage = { ttl ->
         sendMessage(ttl)
         resetLinkPreview()
@@ -1523,7 +1523,8 @@ fun ComposeView(
         sendMessage(null, sign = true)
         resetLinkPreview()
       },
-      sendLiveMessage = if (chat.chatInfo.chatType != ChatType.Local) ::sendLiveMessage else null,
+      // Shapat: no live messages; the prompt has only the voice, attach and send keys
+      sendLiveMessage = null,
       updateLiveMessage = ::updateLiveMessage,
       cancelLiveMessage = {
         composeState.value = composeState.value.copy(liveMessage = null)
@@ -1779,8 +1780,8 @@ fun ComposeView(
       }
     }
 
-    Surface(color = MaterialTheme.colors.background, contentColor = MaterialTheme.colors.onBackground) {
-      Divider()
+    Surface(color = KaliBar, contentColor = MaterialTheme.colors.onBackground) {
+      Divider(color = KaliLine)
       if (chat.chatInfo is ChatInfo.Group && chat.chatInfo.groupInfo.nextConnectPrepared) {
         if (chat.chatInfo.groupInfo.businessChat == null) {
           val isChannel = chat.chatInfo.groupInfo.useRelays
@@ -1855,17 +1856,37 @@ fun ComposeView(
           groupDirectInv = chat.chatInfo.contact.groupDirectInv
         )
       } else {
-        Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.Bottom) {
-          ComposeActionButtons()
+        // Shapat: the input is a shell prompt, you@contact$, with the attach and send keys after it
+        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+          ComposePrompt(chat.chatInfo)
           val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
             if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)
             else null
           }
-          SendMsgView_(disableSendButton = disableSendButton, placeholder = broadcastPlaceholder)
+          Box(Modifier.weight(1f)) {
+            SendMsgView_(disableSendButton = disableSendButton, placeholder = broadcastPlaceholder)
+          }
+          ComposeActionButtons()
         }
       }
     }
   }
+}
+
+// The prompt in front of the message field: you@contact$ (your name red, theirs blue, a group violet)
+@Composable
+private fun ComposePrompt(cInfo: ChatInfo) {
+  val me = (cInfo as? ChatInfo.Group)?.groupInfo?.membership?.displayName ?: chatModel.currentUser.value?.displayName ?: ""
+  Text(
+    androidx.compose.ui.text.buildAnnotatedString {
+      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliRoot, fontWeight = FontWeight.Bold)) { append(me) }
+      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliText)) { append("@") }
+      withStyle(androidx.compose.ui.text.SpanStyle(color = if (cInfo is ChatInfo.Group) KaliGroup else KaliPath, fontWeight = FontWeight.Bold)) { append(cInfo.displayName) }
+      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliText)) { append("$") }
+    },
+    Modifier.widthIn(max = 150.dp).padding(end = 6.dp),
+    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+  )
 }
 
 private fun showLinkPreviewsConfirmAlert(socksEnabled: Boolean, onChoice: (Boolean?) -> Unit) {

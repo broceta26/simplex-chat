@@ -36,9 +36,9 @@ class ShapatPaletteTest {
       Triple("on accent", c.onPrimary, c.primary),
       Triple("on error", c.onError, c.error),
       Triple("on secondary", c.onSecondary, c.secondary),
-      // the PIN pad: the red X and the green check on the background
-      Triple("PIN check", SimplexGreen, c.background),
-      Triple("PIN cancel", c.error, c.background),
+      // the PIN pad: the red ✕ and the green ⏎ on the background
+      Triple("PIN submit", KaliOk, c.background),
+      Triple("PIN cancel", KaliRoot, c.background),
     ))
     checkLarge("terminal", listOf(
       Triple("input outline on background", c.secondary, c.background),
@@ -47,6 +47,30 @@ class ShapatPaletteTest {
     ))
     // always dark, in light and dark system mode
     assertTrue(!c.isLight, "terminal palette is dark")
+  }
+
+  // the terminal pieces: every text colour on the window, the bars and the selected desktop row; the tmux bar's
+  // dark text on green and its inverted active tab; each group member's colour
+  @Test
+  fun terminalPiecesAreReadable() {
+    val surfaces = listOf("window" to KaliWindow, "bar" to KaliBar, "selected row" to KaliSelected)
+    val inks = listOf(
+      "text" to KaliText, "muted" to KaliMuted, "you (red)" to KaliRoot, "path (blue)" to KaliPath, "ok (green)" to KaliOk,
+      "unread (amber)" to KaliWarn, "group (violet)" to KaliGroup, "error" to KaliError,
+    ) + KaliMemberColors.mapIndexed { i, mc -> "member colour $i" to mc }
+    check("terminal pieces", surfaces.flatMap { (sn, sc) -> inks.map { (iname, ic) -> Triple("$iname on $sn", ic, sc) } } + listOf(
+      Triple("tmux bar text", TmuxInk, TmuxGreen),
+      Triple("tmux active tab", KaliOk, TmuxInk),
+    ))
+  }
+
+  @Test
+  fun youAreAlwaysRedAndMembersKeepTheirColour() {
+    assertTrue(chat.simplex.common.views.helpers.memberColor("bojan", own = true) == KaliRoot)
+    for (name in listOf("bojan", "stefan", "milos", "ana")) {
+      val mc = chat.simplex.common.views.helpers.memberColor(name, own = false)
+      assertTrue(mc == chat.simplex.common.views.helpers.memberColor(name, own = false) && mc in KaliMemberColors && mc != KaliRoot, name)
+    }
   }
 
   @Test

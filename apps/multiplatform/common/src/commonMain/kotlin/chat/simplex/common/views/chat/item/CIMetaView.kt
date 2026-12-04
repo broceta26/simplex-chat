@@ -27,7 +27,6 @@ import chat.simplex.common.model.*
 import chat.simplex.common.platform.appPreferences
 import chat.simplex.common.ui.theme.isInDarkTheme
 import chat.simplex.common.ui.theme.KaliOk
-import chat.simplex.common.ui.theme.sapatStyleB
 import chat.simplex.res.*
 
 @Composable
@@ -114,7 +113,7 @@ private fun CIMetaText(
   if (showStatus) {
     Spacer(Modifier.width(4.dp))
     // Shapat Terminal: sent and delivered ticks in the "ok" green
-    val statusIcon = meta.statusIcon(MaterialTheme.colors.primary, if (sapatStyleB() && color.alpha > 0f) KaliOk else color, paleColor)
+    val statusIcon = meta.statusIcon(MaterialTheme.colors.primary, if (color.alpha > 0f) KaliOk else color, paleColor)
     if (statusIcon != null) {
       val (icon, statusColor) = statusIcon
       if (meta.tallStatusIcon) {
@@ -276,7 +275,7 @@ fun metaReserveCopy(
 
 @Composable
 fun shownStatus(showStatus: Boolean, meta: CIMeta, showTimestamp: Boolean): Boolean =
-  showStatus && (!LocalTerminalLayout.current || terminalShowsStatus(meta.itemStatus, showTimestamp))
+  showStatus && (!LocalTerminalLayout.current || terminalShowsStatus(meta.itemStatus, true))
 
 private val CIMeta.tallStatusIcon: Boolean get() =
   itemStatus is CIStatus.SndSent || itemStatus is CIStatus.SndRcvd

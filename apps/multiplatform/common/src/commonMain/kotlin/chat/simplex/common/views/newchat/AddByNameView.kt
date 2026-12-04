@@ -18,14 +18,27 @@ import chat.simplex.common.platform.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import chat.simplex.common.views.helpers.*
-import chat.simplex.common.ui.theme.DEFAULT_PADDING
+import chat.simplex.common.ui.theme.*
+import chat.simplex.common.views.chatlist.openInviteContacts
+import chat.simplex.common.views.chatlist.openNewGroup
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontFamily
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.stringResource
 
 // Shapat: add a contact by name or code, in one step. The other side is connected at once, unless they chose to approve each request.
 @Composable
-fun AddByNameView(rhId: Long?, close: () -> Unit) {
-  var text by remember { mutableStateOf("") }
+fun AddByNameView(rhId: Long?, close: () -> Unit, initial: String = "") {
+  var text by remember { mutableStateOf(initial) }
   var inProgress by remember { mutableStateOf(false) }
   val target = SapatDirectory.connectTarget(text)
 
@@ -41,28 +54,88 @@ fun AddByNameView(rhId: Long?, close: () -> Unit) {
     }
   }
 
-  ColumnWithScrollBar(Modifier.fillMaxWidth()) {
-    AppBarTitle(stringResource(MR.strings.sapat_add_contact))
-    Column(Modifier.padding(horizontal = DEFAULT_PADDING)) {
-      Text(stringResource(MR.strings.sapat_add_contact_desc), color = MaterialTheme.colors.secondary)
-      Spacer(Modifier.height(DEFAULT_PADDING))
-      OutlinedTextField(
-        value = text,
-        onValueChange = { text = it.trimStart() },
-        modifier = Modifier.fillMaxWidth(),
-        shape = sapatFieldShape(),
-        colors = sapatFieldColors(),
-        singleLine = true,
-        label = { Text(stringResource(MR.strings.sapat_name_or_code)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Send),
-        keyboardActions = KeyboardActions(onSend = { connect() }),
-        isError = text.isNotEmpty() && target == null,
-      )
-      Spacer(Modifier.height(DEFAULT_PADDING))
-      SapatPrimaryButton(stringResource(MR.strings.sapat_send_request), { connect() }, enabled = target != null && !inProgress)
+  // Shapat: adding someone is an interactive prompt, "shapat add", not a form
+  val me = chatModel.currentUser.value?.displayName ?: "shapat"
+  val mono = FontFamily.Monospace
+  val focus = remember { FocusRequester() }
+  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    TmuxBar(listOf(TmuxTab("new", true)), null, Modifier.statusBarsPadding())
+    Box(Modifier.weight(1f)) {
+    ColumnWithScrollBarNoAppBar(Modifier.padding(horizontal = 14.dp)) {
+      Spacer(Modifier.height(10.dp))
+      Text(sapatPrompt(me, command = "shapat add"), fontFamily = mono, fontSize = 15.sp, maxLines = 1)
+      Text(stringResource(MR.strings.sapat_add_who), color = KaliText, fontFamily = mono, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+      Text(stringResource(MR.strings.sapat_add_type_name), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
+      Spacer(Modifier.height(14.dp))
+      Row(Modifier.fillMaxWidth().heightIn(min = SAPAT_TOUCH), verticalAlignment = Alignment.CenterVertically) {
+        Text("> ", color = KaliText, fontFamily = mono, fontSize = 16.sp)
+        BasicTextField(
+          text, { text = it.trimStart() },
+          Modifier.weight(1f).focusRequester(focus),
+          singleLine = true,
+          textStyle = MaterialTheme.typography.body1.copy(color = KaliText, fontSize = 16.sp, fontFamily = mono),
+          cursorBrush = SolidColor(KaliText),
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Send),
+          keyboardActions = KeyboardActions(onSend = { connect() }),
+        )
+      }
+      Spacer(Modifier.height(10.dp))
+      when {
+        target != null -> {
+          Text(
+            buildAnnotatedString {
+              withStyle(SpanStyle(color = KaliOk)) { append("[+] ") }
+              withStyle(SpanStyle(color = KaliText)) { append(String.format(generalGetString(MR.strings.sapat_add_found), "")) }
+              withStyle(SpanStyle(color = KaliPath, fontWeight = FontWeight.Bold)) { append(text.trim()) }
+            },
+            fontFamily = mono, fontSize = 15.sp
+          )
+          Row(Modifier.padding(start = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(MR.strings.sapat_add_send_request), color = KaliText, fontFamily = mono, fontSize = 15.sp)
+            TermChoice(stringResource(MR.strings.sapat_yes), KaliOk, enabled = !inProgress) { connect() }
+            TermChoice(stringResource(MR.strings.sapat_no), KaliText, enabled = !inProgress) { text = "" }
+          }
+        }
+        text.isNotEmpty() -> Text("[!] " + stringResource(MR.strings.sapat_name_or_code).lowercase() + "?", color = KaliRoot, fontFamily = mono, fontSize = 15.sp)
+      }
+      Spacer(Modifier.height(22.dp))
+      Text(stringResource(MR.strings.sapat_add_other), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
+      OtherOption("lnk", stringResource(MR.strings.sapat_add_paste_link)) {
+        ModalManager.start.showModalCloseable { c -> NewChatView(chatModel.currentRemoteHost.value, NewChatOption.CONNECT, close = c) }
+      }
+      OtherOption("grp", stringResource(MR.strings.sapat_add_new_group)) { openNewGroup() }
+      if (appPlatform.isAndroid) OtherOption("inv", stringResource(MR.strings.sapat_add_invite)) { openInviteContacts() }
       Spacer(Modifier.height(DEFAULT_PADDING * 2))
       SapatMyName()
+      Spacer(Modifier.height(DEFAULT_PADDING))
     }
+    }
+    KeyBar {
+      TermKey("←", stringResource(MR.strings.back).lowercase(), close)
+    }
+  }
+  LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+// [ yes ] — a bracketed choice in a prompt, 44dp tall
+@Composable
+private fun TermChoice(label: String, color: androidx.compose.ui.graphics.Color, enabled: Boolean, onClick: () -> Unit) {
+  Box(Modifier.heightIn(min = SAPAT_TOUCH).widthIn(min = SAPAT_TOUCH).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+    Text("[ ${label.lowercase()} ]", color = if (enabled) color else MaterialTheme.colors.secondary, fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1)
+  }
+}
+
+// [grp] new group
+@Composable
+private fun OtherOption(key: String, label: String, onClick: () -> Unit) {
+  Row(Modifier.fillMaxWidth().heightIn(min = SAPAT_TOUCH).clickable(onClick = onClick).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Text(
+      buildAnnotatedString {
+        withStyle(SpanStyle(color = KaliWarn)) { append("[$key]".padEnd(6)) }
+        withStyle(SpanStyle(color = KaliText)) { append(label) }
+      },
+      fontFamily = FontFamily.Monospace, fontSize = 15.sp
+    )
   }
 }
 

@@ -1268,7 +1268,7 @@ fun BoxScope.ChatInfoToolbar(
           Icon(
             painterResource(MR.images.ic_search),
             stringResource(MR.strings.search_verb).capitalize(Locale.current),
-            tint = if (chatInfo.noteFolder.ready) MaterialTheme.colors.primary else MaterialTheme.colors.secondary
+            tint = TmuxInk
           )
         }
       }
@@ -1300,7 +1300,7 @@ fun BoxScope.ChatInfoToolbar(
             Icon(
               painterResource(MR.images.ic_call_end_filled),
               null,
-              tint = MaterialTheme.colors.error
+              tint = TmuxInk
             )
           }
         }
@@ -1309,7 +1309,7 @@ fun BoxScope.ChatInfoToolbar(
       if (canStartCall) {
         barButtons.add(0) {
           IconButton({ showCallMenu.value = true }) {
-            Icon(painterResource(MR.images.ic_call_500), null, tint = MaterialTheme.colors.primary)
+            Icon(painterResource(MR.images.ic_call_500), null, tint = TmuxInk)
           }
         }
       }
@@ -1367,7 +1367,7 @@ fun BoxScope.ChatInfoToolbar(
         Icon(
           painterResource(MR.images.ic_photo_library),
           null,
-          tint = MaterialTheme.colors.primary
+          tint = TmuxInk
         )
       }
     }
@@ -1442,7 +1442,7 @@ fun BoxScope.ChatInfoToolbar(
   if (menuItems.isNotEmpty()) {
     barButtons.add {
       IconButton({ showMenu.value = true }) {
-        Icon(MoreVertFilled, stringResource(MR.strings.icon_descr_more_button), tint = MaterialTheme.colors.primary)
+        Icon(MoreVertFilled, stringResource(MR.strings.icon_descr_more_button), tint = TmuxInk)
       }
     }
   }
@@ -1454,12 +1454,15 @@ fun BoxScope.ChatInfoToolbar(
         painterResource(if (contentFilter.value == null) MR.images.ic_photo_library else MR.images.ic_photo_library_filled),
         null,
         Modifier.padding(4.dp),
-        tint = MaterialTheme.colors.primary
+        tint = TmuxInk
       )
     }
   }} else null
 
-  DefaultAppBar(
+  // Shapat: when not searching, the bar is a green tmux status line: the chat as the active window, its state on the right
+  if (!showSearch.value) SapatChatTmuxBar(chatInfo, onTop = !oneHandUI.value || !chatBottomBar.value, back = if (appPlatform.isAndroid) onBackClicked else null, info = if (chatInfo is ChatInfo.Local) null else info) {
+    barButtons.forEach { it() }
+  } else DefaultAppBar(
     navigationButton = { if (appPlatform.isAndroid || showSearch.value) { NavigationButtonBack(onBackClicked) }  },
     title = { ChatInfoToolbarTitle(chatInfo) },
     onTitleClick = if (chatInfo is ChatInfo.Local) null else info,
@@ -1594,61 +1597,7 @@ fun ownersContributorsCountStr(count: Int, withContributors: Boolean): String =
 
 @Composable
 fun ChatInfoToolbarTitle(cInfo: ChatInfo, imageSize: Dp = 33.dp, imageBox: Dp = 40.dp, iconColor: Color = MaterialTheme.colors.secondaryVariant.mixWith(MaterialTheme.colors.onBackground, 0.97f)) {
-  if (sapatStyleB()) return SapatChatTitleB(cInfo)
-  Row(
-    horizontalArrangement = Arrangement.Center,
-    verticalAlignment = Alignment.CenterVertically
-  ) {
-    if (cInfo.incognito) {
-      IncognitoImage(size = 30.dp * fontSizeSqrtMultiplier, Indigo, Modifier.centeredIn(36.dp * fontSizeSqrtMultiplier))
-    }
-    ChatInfoImage(cInfo, size = imageSize * fontSizeSqrtMultiplier, iconColor, modifier = Modifier.centeredIn(imageBox * fontSizeSqrtMultiplier))
-    Column(
-      Modifier.padding(start = 8.dp),
-      horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        if ((cInfo as? ChatInfo.Direct)?.contact?.verified == true) {
-          ContactVerifiedShield()
-        }
-        NameWithBadge(
-          cInfo.displayName, cInfo.nameBadge, fontWeight = FontWeight.SemiBold,
-          maxLines = 1, overflow = TextOverflow.Ellipsis
-        )
-      }
-      if (cInfo.fullName != "" && cInfo.fullName != cInfo.displayName && cInfo.localAlias.isEmpty()) {
-        Text(
-          cInfo.fullName,
-          maxLines = 1, overflow = TextOverflow.Ellipsis
-        )
-      }
-      val channelSubscriberCount = (cInfo as? ChatInfo.Group)?.let { g ->
-        if (g.groupInfo.useRelays) g.groupInfo.groupSummary.publicMemberCount?.takeIf { it > 0 } else null
-      }
-      if (channelSubscriberCount != null) {
-        Text(
-          subscriberCountStr(channelSubscriberCount),
-          style = MaterialTheme.typography.body2,
-          color = MaterialTheme.colors.secondary,
-          maxLines = 1, overflow = TextOverflow.Ellipsis
-        )
-      }
-    }
-    val chatSubStatus = chatModel.chatSubStatus.value
-    if (
-      cInfo is ChatInfo.Direct &&
-      cInfo.contact.ready &&
-      cInfo.contact.active &&
-      chatSubStatus != null &&
-      chatSubStatus != SubscriptionStatus.Active
-      ) {
-      Box(
-        Modifier.padding(start = 10.dp)
-      ) {
-        SubStatusView(chatSubStatus)
-      }
-    }
-  }
+  SapatChatTitleB(cInfo)
 }
 
 @Composable
@@ -1984,7 +1933,7 @@ fun BoxScope.ChatItemsList(
                 highlightedItems.value = setOf()
               }
           }
-          ChatItemView(chatsCtx, remoteHostId, chat, cItem, composeState, provider, useLinkPreviews = useLinkPreviews, linkMode = linkMode, revealed = revealed, highlighted = highlighted, hoveredItemId = hoveredItemId, range = range, searchIsNotBlank = searchValueIsNotBlank, fillMaxWidth = fillMaxWidth, selectedChatItems = selectedChatItems, selectChatItem = { selectUnselectChatItem(true, cItem, revealed, selectedChatItems, reversedChatItems) }, deleteMessage = deleteMessage, deleteMessages = deleteMessages, archiveReports = archiveReports, receiveFile = receiveFile, cancelFile = cancelFile, joinGroup = joinGroup, acceptCall = acceptCall, acceptFeature = acceptFeature, openDirectChat = openDirectChat, forwardItem = forwardItem, updateContactStats = updateContactStats, updateMemberStats = updateMemberStats, syncContactConnection = syncContactConnection, syncMemberConnection = syncMemberConnection, findModelChat = findModelChat, findModelMember = findModelMember, scrollToItem = scrollToItem, scrollToItemId = scrollToItemId, scrollToQuotedItemFromItem = scrollToQuotedItemFromItem, setReaction = setReaction, showItemDetails = showItemDetails, reveal = reveal, showMemberInfo = showMemberInfo, showChatInfo = showChatInfo, showViaProxy = showViaProxy, itemSeparation = itemSeparation, showTimestamp = itemSeparation.timestamp, swipeOffset = swipeOffset, bubbleInteractionSource = bubbleInteractionSource)
+          ChatItemView(chatsCtx, remoteHostId, chat, cItem, composeState, provider, useLinkPreviews = useLinkPreviews, linkMode = linkMode, revealed = revealed, highlighted = highlighted, hoveredItemId = hoveredItemId, range = range, searchIsNotBlank = searchValueIsNotBlank, fillMaxWidth = fillMaxWidth, selectedChatItems = selectedChatItems, selectChatItem = { selectUnselectChatItem(true, cItem, revealed, selectedChatItems, reversedChatItems) }, deleteMessage = deleteMessage, deleteMessages = deleteMessages, archiveReports = archiveReports, receiveFile = receiveFile, cancelFile = cancelFile, joinGroup = joinGroup, acceptCall = acceptCall, acceptFeature = acceptFeature, openDirectChat = openDirectChat, forwardItem = forwardItem, updateContactStats = updateContactStats, updateMemberStats = updateMemberStats, syncContactConnection = syncContactConnection, syncMemberConnection = syncMemberConnection, findModelChat = findModelChat, findModelMember = findModelMember, scrollToItem = scrollToItem, scrollToItemId = scrollToItemId, scrollToQuotedItemFromItem = scrollToQuotedItemFromItem, setReaction = setReaction, showItemDetails = showItemDetails, reveal = reveal, showMemberInfo = showMemberInfo, showChatInfo = showChatInfo, showViaProxy = showViaProxy, itemSeparation = itemSeparation, showTimestamp = itemSeparation.timestamp && !LocalTerminalLayout.current, swipeOffset = swipeOffset, bubbleInteractionSource = bubbleInteractionSource)
         }
       }
 
@@ -2068,9 +2017,10 @@ fun BoxScope.ChatItemsList(
               }
               TerminalChatItemRow(
                 if (showAvatar) chatItemSender(chatInfo, cItem, range, reversedChatItems, showMemberInfo, showChatInfo) else null,
-                terminalGutter(chatInfo),
+                0.dp,
                 terminalGap.toDp(),
-                Modifier.terminalStartOffset { selectionOffset }.then(if (selectionVisible) Modifier else swipeableModifier)
+                Modifier.terminalStartOffset { selectionOffset }.then(if (selectionVisible) Modifier else swipeableModifier),
+                time = terminalTime(cItem)
               ) {
                 ChatItemViewShortHand(cItem, itemSeparation, range, swipeOffset = dismissState.offset.value, highlighted = highlighted, bubbleInteractionSource = rowInteractionSource)
               }
@@ -2450,7 +2400,20 @@ fun BoxScope.ChatItemsList(
       val listItem = merged.newest()
       val item = listItem.item
 
-      if (item.content is CIContent.ChatBanner) {
+      if (item.content is CIContent.ChatBanner && LocalTerminalLayout.current) {
+        // Shapat: the chat opens like a terminal session
+        Column {
+          Text(
+            "-- " + String.format(generalGetString(MR.strings.sapat_session_with), if (chatInfo is ChatInfo.Group) "@" + chatInfo.displayName else chatInfo.displayName) + " --",
+            Modifier.padding(horizontal = CHAT_ITEM_TEXT_PADDING).padding(top = DEFAULT_PADDING, bottom = 6.dp),
+            color = MaterialTheme.colors.secondary, fontSize = MaterialTheme.typography.body1.fontSize
+          )
+          val prevItem = listItem.prevItem
+          if (prevItem != null) {
+            DateSeparator(prevItem.meta.itemTs)
+          }
+        }
+      } else if (item.content is CIContent.ChatBanner) {
         Column {
           Box(
             contentAlignment = Alignment.Center,
@@ -2476,12 +2439,14 @@ fun BoxScope.ChatItemsList(
           null
         }
         val older = merged.oldest().nextItem
-        val showAvatar = if (LocalTerminalLayout.current) terminalItemShowsSender(item, older) else shouldShowAvatar(item, older)
-        val terminalGap = if (!LocalTerminalLayout.current) 0.sp else terminalRowGap(
+        // Shapat: in the terminal every message line carries its time and sender, "12:38 ana> …"
+        val showAvatar = if (LocalTerminalLayout.current) item.content.hasTerminalSender else shouldShowAvatar(item, older)
+        // Shapat: log lines follow each other without gaps
+        val terminalGap = if (LocalTerminalLayout.current) 0.sp else terminalRowGap(
           item, older,
           separated = terminalRowsSeparated(mergedItemsValue.olderShownRow(merged)),
           largeGap = older != null && getItemSeparationLargeGap(older, merged.oldest().item),
-          hasSenderRow = showAvatar
+          hasSenderRow = false
         )
         val isRevealed = remember { derivedStateOf { revealedItems.value.contains(item.id) } }
         val eventGapBelow = if (LocalTerminalLayout.current) null else eventRunLargeGap(item, listItem.prevItem)
@@ -4230,6 +4195,28 @@ enum class ContentFilter(
 }
 
 // Shapat style B chat title: square avatar, the name, and below it in amber capitals whether the contact is verified and how long messages last
+// The tmux status line on top of a chat: [back] the chat name as the active window, then e2e and its state, or the member count.
+@Composable
+fun SapatChatTmuxBar(cInfo: ChatInfo, onTop: Boolean, back: (() -> Unit)?, info: (() -> Unit)?, buttons: @Composable RowScope.() -> Unit) {
+  val name = if (cInfo is ChatInfo.Group) "@" + cInfo.displayName else cInfo.displayName
+  val status = when (cInfo) {
+    is ChatInfo.Group -> String.format(generalGetString(MR.strings.sapat_members_count), cInfo.groupInfo.groupSummary.currentMembers).lowercase()
+    is ChatInfo.Direct -> if (cInfo.contact.ready && cInfo.contact.active) "e2e ● connected" else "e2e ○ connecting"
+    is ChatInfo.Local -> "local"
+    else -> null
+  }
+  TmuxBar(
+    listOfNotNull(
+      if (back != null) TmuxTab("[←]", false, back) else null,
+      TmuxTab(name, true, info)
+    ),
+    status,
+    Modifier.then(if (onTop) Modifier.statusBarsPadding() else Modifier.navigationBarsPadding()).heightIn(min = 44.dp),
+    onStatusClick = info,
+    trailing = buttons
+  )
+}
+
 @Composable
 private fun SapatChatTitleB(cInfo: ChatInfo) {
   Row(verticalAlignment = Alignment.CenterVertically) {

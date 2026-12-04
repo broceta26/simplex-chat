@@ -59,9 +59,9 @@ class SapatGatesTest {
     onAllNodesWithText(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
     onAllNodesWithContentDescription(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
     for (d in "1379") onNodeWithText(d.toString()).performClick()
-    onNodeWithText("●●●●").assertExists()
+    onNodeWithText("Password: ●●●●").assertExists()
     onNodeWithContentDescription(generalGetString(MR.strings.clear_verb)).performClick()
-    onNodeWithText("●●●●").assertDoesNotExist()
+    onNodeWithText("Password: ●●●●").assertDoesNotExist()
     onNodeWithText(generalGetString(MR.strings.new_passcode)).assertExists()
     assertFalse(cancelled)
     // the green check is the submit key, disabled until 4 digits
@@ -184,25 +184,25 @@ class SapatGatesTest {
     assertEquals(null, SapatDirectory.acceptSettings(auto, manualAccept = false))
   }
 
-  // Terminal is the default style: unset and the old "C" (Midnight and gold) read as Terminal, "A" stays Classic
+  // Shapat has one look. Whatever an older version saved (Classic "A", Midnight and gold "C", a light or system theme),
+  // every install shows the dark terminal palette, and every chat is a terminal log.
   @Test
-  fun terminalIsTheDefaultStyle() {
+  fun terminalIsTheOnlyLook() {
     val prefs = chat.simplex.common.model.ChatController.appPrefs
-    val style = prefs.sapatStyle.get()
     val theme = prefs.currentTheme.get()!!
+    val settings = chat.simplex.common.platform.settings
+    val oldStyle = settings.getStringOrNull("SapatStyle")
     try {
-      for (st in listOf("K", "C")) for (base in listOf(chat.simplex.common.ui.theme.DefaultTheme.LIGHT, chat.simplex.common.ui.theme.DefaultTheme.DARK)) {
-        prefs.sapatStyle.set(st)
+      for (st in listOf("A", "C", "K", null)) for (base in chat.simplex.common.ui.theme.DefaultTheme.entries) {
+        if (st == null) settings.remove("SapatStyle") else settings.putString("SapatStyle", st)
         chat.simplex.common.ui.theme.ThemeManager.applyTheme(base.themeName)
-        assertTrue(chat.simplex.common.ui.theme.sapatStyleB(), "$st is Terminal")
-        assertEquals(chat.simplex.common.ui.theme.KaliColorPalette, chat.simplex.common.ui.theme.CurrentColors.value.colors, "$st in ${base.themeName} uses the Terminal palette")
+        val colors = chat.simplex.common.ui.theme.CurrentColors.value.colors
+        assertEquals(chat.simplex.common.ui.theme.KaliColorPalette, colors, "$st in ${base.themeName} uses the terminal palette")
+        assertFalse(colors.isLight, "$st in ${base.themeName} is dark")
       }
-      prefs.sapatStyle.set("A")
-      chat.simplex.common.ui.theme.ThemeManager.applyTheme(chat.simplex.common.ui.theme.DefaultTheme.LIGHT.themeName)
-      assertFalse(chat.simplex.common.ui.theme.sapatStyleB(), "A is Classic")
-      assertTrue(chat.simplex.common.ui.theme.CurrentColors.value.colors.isLight, "Classic keeps its light theme")
+      assertEquals(chat.simplex.common.model.ChatLayoutMode.Terminal, chat.simplex.common.model.ChatInfo.Direct.sampleData.activeChatLayout(null))
     } finally {
-      prefs.sapatStyle.set(style)
+      if (oldStyle == null) settings.remove("SapatStyle") else settings.putString("SapatStyle", oldStyle)
       chat.simplex.common.ui.theme.ThemeManager.applyTheme(theme)
     }
   }

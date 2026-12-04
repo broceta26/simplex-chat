@@ -398,8 +398,8 @@ fun StartPartOfScreen(userPickerState: MutableStateFlow<AnimatedViewState>) {
     val stopped = chatModel.chatRunning.value == false
     if (chatModel.sharedContent.value == null) {
       CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
-        if (appPlatform.isAndroid) SapatHomeView(chatModel, userPickerState, stopped)
-        else ChatListView(chatModel, userPickerState, AppLock::setPerformLA, stopped)
+        // Shapat: the same terminal session on the phone and on the desktop (its left pane)
+        SapatHomeView(chatModel, userPickerState, stopped)
       }
     } else {
       // LALAL initial load of view doesn't show blur. Focusing text field shows it

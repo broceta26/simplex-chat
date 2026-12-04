@@ -235,14 +235,13 @@ private fun EmojiCell(emoji: String, onEmoji: (String) -> Unit) {
 
 @Composable
 private fun EmojiIconButton(icon: Painter, contentDescription: String, enabled: Boolean, onClick: () -> Unit) {
-  IconButton(onClick, enabled = enabled) {
+  // Shapat: a bordered terminal key, like [📎] next to it
+  chat.simplex.common.views.helpers.BoxKey(onClick, Modifier.padding(horizontal = 4.dp).size(44.dp), enabled = enabled, contentDescription = contentDescription) {
     Icon(
       icon,
       contentDescription = contentDescription,
-      tint = if (enabled) MaterialTheme.colors.primary else MaterialTheme.colors.secondary,
-      modifier = Modifier
-        .size(28.dp)
-        .clip(CircleShape)
+      tint = if (enabled) chat.simplex.common.ui.theme.KaliOk else MaterialTheme.colors.secondary,
+      modifier = Modifier.size(22.dp)
     )
   }
 }

@@ -647,8 +647,9 @@ fun ChatItemView(
 
             @Composable fun EventItemView() {
               val reversedChatItems = chatsCtx.chatItems.value.asReversed()
+              val terminal = LocalTerminalLayout.current
               ChatEventWithMeta(cItem) { separator, ts ->
-                CIEventView(eventItemViewText(reversedChatItems, separator + ts))
+                CIEventView(eventItemViewText(reversedChatItems, (if (terminal) AnnotatedString(" ---") else AnnotatedString("")) + separator + ts))
               }
             }
 

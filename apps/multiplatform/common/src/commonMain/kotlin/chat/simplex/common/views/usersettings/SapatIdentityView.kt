@@ -77,7 +77,7 @@ fun SapatIdentityView() {
       SapatCard {
         SapatLabel(stringResource(MR.strings.sapat_your_code))
         Spacer(Modifier.height(10.dp))
-        SapatCodeText(e.code.chunked(3).joinToString(if (sapatStyleB()) "-" else " "))
+        SapatCodeText(e.code.chunked(3).joinToString("-"))
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           SapatSecondaryButton(stringResource(MR.strings.sapat_new_code), {

@@ -1922,8 +1922,9 @@ sealed class ChatInfo: SomeChat, NamedChat {
   fun defaultChatLayout(user: User?): ChatLayoutMode =
     chatLayout.known ?: profileChatLayout(user)
 
-  fun activeChatLayout(user: User?): ChatLayoutMode =
-    uiThemes?.chatLayout.known ?: defaultChatLayout(user)
+  // Shapat has one look: every chat is a terminal log, whatever layout an older version saved
+  @Suppress("UNUSED_PARAMETER")
+  fun activeChatLayout(user: User?): ChatLayoutMode = ChatLayoutMode.Terminal
 
   val contactCard: Boolean
     get() = when (this) {
