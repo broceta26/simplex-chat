@@ -89,7 +89,8 @@ jobs:
           export PATH=$PATH:/c/ghcup/bin:$(echo /c/tools/ghc-*/bin || echo)
           ghc --version
           cabal --version
-          cabal update
+          # outside the project: in it, cabal update also syncs the source repositories, whose read-only git packs Windows can't delete
+          (cd / && cabal update)
           scripts/desktop/build-lib-windows.sh
           ls -l apps/multiplatform/common/src/commonMain/cpp/desktop/libs/windows-x86_64/
 
