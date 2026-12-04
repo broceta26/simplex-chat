@@ -10,7 +10,7 @@ import os, random
 from playwright.sync_api import sync_playwright
 
 OUT = "assets-sapat/multiplatform/resources/MR/images"
-CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
+CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else "")
 
 THEMES = {  # "_light" files are for the light theme, plain names for the dark theme
     "light": dict(acc="#3A5878", acc2="#5E7FA3", soft="#D7E6F2", soft2="#EEF3F8", ink="#14171C",
@@ -36,13 +36,33 @@ JPGS = {"crowdfunding_1": (900, 300), "crowdfunding_2": (900, 658), "crowdfundin
 
 BUBBLE = "M36,34h36a8,8 0,0 1,8 8v20a8,8 0,0 1,-8 8H52l-12,10v-10h-4a8,8 0,0 1,-8 -8V42a8,8 0,0 1,8 -8z"
 HOLE = "M54,42a6,6 0,0 1,3 11.2V60a3,3 0,0 1,-6 0v-6.8A6,6 0,0 1,54 42z"
+MARK_HOLE = "#03140B"
+
+
+_GID = [0]
 
 
 def mark(c, x, y, s, fill=None, hole=None):
-    """The Shapat bubble-with-keyhole centered at (x, y), s = width."""
+    """The Shapat mark centered at (x, y), s = width: the glowing lime bubble with a dark keyhole
+    (same gradient as the launcher icon, without the bloom)."""
     k = s / 52
-    return (f'<g transform="translate({x - 54 * k},{y - 57 * k}) scale({k})">'
-            f'<path fill="{fill or c["acc"]}" d="{BUBBLE}"/><path fill="{hole or c["hole"]}" d="{HOLE}"/></g>')
+    _GID[0] += 1
+    gid = f"shapatMark{_GID[0]}"
+    grad = (f'<defs><radialGradient id="{gid}" cx="46" cy="42" r="40" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#EAFF8A"/>'
+            f'<stop offset=".7" stop-color="#9DFF2E"/><stop offset="1" stop-color="#24FF84"/></radialGradient></defs>')
+    return (f'<g transform="translate({x - 54 * k},{y - 57 * k}) scale({k})">{grad}'
+            f'<path fill="{fill or f"url(#{gid})"}" d="{BUBBLE}"/><path fill="{hole or MARK_HOLE}" d="{HOLE}"/></g>')
+
+
+def mark_tile(c, cx, cy, r):
+    """The mark on the near-black round tile of the launcher icon (used where a profile picture goes)."""
+    _GID[0] += 1
+    gid = f"shapatTile{_GID[0]}"
+    return (f'<defs><radialGradient id="{gid}" cx="{cx}" cy="{cy}" r="{r}" gradientUnits="userSpaceOnUse">'
+            f'<stop offset="0" stop-color="#0E3A22"/><stop offset=".7" stop-color="#03110A"/>'
+            f'<stop offset="1" stop-color="#010604"/></radialGradient></defs>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})"/>' + mark(c, cx, cy + r * 0.04, r * 1.1))
 
 
 def phone(c, x, y, w, h, inner=""):
@@ -131,7 +151,7 @@ def scene(name, W, H, c):
         return card + qr(c, W*0.22, H*0.3, H*0.4, 11) + msg(c, W*0.22 + H*0.55, H*0.32, W*0.3, H*0.14, True) \
             + msg(c, W*0.22 + H*0.55, H*0.52, W*0.22, H*0.14, False) + mark(c, W*0.84, H*0.2, H*0.2)
     if base in ("create_profile", "your_profile"):
-        return phone(c, W*0.33, H*0.08, W*0.34, H*0.84, avatar(c, W*0.5, H*0.36, W*0.09, "Š")
+        return phone(c, W*0.33, H*0.08, W*0.34, H*0.84, mark_tile(c, W*0.5, H*0.36, W*0.09)
                      + f'<rect x="{W*0.38}" y="{H*0.55}" width="{W*0.24}" height="{H*0.05}" rx="{H*0.025}" fill="{c["soft"]}"/>'
                      + f'<rect x="{W*0.4}" y="{H*0.64}" width="{W*0.2}" height="{H*0.07}" rx="{H*0.035}" fill="{c["acc"]}"/>')
     if base == "create_group":
@@ -162,7 +182,7 @@ def main():
         for scale, f in (("3x", 1.0), ("2x", 2 / 3)):
             jobs.append((f"{name}@{scale}.jpg", round(w3 * f), round(h3 * f), svg(w3, h3, mark(THEMES["light"], w3/2, h3/2, min(w3, h3)*0.4), "#EEF3F8"), w3))
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+        b = p.chromium.launch(executable_path=CHROME or None, args=["--no-sandbox"])
         pg = b.new_page()
         for fname, w, h, s, w3 in jobs:
             pg.set_viewport_size({"width": w, "height": h})
