@@ -13,7 +13,8 @@ val desktopPlatform by lazy { detectDesktopPlatform() }
 enum class DesktopPlatform(val libExtension: String, val configPath: String, val dataPath: String, val githubAssetName: String) {
   LINUX_X86_64("so", unixConfigPath, unixDataPath, "simplex-desktop-x86_64.AppImage"),
   LINUX_AARCH64("so", unixConfigPath, unixDataPath, "simplex-desktop-aarch64.AppImage"),
-  WINDOWS_X86_64("dll", System.getenv("AppData") + File.separator + "SimpleX", System.getenv("AppData") + File.separator + "SimpleX", "simplex-desktop-windows-x86_64.msi"),
+  // Shapat keeps its own folder, so it does not share data with an installed SimpleX
+  WINDOWS_X86_64("dll", System.getenv("AppData") + File.separator + "Shapat", System.getenv("AppData") + File.separator + "Shapat", "shapat-windows-x86_64.msi"),
   MAC_X86_64("dylib", unixConfigPath, unixDataPath, "simplex-desktop-macos-x86_64.dmg"),
   MAC_AARCH64("dylib", unixConfigPath, unixDataPath, "simplex-desktop-macos-aarch64.dmg");
 

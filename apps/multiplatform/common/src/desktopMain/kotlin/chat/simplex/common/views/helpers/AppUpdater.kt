@@ -125,6 +125,11 @@ data class GitHubAsset(
 )
 
 fun showAppUpdateNotice() {
+  // Shapat has no desktop update channel yet: the upstream one would offer SimpleX, not Shapat
+  if (!shapatDesktopUpdates) {
+    appPrefs.appUpdateChannel.set(AppUpdatesChannel.DISABLED)
+    return
+  }
   AlertManager.shared.showAlertDialogButtonsColumn(
     generalGetString(MR.strings.app_check_for_updates_notice_title),
     text = generalGetString(MR.strings.app_check_for_updates_notice_desc),
@@ -157,10 +162,13 @@ fun showAppUpdateNotice() {
   )
 }
 
+// Shapat: the update checker reads the upstream SimpleX releases, so it stays off until Shapat has its own
+const val shapatDesktopUpdates = false
+
 private var updateCheckerJob: Job = Job()
 fun setupUpdateChecker() = withLongRunningApi {
   updateCheckerJob.cancel()
-  if (appPrefs.appUpdateChannel.get() == AppUpdatesChannel.DISABLED) {
+  if (!shapatDesktopUpdates || appPrefs.appUpdateChannel.get() == AppUpdatesChannel.DISABLED) {
     return@withLongRunningApi
   }
   checkForUpdate()
@@ -177,6 +185,7 @@ private fun createUpdateJob() {
 
 
 fun checkForUpdate() {
+  if (!shapatDesktopUpdates) return
   Log.d(TAG, "Checking for update")
   val currentSemVer = SemVer.fromCurrentVersionName()
   if (currentSemVer == null) {

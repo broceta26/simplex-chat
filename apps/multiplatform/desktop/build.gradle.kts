@@ -45,7 +45,7 @@ compose {
         jvmArgs += "--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED"
       }
       nativeDistributions {
-        copyright = "(c) 2020-2026 SimpleX Chat"
+        copyright = "(c) 2026 Balkan Bug LLC. Based on SimpleX Chat, (c) 2020-2026 SimpleX Chat"
         // For debugging via VisualVM
         if (debugJava) {
           modules("jdk.zipfs", "jdk.unsupported", "jdk.management.agent")
@@ -72,13 +72,16 @@ compose {
           appCategory = "Messenger"
         }
         windows {
-          packageName = "SimpleX"
+          // Shapat: its own name, Start menu entry and upgrade code, so it installs beside SimpleX and never replaces it
+          packageName = "Shapat"
           iconFile.set(project.file("src/jvmMain/resources/distribute/simplex.ico"))
           console = false
           perUserInstall = false
           dirChooser = true
           shortcut = true
-          upgradeUuid = "CC9EFBC8-AFFF-40D8-BB69-FCD7CE99EFB9"
+          menu = true
+          menuGroup = "Shapat"
+          upgradeUuid = "B3BA0134-CEBE-47BE-A630-10F5C2DE33D4"
         }
         macOS {
           packageName = "SimpleX"
@@ -121,7 +124,11 @@ compose {
             }
           }
         }
-        if (os.contains("mac") || os.contains("win")) {
+        if (os.contains("win")) {
+          packageName = "Shapat"
+          vendor = "Balkan Bug LLC"
+          description = "Shapat"
+        } else if (os.contains("mac")) {
           packageName = "SimpleX"
         } else {
           packageName = "simplex"

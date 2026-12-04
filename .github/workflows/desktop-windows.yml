@@ -1,0 +1,119 @@
+name: desktop-windows
+
+# Shapat for Windows: builds the core library from this branch's Haskell code (Shapat presets and relays)
+# and packages the desktop app as an unsigned MSI installer named Shapat.
+# Adapted from the build-windows job in build.yml.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GHC_VER: 9.6.3
+  CABAL_VER: 3.10.2.0
+  JAVA_VER: 17
+  MSI_NAME: shapat-windows-x86_64.msi
+
+jobs:
+  msi:
+    name: Windows MSI installer
+    runs-on: windows-latest
+    timeout-minutes: 330
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Haskell
+        id: haskell
+        uses: simplex-chat/setup-haskell-action@v2
+        with:
+          ghc-version: ${{ env.GHC_VER }}
+          cabal-version: ${{ env.CABAL_VER }}
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: ${{ env.JAVA_VER }}
+
+      - name: Configure pagefile
+        uses: simplex-chat/configure-pagefile-action@v1.4
+        with:
+          minimum-size: 16GB
+          maximum-size: 16GB
+          disk-root: "C:"
+
+      - name: Setup MSYS2
+        uses: simplex-chat/setup-msys2@v2
+        with:
+          msystem: ucrt64
+          update: true
+          install: >-
+            git
+            perl
+            make
+            zip
+          pacboy: >-
+            toolchain:p
+            cmake:p
+
+      - name: Cache key
+        id: keys
+        shell: msys2 {0}
+        run: |
+          toolchain=$(gcc --version | sha256sum | cut -c1-16)
+          echo "deps=shapat-deps-windows-x86_64-ghc${GHC_VER}-$toolchain" >> "$GITHUB_OUTPUT"
+
+      - name: Restore dependencies from cache
+        id: restore-deps
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.haskell.outputs.cabal-store }}
+          key: ${{ steps.keys.outputs.deps }}-${{ hashFiles('cabal.project', 'simplex-chat.cabal') }}
+          restore-keys: ${{ steps.keys.outputs.deps }}-
+
+      - name: Build core library
+        shell: msys2 {0}
+        run: |
+          export PATH=$PATH:/c/ghcup/bin:$(echo /c/tools/ghc-*/bin || echo)
+          ghc --version
+          cabal --version
+          cabal update
+          scripts/desktop/build-lib-windows.sh
+          ls -l apps/multiplatform/common/src/commonMain/cpp/desktop/libs/windows-x86_64/
+
+      - name: Save dependencies to cache
+        if: ${{ !cancelled() && steps.restore-deps.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.haskell.outputs.cabal-store }}
+          key: ${{ steps.keys.outputs.deps }}-${{ hashFiles('cabal.project', 'simplex-chat.cabal') }}
+
+      - name: Package MSI
+        id: msi
+        shell: msys2 {0}
+        run: |
+          export PATH="$(cygpath -u "$JAVA_HOME")/bin:$PATH"
+          java -version
+          cd apps/multiplatform
+          ./gradlew --no-daemon -Psimplex.assets.dir=../../assets-sapat packageMsi
+          ls -l release/main/msi/
+          msi=$(ls release/main/msi/*.msi | head -n 1)
+          mkdir -p ../../msi-out
+          cp "$msi" "../../msi-out/$MSI_NAME"
+          sha256sum "../../msi-out/$MSI_NAME"
+
+      - name: Upload MSI
+        uses: actions/upload-artifact@v4
+        with:
+          name: shapat-windows-x86_64-msi
+          path: msi-out/${{ env.MSI_NAME }}
+          retention-days: 30
