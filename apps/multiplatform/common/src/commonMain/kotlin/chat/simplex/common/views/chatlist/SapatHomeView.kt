@@ -106,6 +106,11 @@ fun SapatHomeView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animat
         }
       }
     }
+    if (appPlatform.isDesktop) {
+      // desktop: the way back to an active call, as upstream shows it under the chat list
+      val call = remember { chatModel.activeCall }.value
+      if (call != null) ActiveCallInteractiveArea(call)
+    }
     KeyBar {
       TermKey("+", stringResource(MR.strings.sapat_key_new), { if (!stopped) openAddContact() }, enabled = !stopped && chatModel.chatRunning.value == true)
       TermKey("/", stringResource(MR.strings.sapat_key_find), { searching.value = !searching.value; if (!searching.value) search.value = "" })
