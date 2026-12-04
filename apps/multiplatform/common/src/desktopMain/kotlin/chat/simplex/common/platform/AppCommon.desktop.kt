@@ -44,6 +44,11 @@ fun initApp() {
 //}
 
 private fun applyAppLocale() {
+  // Shapat is English only, whatever the system language or a language saved by an older version
+  if (shapatEnglishOnly) {
+    Locale.setDefault(shapatLocale(Locale.getDefault()))
+    return
+  }
   val lang = ChatController.appPrefs.appLanguage.get()
   if (lang == null || lang == Locale.getDefault().language) return
   Locale.setDefault(Locale.forLanguageTag(lang))

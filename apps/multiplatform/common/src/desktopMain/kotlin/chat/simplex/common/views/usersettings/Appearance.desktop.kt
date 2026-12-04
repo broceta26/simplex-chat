@@ -46,7 +46,7 @@ fun AppearanceScope.AppearanceLayout(
 ) {
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.appearance_settings))
-    SectionView(stringResource(MR.strings.settings_section_title_language), contentPadding = PaddingValues()) {
+    SectionView(stringResource(if (shapatEnglishOnly) MR.strings.settings_section_title_interface else MR.strings.settings_section_title_language), contentPadding = PaddingValues()) {
       val state = rememberSaveable { mutableStateOf(languagePref.get() ?: "system") }
       LangSelector(state) {
         state.value = it

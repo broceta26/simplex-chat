@@ -41,14 +41,14 @@ class SapatShotsTest {
     ChatItem.getSampleData(id = id, dir = if (sent) CIDirection.DirectSnd() else if (member != null) CIDirection.GroupRcv(member) else CIDirection.DirectRcv(), ts = Instant.parse(ts), text = text)
 
   private fun sampleChats(): List<Chat> {
-    val group = ChatInfo.Group(GroupInfo.sampleData.copy(groupId = 9, localDisplayName = "Kancelarija", groupProfile = GroupProfile.sampleData.copy(displayName = "Kancelarija", fullName = "")), groupChatScope = null)
-    val bora = GroupMember.sampleData.copy(localDisplayName = "Branislav", memberProfile = GroupMember.sampleData.memberProfile.copy(displayName = "Branislav"))
+    val group = ChatInfo.Group(GroupInfo.sampleData.copy(groupId = 9, localDisplayName = "Office", groupProfile = GroupProfile.sampleData.copy(displayName = "Office", fullName = "")), groupChatScope = null)
+    val bora = GroupMember.sampleData.copy(localDisplayName = "Brian", memberProfile = GroupMember.sampleData.memberProfile.copy(displayName = "Brian"))
     return listOf(
-      Chat(null, contact(2, "Marko"), listOf(item(1, "Vidimo se sutra u 10", false, "2026-11-22T03:52:00Z")), Chat.ChatStats(unreadCount = 2)),
-      Chat(null, contact(3, "Anna"), listOf(item(2, "Poslao sam ti fajl", true, "2026-11-21T18:10:00Z"))),
-      Chat(null, group, listOf(item(3, "Može", false, "2026-11-21T12:00:00Z", bora)), Chat.ChatStats(unreadCount = 8)),
-      Chat(null, contact(4, "Stefan Nikolić"), listOf(item(4, "Javiću ti kad stignem", false, "2026-11-20T09:00:00Z"))),
-      Chat(null, contact(5, "titan"), listOf(item(5, "Radi sve, hvala!", true, "2026-11-19T20:00:00Z"))),
+      Chat(null, contact(2, "Mark"), listOf(item(1, "See you tomorrow at 10", false, "2026-11-22T03:52:00Z")), Chat.ChatStats(unreadCount = 2)),
+      Chat(null, contact(3, "Anna"), listOf(item(2, "I sent you the file", true, "2026-11-21T18:10:00Z"))),
+      Chat(null, group, listOf(item(3, "Sure", false, "2026-11-21T12:00:00Z", bora)), Chat.ChatStats(unreadCount = 8)),
+      Chat(null, contact(4, "Stefan Nikolic"), listOf(item(4, "I'll text you when I get there", false, "2026-11-20T09:00:00Z"))),
+      Chat(null, contact(5, "titan"), listOf(item(5, "All works, thanks!", true, "2026-11-19T20:00:00Z"))),
     )
   }
 
@@ -70,7 +70,7 @@ class SapatShotsTest {
     val theme = appPrefs.currentTheme.get()!!
     val style = appPrefs.sapatStyle.get()
     val overrides = appPrefs.themeOverrides.get()
-    Locale.setDefault(Locale.forLanguageTag("sr-Latn-RS"))
+    Locale.setDefault(Locale.forLanguageTag("en-GB"))
     TimeZone.setDefault(TimeZone.getTimeZone("Europe/Belgrade"))
     simplexWindowState.windowState = WindowState(size = DpSize(w.dp, h.dp))
     appPrefs.densityScale.set(1f)

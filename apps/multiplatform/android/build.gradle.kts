@@ -106,35 +106,9 @@ android {
     android.sourceSets["main"].assets.setSrcDirs(listOf("../common/src/commonMain/resources/assets"))
     val isRelease = gradle.startParameter.taskNames.find { it.lowercase().contains("release") } != null
     val isBundle = gradle.startParameter.taskNames.find { it.lowercase().contains("bundle") } != null
-    // Comma separated list of languages that will be included in the apk
+    // Shapat ships in English only: no other language resources go into the apk
     android.defaultConfig.resourceConfigurations += listOf(
-        "en",
-        "ar",
-        "bg",
-        "ca",
-        "cs",
-        "de",
-        "es",
-        "fa",
-        "fi",
-        "fr",
-        "hu",
-        "in",
-        "it",
-        "iw",
-        "ja",
-        "lt",
-        "nl",
-        "pl",
-        "pt-rBR",
-        "ro",
-        "ru",
-        "sr",
-        "th",
-        "tr",
-        "uk",
-        "vi",
-        "zh-rCN"
+        "en"
     )
     ndkVersion = "23.1.7779620"
     if (isBundle) {

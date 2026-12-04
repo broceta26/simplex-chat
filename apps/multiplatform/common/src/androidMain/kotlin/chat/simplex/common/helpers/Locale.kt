@@ -5,6 +5,8 @@ import android.content.res.Configuration
 import chat.simplex.common.model.SharedPreference
 import chat.simplex.common.platform.androidAppContext
 import chat.simplex.common.platform.defaultLocale
+import chat.simplex.common.platform.shapatEnglishOnly
+import chat.simplex.common.platform.shapatLocale
 import java.util.*
 
 fun Activity.saveAppLocale(pref: SharedPreference<String?>, languageCode: String? = null) {
@@ -21,6 +23,11 @@ fun Activity.saveAppLocale(pref: SharedPreference<String?>, languageCode: String
 }
 
 fun Activity.applyAppLocale(pref: SharedPreference<String?>) {
+  // Shapat is English only, whatever the phone language or a language saved by an older version
+  if (shapatEnglishOnly) {
+    applyLocale(shapatLocale(defaultLocale))
+    return
+  }
   //  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
   val lang = pref.get() ?: return
   applyLocale(Locale.forLanguageTag(lang))

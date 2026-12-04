@@ -1186,6 +1186,8 @@ object AppearanceScope {
 
   @Composable
   fun LangSelector(state: State<String>, onSelected: (String) -> Unit) {
+    // Shapat is English only: there is no language choice in the app
+    if (shapatEnglishOnly) return
     // Should be the same as in app/build.gradle's `android.defaultConfig.resConfigs`
     val supportedLanguages = mapOf(
       "system" to generalGetString(MR.strings.language_system),
