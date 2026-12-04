@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome (themed icon) layer: speech bubble with the keyhole cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M36,34h36a8,8 0,0 1,8 8v20a8,8 0,0 1,-8 8H52l-12,10v-10h-4a8,8 0,0 1,-8 -8V42a8,8 0,0 1,8 -8z M54,42a6,6 0,0 0,-3 11.2V60a3,3 0,0 0,6 0v-6.8A6,6 0,0 0,54 42z"/>
+</vector>
