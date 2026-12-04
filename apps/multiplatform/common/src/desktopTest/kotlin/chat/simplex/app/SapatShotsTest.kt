@@ -18,6 +18,7 @@ import chat.simplex.common.views.chat.group.PreviewGroupChatInfoLayout
 import chat.simplex.common.views.chatlist.SapatHomeView
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.usersettings.SapatThemeView
+import chat.simplex.common.views.usersettings.PreviewSettingsLayout
 import chat.simplex.common.views.localauth.PasscodeView
 import chat.simplex.res.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,6 +92,7 @@ class SapatShotsTest {
         if (st == "K") shot(File(dir, "$tag-2b-razgovor-oblacici.png")) { PreviewChatLayout() }
         shot(File(dir, "$tag-3-grupa.png")) { PreviewGroupChatInfoLayout() }
         shot(File(dir, "$tag-4-tema.png")) { SapatThemeView() }
+        shot(File(dir, "$tag-5-podesavanja.png")) { PreviewSettingsLayout() }
         shot(File(dir, "$tag-6-pin.png")) {
           PasscodeView(remember { mutableStateOf("1379") }, generalGetString(MR.strings.la_enter_app_passcode), generalGetString(MR.strings.auth_unlock), generalGetString(MR.strings.submit_passcode), submit = {}, cancel = {})
         }

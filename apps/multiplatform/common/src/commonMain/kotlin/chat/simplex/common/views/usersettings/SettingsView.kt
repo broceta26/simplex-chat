@@ -35,6 +35,10 @@ import chat.simplex.common.views.onboarding.GetStakeView
 import chat.simplex.common.views.onboarding.SimpleXInfo
 import chat.simplex.common.views.onboarding.WhatsNewView
 import chat.simplex.common.views.onboarding.crowdfundingAvailable
+import chat.simplex.common.views.remote.ConnectDesktopView
+import chat.simplex.common.views.remote.ConnectMobileView
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.capitalize
 import chat.simplex.common.views.usersettings.networkAndServers.NetworkAndServersView
 import chat.simplex.res.*
 
@@ -102,6 +106,7 @@ fun SettingsLayout(
 
     SectionView {
       SettingsActionItem(painterResource(MR.images.ic_at), stringResource(MR.strings.sapat_name_and_code), showSettingsModal { SapatIdentityView() }, disabled = stopped)
+      LinkDevicesItem(stopped)
       SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.sapat_theme), showSettingsModal { SapatThemeView() })
       SettingsActionItem(painterResource(MR.images.ic_lock), stringResource(MR.strings.your_privacy), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, disabled = stopped)
       if (appPlatform == AppPlatform.ANDROID) {
@@ -165,6 +170,29 @@ fun HelpAndSupportView(
       StarOnGithubItem(uriHandler)
     }
     SectionBottomSpacer()
+  }
+}
+
+// Shapat: phone <-> computer linking. Upstream shows it only in the profile picker, which the Terminal style has no way to open,
+// so it is also here, near the top of the settings, in every style.
+@Composable
+fun linkDevicesLabel(): String =
+  if (appPlatform.isAndroid) {
+    generalGetString(MR.strings.settings_section_title_use_from_desktop).lowercase().capitalize(Locale.current)
+  } else {
+    generalGetString(if (remember { chatModel.remoteHosts }.isEmpty()) MR.strings.link_a_mobile else MR.strings.linked_mobiles)
+  }
+
+@Composable
+fun LinkDevicesItem(stopped: Boolean) {
+  if (appPlatform.isAndroid) {
+    SettingsActionItem(painterResource(MR.images.ic_desktop), linkDevicesLabel(), {
+      ModalManager.start.showCustomModal { close -> ConnectDesktopView(close) }
+    }, disabled = stopped)
+  } else {
+    SettingsActionItem(painterResource(MR.images.ic_smartphone_300), linkDevicesLabel(), {
+      ModalManager.start.showModal { ConnectMobileView() }
+    }, disabled = stopped)
   }
 }
 
