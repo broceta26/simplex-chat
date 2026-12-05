@@ -295,7 +295,7 @@ send_image() {
   local folder=$1 ext=$2 sent no_image
   sent=$(sent_files "$ext")
   no_image=$(core_returned_no_image)
-  "$ui" click-text Attach 10
+  "$ui" click-text "[att]" 10
   "$ui" click-text Image 10
   sleep 3
   "$ui" shot "picker-$ext"
@@ -315,10 +315,36 @@ send_image() {
   check "$ext: the core resized the image" [ "$(core_returned_no_image)" -eq "$no_image" ]
 }
 
+message_is_sent() {
+  "$ui" tree | awk -v message="$1" '
+    /^EditText / && index($0, message) { draft = 1 }
+    /^TextView / && index($0, message) { sent = 1 }
+    END { exit !(sent && !draft) }
+  '
+}
+
+send_from_keyboard() {
+  local x y width height density message="Sent from the keyboard"
+  "$ui" click-text "$local_chat" 10
+  "$ui" wait "[att]" 10
+  check "the compose area has no paperclip" not_found "Attach"
+  read -r x y < <(field_below "$local_chat") || fail "no compose text field"
+  adb shell settings put secure show_ime_with_hard_keyboard 1
+  "$ui" click "$x" "$y"
+  "$ui" type "$message"
+  "$ui" shot composer-keyboard
+
+  # On the emulator's portrait keyboard, the editor action is the bottom-right key above the navigation bar.
+  read -r width height < <(adb shell wm size | tail -1 | tr -d '\r' | sed -E 's/.* ([0-9]+)x([0-9]+)$/\1 \2/')
+  density=$(adb shell wm density | tail -1 | tr -d '\r' | awk '{ print $NF }')
+  "$ui" click "$((width - 26 * density / 160))" "$((height - 50 * density / 160))"
+  check "the keyboard sends the message and clears the composer" message_is_sent "$message"
+  "$ui" shot composer-sent
+  "$ui" key BACK
+}
+
 send_images() {
   add_images
-  "$ui" click-text "$local_chat" 10
-  "$ui" wait Attach 10
   send_image test-card jpg
   send_image simplex-logo png
 }
@@ -368,6 +394,7 @@ if [ "$cases" != onboarding ]; then
   fi
   create_local_chat
   check_home
+  send_from_keyboard
   send_images
 fi
 check "the app is running and logged no crash" app_running

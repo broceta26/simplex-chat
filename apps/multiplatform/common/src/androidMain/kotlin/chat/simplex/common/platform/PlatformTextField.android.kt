@@ -63,6 +63,8 @@ actual fun PlatformTextField(
   onDone: () -> Unit,
 ) {
   val cs = composeState.value
+  val canSend by rememberUpdatedState(!sendMsgButtonDisabled)
+  val send by rememberUpdatedState(onDone)
   val textColor = MaterialTheme.colors.onBackground
   val hintColor = MaterialTheme.colors.secondary
   val padding = PaddingValues(0.dp, 7.dp, 50.dp, 0.dp)
@@ -107,6 +109,8 @@ actual fun PlatformTextField(
 
       override fun onCreateInputConnection(editorInfo: EditorInfo): InputConnection {
         val connection = super.onCreateInputConnection(editorInfo)
+        // Keep the field multiline while allowing the IME to display its Send action.
+        editorInfo.imeOptions = editorInfo.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION.inv()
         EditorInfoCompat.setContentMimeTypes(editorInfo, arrayOf("image/*"))
         val onCommit = InputConnectionCompat.OnCommitContentListener { inputContentInfo, _, _ ->
           try {
@@ -130,6 +134,15 @@ actual fun PlatformTextField(
     editText.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     editText.maxLines = 16
     editText.inputType = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or editText.inputType
+    editText.imeOptions = EditorInfo.IME_ACTION_SEND
+    editText.setOnEditorActionListener { _, actionId, _ ->
+      if (actionId == EditorInfo.IME_ACTION_SEND) {
+        if (canSend) send()
+        true
+      } else {
+        false
+      }
+    }
     editText.setTextColor(textColor.toArgb())
     editText.textSize = textStyle.value.fontSize.value * appPrefs.fontScale.get()
     editText.background = ColorDrawable(Color.Transparent.toArgb())

@@ -319,6 +319,21 @@ jobs:
           retention-days: 3
           if-no-files-found: warn
 
+      - name: Capture the Shapat desktop composer
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: apps/multiplatform
+        env:
+          SAPAT_SHOTS: ${{ runner.temp }}/shapat-shots
+        run: ./gradlew --no-daemon --console=plain -Psimplex.assets.dir=../../assets -Pkotlin.daemon.jvmargs=-Xmx4g :common:desktopTest --tests '*SapatShotsTest'
+
+      - name: Upload the Shapat desktop composer
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: shapat-desktop-composer
+          path: ${{ runner.temp }}/shapat-shots/ekran-windows.png
+          retention-days: 7
+
       - name: Upload snapshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

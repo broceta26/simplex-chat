@@ -1314,52 +1314,32 @@ fun ComposeView(
     }
   }
 
+  val cInfo = chat.chatInfo
+  val showAttachment = cInfo !is ChatInfo.Direct || cInfo.contact.profile.peerType != ChatPeerType.Bot || cInfo.featureEnabled(ChatFeature.Files)
+
   @Composable
-  fun AttachmentButton() {
+  fun AttachmentCommand() {
     val isGroupAndProhibitedFiles =
       chatsCtx.secondaryContextFilter == null
           && chat.chatInfo is ChatInfo.Group
           && !chat.chatInfo.groupInfo.fullGroupPreferences.files.on(chat.chatInfo.groupInfo.membership)
-    val attachmentClicked = if (isGroupAndProhibitedFiles) {
-      {
-        AlertManager.shared.showAlertMsg(
-          title = generalGetString(MR.strings.files_and_media_prohibited),
-          text = generalGetString(MR.strings.only_owners_can_enable_files_and_media)
-        )
-      }
-    } else {
-      showChooseAttachment
-    }
     val attachmentEnabled =
       !composeState.value.attachmentDisabled
           && sendMsgEnabled.value
           && !isGroupAndProhibitedFiles
           && !nextSendGrpInv.value
-    // Shapat: a bordered terminal key, [📎]
-    BoxKey(attachmentClicked, Modifier.padding(horizontal = 4.dp).size(44.dp), enabled = attachmentEnabled, contentDescription = stringResource(MR.strings.attach)) {
-      Icon(
-        painterResource(MR.images.ic_attach_file_filled_500),
-        contentDescription = stringResource(MR.strings.attach),
-        tint = if (attachmentEnabled) KaliOk else MaterialTheme.colors.secondary,
-        modifier = Modifier.size(22.dp)
-      )
-    }
+    TermKey("att", "", showChooseAttachment, enabled = attachmentEnabled, contentDescription = stringResource(MR.strings.attach))
   }
 
   @Composable
   fun ComposeActionButtons() {
-    val cInfo = chat.chatInfo
     Row(
       Modifier.padding(start = 3.dp, end = 1.dp, bottom = if (appPlatform.isAndroid) 2.sp.toDp() else 5.sp.toDp() * fontSizeSqrtMultiplier),
       horizontalArrangement = Arrangement.spacedBy((-8).dp)
     ) {
       val msg = composeState.value.message.text.trim()
-      val showAttachment = cInfo !is ChatInfo.Direct || cInfo.contact.profile.peerType != ChatPeerType.Bot || cInfo.featureEnabled(ChatFeature.Files)
       if (cInfo.useCommands && (!showAttachment || msg.isEmpty() || msg.startsWith("/"))) {
         CommandsButton()
-      }
-      if (showAttachment) {
-        AttachmentButton()
       }
       ComposeEmojiButton(emojiPickerShown, emojiEnabled, ::onEmoji)
     }
@@ -1523,7 +1503,7 @@ fun ComposeView(
         sendMessage(null, sign = true)
         resetLinkPreview()
       },
-      // Shapat: no live messages; the prompt has only the voice, attach and send keys
+      // Shapat: no live messages
       sendLiveMessage = null,
       updateLiveMessage = ::updateLiveMessage,
       cancelLiveMessage = {
@@ -1856,9 +1836,10 @@ fun ComposeView(
           groupDirectInv = chat.chatInfo.contact.groupDirectInv
         )
       } else {
-        // Shapat: the input is a shell prompt, you@contact$, with the attach and send keys after it
-        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-          ComposePrompt(chat.chatInfo)
+        // Shapat: the attachment command sits to the left of the shell prompt.
+        Row(Modifier.padding(start = if (showAttachment) 4.dp else 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+          if (showAttachment) AttachmentCommand()
+          ComposePrompt(cInfo)
           val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
             if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)
             else null
