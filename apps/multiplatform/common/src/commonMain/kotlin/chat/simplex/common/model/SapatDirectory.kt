@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.Log
 import chat.simplex.common.platform.TAG
+import chat.simplex.common.platform.appPlatform
 import chat.simplex.common.platform.chatModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +68,18 @@ object SapatDirectory {
 
   fun entry(userId: Long): Entry? = entries()[userId.toString()]
 
+  /** The token, name and code live in Shapat on the phone, next to the profile they belong to. A desktop keeps none:
+   * linked to a phone it would register the phone's profile a second time (a new temporary name and code for the same
+   * address) and claim that temporary name on the phone. */
+  fun managedHere(android: Boolean, rh: Long?): Boolean = android && rh == null
+  fun managedHere(rh: Long?): Boolean = managedHere(appPlatform.isAndroid, rh)
+
+  /** The entry to show for the current profile: on a desktop there is none, see [managedHere]. */
+  fun shownEntry(userId: Long, rh: Long?): Entry? = if (managedHere(rh)) entry(userId) else null
+
+  /** The name the profile claims in its contact card: what a linked desktop can show instead of the phone's entry. */
+  fun claimedName(user: User?): String? = user?.profile?.contactDomain?.shortName
+
   /** Changes with each saved entry, for the screens that show the name and code. */
   val saved = mutableStateOf(0)
 
@@ -88,6 +101,7 @@ object SapatDirectory {
 
   /** Registers the current profile once, keeps its address up to date and sends the daily heartbeat. */
   suspend fun ensureRegistered(rh: Long?, refresh: Boolean = false): Entry? = registering.withLock {
+    if (!managedHere(rh)) return@withLock null
     val userId = chatModel.currentUser.value?.userId ?: return@withLock null
     val address = currentAddress(rh) ?: return@withLock null
     val existing = entry(userId)
@@ -134,6 +148,7 @@ object SapatDirectory {
 
   suspend fun setName(userId: Long, name: String): Entry? = registering.withLock {
     val rh = chatModel.remoteHostId()
+    if (!managedHere(rh)) throw DirectoryError("onPhone")
     if (chatModel.currentUser.value?.userId != userId) throw DirectoryError("noProfile")
     val normalized = name.trim().lowercase()
     val updated = update(rh, userId, "name", buildJsonObject { put("name", normalized) }, chosen = true)
@@ -163,6 +178,7 @@ object SapatDirectory {
   }
 
   private suspend fun update(rh: Long?, userId: Long, op: String, body: JsonObject, chosen: Boolean = false, address: String? = null): Entry {
+    if (!managedHere(rh)) throw DirectoryError("onPhone")
     val existing = entry(userId) ?: throw DirectoryError("noProfile")
     val updatedAddress = address ?: existing.address
 

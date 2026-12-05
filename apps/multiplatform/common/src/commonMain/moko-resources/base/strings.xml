@@ -3398,6 +3398,13 @@
   <string name="sapat_error">Error</string>
   <string name="sapat_name_and_code">My name and code</string>
   <string name="sapat_registering">Getting your code…</string>
+  <string name="sapat_tor_not_running">Tor is not running</string>
+  <string name="sapat_tor_not_running_enable">Start Orbot first, then turn on Tor. Nothing answers on port %d, so with Tor on Shapat could not reach any server.</string>
+  <string name="sapat_tor_not_running_on">Shapat is set to connect through Tor, but Orbot is not running, so no messages can be sent or received. Turn Tor off, or start Orbot.</string>
+  <string name="sapat_turn_off_tor">Turn off Tor</string>
+  <string name="sapat_keep_tor">Keep Tor</string>
+  <string name="sapat_name_on_phone">Your name and code are in Shapat on your phone: Settings, My name and code.</string>
+  <string name="sapat_code_on_phone">Your code is in Shapat on your phone.</string>
   <string name="sapat_not_registered">Your code is not ready yet. Check your connection and try again.</string>
   <string name="sapat_your_code">Your code</string>
   <string name="sapat_new_code_question">Get a new code?</string>

@@ -18,7 +18,12 @@ import chat.simplex.common.AppLock
 import chat.simplex.common.simplexWindowState
 import chat.simplex.common.model.AddressSettings
 import chat.simplex.common.model.AutoAccept
+import chat.simplex.common.model.NetworkProxy
 import chat.simplex.common.model.SapatDirectory
+import chat.simplex.common.views.usersettings.networkAndServers.socksProxyRunning
+import kotlinx.coroutines.runBlocking
+import java.net.InetAddress
+import java.net.ServerSocket
 import chat.simplex.common.ui.theme.SimpleXTheme
 import chat.simplex.common.views.chatlist.SapatName
 import chat.simplex.common.views.helpers.generalGetString
@@ -31,6 +36,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Shapat: the app opens only with a PIN, wrong PINs make the user wait unless they chose the wipe, and each profile chooses its name.
@@ -157,6 +163,32 @@ class SapatGatesTest {
     assertIs<SapatName.Check.Nothing>(check(android = false))
     assertIs<SapatName.Check.Nothing>(check(remote = true))
     assertIs<SapatName.Check.Nothing>(check(hidden = true))
+  }
+
+  // The name and code belong to the phone: a desktop, alone or linked to a phone, must not register the phone's
+  // profile again (that gave a linked desktop a second, temporary name for the same address).
+  @Test
+  fun directoryIsKeptOnlyOnThePhone() {
+    assertTrue(SapatDirectory.managedHere(android = true, rh = null))
+    assertFalse(SapatDirectory.managedHere(android = true, rh = 1))
+    assertFalse(SapatDirectory.managedHere(android = false, rh = null))
+    assertFalse(SapatDirectory.managedHere(android = false, rh = 1))
+    // these tests run as the desktop app
+    runBlocking {
+      assertNull(SapatDirectory.ensureRegistered(rh = 1, refresh = true))
+      assertNull(SapatDirectory.ensureRegistered(rh = null, refresh = true))
+    }
+    assertNull(SapatDirectory.shownEntry(1, rh = 1))
+  }
+
+  // With Tor on and nothing on the proxy port Shapat reaches no server; the check tells the two apart.
+  @Test
+  fun torProxyCheck() = runBlocking {
+    ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { open ->
+      assertTrue(socksProxyRunning(NetworkProxy(host = "127.0.0.1", port = open.localPort)))
+    }
+    val closed = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
+    assertFalse(socksProxyRunning(NetworkProxy(host = "127.0.0.1", port = closed)))
   }
 
   // A code is shown in groups of three ("123-456-789" or "123 456 789"): it has to connect as it is read or typed.

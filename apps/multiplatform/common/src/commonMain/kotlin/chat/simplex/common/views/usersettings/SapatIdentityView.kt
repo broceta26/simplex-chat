@@ -26,6 +26,10 @@ import java.util.Date
 fun SapatIdentityView() {
   val user = chatModel.currentUser.value ?: return
   val userId = user.userId
+  if (!SapatDirectory.managedHere(chatModel.remoteHostId())) {
+    SapatIdentityOnPhone(SapatDirectory.claimedName(user))
+    return
+  }
   var entry by remember { mutableStateOf(SapatDirectory.entry(userId)) }
   var nameText by remember { mutableStateOf(entry?.name ?: "") }
   var busy by remember { mutableStateOf(false) }
@@ -125,7 +129,23 @@ fun SapatIdentityView() {
   }
 }
 
+// On a desktop the name and code are managed in Shapat on the phone (see SapatDirectory.managedHere).
+@Composable
+private fun SapatIdentityOnPhone(name: String?) {
+  ColumnWithScrollBar(Modifier.fillMaxWidth()) {
+    AppBarTitle(stringResource(MR.strings.sapat_name_and_code))
+    Column(Modifier.padding(horizontal = DEFAULT_PADDING), verticalArrangement = Arrangement.spacedBy(DEFAULT_PADDING)) {
+      if (name != null) {
+        SapatLabel(stringResource(MR.strings.sapat_your_name))
+        Text(name, fontSize = 22.sp, color = MaterialTheme.colors.onBackground)
+      }
+      Text(stringResource(MR.strings.sapat_name_on_phone), color = MaterialTheme.colors.secondary)
+    }
+  }
+}
+
 fun directoryErrorText(error: String): String = when (error) {
+  "onPhone" -> generalGetString(MR.strings.sapat_name_on_phone)
   "profileUpdateFailed" -> generalGetString(MR.strings.error_saving_profile)
   "nameTaken" -> generalGetString(MR.strings.sapat_err_name_taken)
   "badName" -> generalGetString(MR.strings.sapat_err_bad_name)

@@ -992,56 +992,102 @@ fun toggleSocksProxyAlert(enable: Boolean, proxyPort: Int, onChanged: (Boolean) 
   val def = NetCfg.defaults
   val proxyDef = NetCfg.proxyDefaults
   if (enable) {
-    AlertManager.shared.showAlertDialog(
-      title = generalGetString(MR.strings.network_enable_socks),
-      text = generalGetString(MR.strings.network_enable_socks_info).format(proxyPort),
-      confirmText = generalGetString(MR.strings.confirm_verb),
-      onConfirm = {
-        withBGApi {
-          var conf = controller.getNetCfg().withProxy(controller.appPrefs.networkProxy.get())
-          if (conf.tcpConnectTimeout == def.tcpConnectTimeout) {
-            conf = conf.copy(tcpConnectTimeout = proxyDef.tcpConnectTimeout)
-          }
-          if (conf.tcpTimeout == def.tcpTimeout) {
-            conf = conf.copy(tcpTimeout = proxyDef.tcpTimeout)
-          }
-          if (conf.tcpTimeoutPerKb == def.tcpTimeoutPerKb) {
-            conf = conf.copy(tcpTimeoutPerKb = proxyDef.tcpTimeoutPerKb)
-          }
-          if (conf.rcvConcurrency == def.rcvConcurrency) {
-            conf = conf.copy(rcvConcurrency = proxyDef.rcvConcurrency)
-          }
-          chatModel.controller.apiSetNetworkConfig(conf)
-          chatModel.controller.setNetCfg(conf)
-          onChanged(true)
-        }
+    withBGApi {
+      // Shapat: with Tor on and nothing on the proxy port, no server can be reached; say so instead of turning it on
+      val proxy = controller.appPrefs.networkProxy.get()
+      if (chatModel.remoteHostId() == null && !socksProxyRunning(proxy)) {
+        AlertManager.shared.showAlertMsg(generalGetString(MR.strings.sapat_tor_not_running), String.format(generalGetString(MR.strings.sapat_tor_not_running_enable), proxy.port))
+        return@withBGApi
       }
-    )
+      AlertManager.shared.showAlertDialog(
+        title = generalGetString(MR.strings.network_enable_socks),
+        text = generalGetString(MR.strings.network_enable_socks_info).format(proxyPort),
+        confirmText = generalGetString(MR.strings.confirm_verb),
+        onConfirm = {
+          withBGApi {
+            var conf = controller.getNetCfg().withProxy(controller.appPrefs.networkProxy.get())
+            if (conf.tcpConnectTimeout == def.tcpConnectTimeout) {
+              conf = conf.copy(tcpConnectTimeout = proxyDef.tcpConnectTimeout)
+            }
+            if (conf.tcpTimeout == def.tcpTimeout) {
+              conf = conf.copy(tcpTimeout = proxyDef.tcpTimeout)
+            }
+            if (conf.tcpTimeoutPerKb == def.tcpTimeoutPerKb) {
+              conf = conf.copy(tcpTimeoutPerKb = proxyDef.tcpTimeoutPerKb)
+            }
+            if (conf.rcvConcurrency == def.rcvConcurrency) {
+              conf = conf.copy(rcvConcurrency = proxyDef.rcvConcurrency)
+            }
+            chatModel.controller.apiSetNetworkConfig(conf)
+            chatModel.controller.setNetCfg(conf)
+            onChanged(true)
+          }
+        }
+      )
+    }
   } else {
     AlertManager.shared.showAlertDialog(
       title = generalGetString(MR.strings.network_disable_socks),
       text = generalGetString(MR.strings.network_disable_socks_info),
       confirmText = generalGetString(MR.strings.confirm_verb),
       onConfirm = {
-        withBGApi {
-          var conf = controller.getNetCfg().copy(socksProxy = null)
-          if (conf.tcpConnectTimeout == proxyDef.tcpConnectTimeout) {
-            conf = conf.copy(tcpConnectTimeout = def.tcpConnectTimeout)
-          }
-          if (conf.tcpTimeout == proxyDef.tcpTimeout) {
-            conf = conf.copy(tcpTimeout = def.tcpTimeout)
-          }
-          if (conf.tcpTimeoutPerKb == proxyDef.tcpTimeoutPerKb) {
-            conf = conf.copy(tcpTimeoutPerKb = def.tcpTimeoutPerKb)
-          }
-          if (conf.rcvConcurrency == proxyDef.rcvConcurrency) {
-            conf = conf.copy(rcvConcurrency = def.rcvConcurrency)
-          }
-          chatModel.controller.apiSetNetworkConfig(conf)
-          chatModel.controller.setNetCfg(conf)
-          onChanged(false)
-        }
+        disableSocksProxy(onChanged)
       }
+    )
+  }
+}
+
+fun disableSocksProxy(onChanged: (Boolean) -> Unit) {
+  val def = NetCfg.defaults
+  val proxyDef = NetCfg.proxyDefaults
+  withBGApi {
+    var conf = controller.getNetCfg().copy(socksProxy = null)
+    if (conf.tcpConnectTimeout == proxyDef.tcpConnectTimeout) {
+      conf = conf.copy(tcpConnectTimeout = def.tcpConnectTimeout)
+    }
+    if (conf.tcpTimeout == proxyDef.tcpTimeout) {
+      conf = conf.copy(tcpTimeout = def.tcpTimeout)
+    }
+    if (conf.tcpTimeoutPerKb == proxyDef.tcpTimeoutPerKb) {
+      conf = conf.copy(tcpTimeoutPerKb = def.tcpTimeoutPerKb)
+    }
+    if (conf.rcvConcurrency == proxyDef.rcvConcurrency) {
+      conf = conf.copy(rcvConcurrency = def.rcvConcurrency)
+    }
+    chatModel.controller.apiSetNetworkConfig(conf)
+    chatModel.controller.setNetCfg(conf)
+    onChanged(false)
+  }
+}
+
+/** Whether something accepts connections on the SOCKS proxy (Orbot on the phone). With Tor on and nothing there,
+ * Shapat reaches no server: messages are neither sent nor received, and every action ends in a connection error. */
+suspend fun socksProxyRunning(proxy: NetworkProxy): Boolean = withContext(Dispatchers.IO) {
+  try {
+    java.net.Socket().use { it.connect(java.net.InetSocketAddress(proxy.host, proxy.port), 2000) }
+    true
+  } catch (e: Exception) {
+    false
+  }
+}
+
+/** Once per start on the phone: Tor is on but Orbot does not answer, offer to turn Tor off. */
+object SapatTorCheck {
+  private var checked = false
+
+  suspend fun checkOnStart() {
+    if (checked || !appPlatform.isAndroid || chatModel.remoteHostId() != null) return
+    checked = true
+    val prefs = controller.appPrefs
+    if (!prefs.networkUseSocksProxy.get()) return
+    val proxy = prefs.networkProxy.get()
+    if (socksProxyRunning(proxy)) return
+    AlertManager.shared.showAlertDialog(
+      title = generalGetString(MR.strings.sapat_tor_not_running),
+      text = generalGetString(MR.strings.sapat_tor_not_running_on),
+      confirmText = generalGetString(MR.strings.sapat_turn_off_tor),
+      onConfirm = { disableSocksProxy { } },
+      dismissText = generalGetString(MR.strings.sapat_keep_tor),
     )
   }
 }

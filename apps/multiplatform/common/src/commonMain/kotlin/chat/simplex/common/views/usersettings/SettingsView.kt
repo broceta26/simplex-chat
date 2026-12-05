@@ -105,7 +105,9 @@ fun SettingsLayout(
   val protectScreen = remember { chatModel.controller.appPrefs.privacyProtectScreen.state }
   val me = chatModel.currentUser.value?.displayName ?: "shapat"
   val userId = chatModel.currentUser.value?.userId
-  val dirName = remember(userId, SapatDirectory.saved.value) { userId?.let { SapatDirectory.entry(it) } }?.let { it.name ?: it.code } ?: me
+  val rh = chatModel.remoteHostId()
+  val dirName = remember(userId, rh, SapatDirectory.saved.value) { userId?.let { SapatDirectory.shownEntry(it, rh) } }?.let { it.name ?: it.code }
+    ?: SapatDirectory.claimedName(chatModel.currentUser.value) ?: me
   // Shapat: the settings are a config file, ~/.shapatrc — [sections] in amber, key = value lines, [x]/[ ] toggles,
   // "→" for a line that opens a screen. Every line is a 44dp row.
   Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {

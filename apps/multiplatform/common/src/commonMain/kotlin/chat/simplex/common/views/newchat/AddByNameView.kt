@@ -169,6 +169,22 @@ private suspend fun sapatConnectPrepared(rhId: Long?, contactId: Long) {
   withContext(Dispatchers.Main) { chatModel.chatsContext.updateContact(rhId, contact) }
 }
 
+// A desktop shows the name the profile claims; the code is only in Shapat on the phone.
+@Composable
+private fun SapatMyNameFromPhone(name: String?) {
+  val clipboard = LocalClipboardManager.current
+  Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (name != null) {
+      SapatLabel(stringResource(MR.strings.sapat_your_name))
+      Text(name, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+    }
+    Text(stringResource(if (name != null) MR.strings.sapat_code_on_phone else MR.strings.sapat_name_on_phone), color = MaterialTheme.colors.secondary, fontSize = 14.sp)
+    if (name != null) {
+      SapatSecondaryButton(stringResource(MR.strings.copy_verb), { clipboard.setText(AnnotatedString(name)) }, Modifier.fillMaxWidth())
+    }
+  }
+}
+
 // The user's own name and code, to send to the people who want to add them.
 @Composable
 fun SapatMyName() {
@@ -177,8 +193,13 @@ fun SapatMyName() {
   LaunchedEffect(userId, running) {
     if (running == true) withBGApi { SapatDirectory.ensureRegistered(chatModel.remoteHostId()) }
   }
+  val rh = chatModel.remoteHostId()
   // read again when the entry is saved: the name is claimed after the home screen shows
-  val e = remember(userId, SapatDirectory.saved.value) { SapatDirectory.entry(userId) } ?: return
+  val e = remember(userId, rh, SapatDirectory.saved.value) { SapatDirectory.shownEntry(userId, rh) }
+  if (e == null) {
+    if (!SapatDirectory.managedHere(rh)) SapatMyNameFromPhone(SapatDirectory.claimedName(chatModel.currentUser.value))
+    return
+  }
   val name = e.name ?: e.code
   val clipboard = LocalClipboardManager.current
   val invite = String.format(generalGetString(MR.strings.sapat_share_my_name), name, e.code)

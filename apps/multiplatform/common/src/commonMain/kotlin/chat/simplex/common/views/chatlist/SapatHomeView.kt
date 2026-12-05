@@ -31,6 +31,7 @@ import chat.simplex.common.views.onboarding.SetNotificationsModeAdditions
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.newchat.*
 import chat.simplex.common.views.usersettings.*
+import chat.simplex.common.views.usersettings.networkAndServers.SapatTorCheck
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
@@ -43,6 +44,7 @@ fun SapatHomeView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animat
   val userId = chatModel.currentUser.value?.userId
   LaunchedEffect(userId, chatModel.chatRunning.value) {
     if (userId != null && chatModel.chatRunning.value == true && !stopped) {
+      withBGApi { SapatTorCheck.checkOnStart() }
       withBGApi { SapatDirectory.ensureRegistered(chatModel.remoteHostId()) }
     }
   }
@@ -159,7 +161,7 @@ private fun SapatSearchEmpty(q: String) {
 }
 
 fun openInviteContacts() {
-  val e = chatModel.currentUser.value?.userId?.let { SapatDirectory.entry(it) }
+  val e = chatModel.currentUser.value?.userId?.let { SapatDirectory.shownEntry(it, chatModel.remoteHostId()) }
   val text = String.format(generalGetString(MR.strings.sapat_invite_text), e?.name ?: chatModel.currentUser.value?.profile?.displayName ?: "", e?.code ?: "")
   ModalManager.start.showModalCloseable { _ -> SapatInviteContactsView(text, SapatInviteLabels(
     generalGetString(MR.strings.sapat_invite_contacts), generalGetString(MR.strings.sapat_invite_permission), generalGetString(MR.strings.sapat_invite_grant),
