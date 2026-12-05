@@ -130,7 +130,6 @@
     <string name="conn_stats_section_title_servers">Serveri</string>
     <string name="delete_chat_profile">Odstraniti profil razgovora</string>
     <string name="feature_roles_admins">administratori</string>
-    <string name="random_port">Nasumično</string>
     <string name="server_error">greška</string>
     <string name="ci_status_other_error">Greška: %1$s</string>
     <string name="delete_messages__question">Odstraniti %d poruke?</string>
@@ -799,7 +798,6 @@
     <string name="received_message">Primljena poruka</string>
     <string name="contact_tap_to_connect">Dodirnuti za Povezivanje</string>
     <string name="chat_help_tap_button">Dodirnuti dugme</string>
-    <string name="open_port_in_firewall_title">Otvoriti port u firewallu</string>
     <string name="share_text_received_at">Primljeno u: %s</string>
     <string name="simplex_link_mode_browser">Pomoću pretraživača</string>
     <string name="share_address_publicly">Podeliti adresu javno</string>

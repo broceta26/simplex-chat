@@ -1393,7 +1393,6 @@
     <string name="v5_4_better_groups">改善されたグループ機能</string>
     <string name="video_decoding_exception_desc">ビデオがデコードできません。別のビデオを試すか、開発者に連絡してください。</string>
     <string name="rcv_group_event_1_member_connected">%sは接続済</string>
-    <string name="random_port">ランダム</string>
     <string name="rcv_group_and_other_events">および %d件のその他イベント</string>
     <string name="connect_plan_already_joining_the_group">すでにグループに参加しています！</string>
     <string name="group_members_n">%sや%sなど%d人のメンバー</string>
@@ -1421,7 +1420,6 @@
     <string name="share_this_1_time_link">このワンタイム招待コードを共有する</string>
     <string name="unblock_member_question">メンバーのブロックを解除？</string>
     <string name="create_group_button_to_create_new_group"><![CDATA[<b>グループ作成</b>：新しいグループを作成する。]]></string>
-    <string name="open_port_in_firewall_desc">モバイルアプリからデスクトップへの接続を許可するには、ファイアウォールでこのポートを開いてください。</string>
     <string name="block_member_button">メンバーのブロック</string>
     <string name="recent_history">表示可能な履歴</string>
     <string name="settings_section_title_use_from_desktop">デスクトップから使用</string>
@@ -1438,7 +1436,6 @@
     <string name="unblock_member_desc">%sからのメッセージが表示されます！</string>
     <string name="this_device_name_shared_with_mobile">デバイス名は接続されたモバイルクライアントと共有されます。</string>
     <string name="verify_code_on_mobile">モバイルでコードを検証</string>
-    <string name="open_port_in_firewall_title">ファイヤーウォールのポートを開ける</string>
     <string name="non_content_uri_alert_text">無効なファイルパスを共有しました。アプリ開発者に問題を報告してください。</string>
     <string name="block_member_question">メンバーをブロック？</string>
     <string name="group_member_role_author">作成者</string>

@@ -1513,12 +1513,9 @@
     <string name="v5_5_join_group_conversation_descr">Нещодавня історія повідомлень та покращений бот каталогу.</string>
     <string name="remote_ctrl_was_disconnected_title">З\'єднання перервано</string>
     <string name="remote_ctrl_error_bad_version">Версія програми на комп\'ютері не підтримується. Будь ласка, встановіть однакову версію на обидва пристрої.</string>
-    <string name="random_port">Випадковий</string>
     <string name="error_showing_message">помилка відображення повідомлення</string>
     <string name="error_showing_content">помилка відображення вмісту</string>
     <string name="waiting_for_mobile_to_connect">Очікується підключення мобільного:</string>
-    <string name="open_port_in_firewall_title">Відкрити порт у брандмауері</string>
-    <string name="open_port_in_firewall_desc">Щоб дозволити мобільному додатку підключатися до комп\'ютера, відкрийте цей порт у брандмауері, якщо він увімкнений</string>
     <string name="remote_host_error_missing"><![CDATA[Мобільний <b>%s</b> відсутній]]></string>
     <string name="remote_host_error_busy"><![CDATA[Мобільний <b>%s</b> зайнятий]]></string>
     <string name="remote_host_error_bad_state"><![CDATA[Помилка з\'єднання з мобільним <b>%s</b>]]></string>

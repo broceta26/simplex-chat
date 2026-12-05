@@ -746,7 +746,6 @@
     <string name="your_preferences">As suas preferências</string>
     <string name="disconnect_remote_hosts">Desligar telemóveis</string>
     <string name="blocked_by_admin_items_description">%d mensagens bloqueadas pelo administrador</string>
-    <string name="open_port_in_firewall_title">Abrir porta na firewall</string>
     <string name="your_privacy">A sua privacidade</string>
     <string name="receipts_groups_enable_keep_overrides">Ativar (manter sobreposições de grupo)</string>
     <string name="auth_open_migration_to_another_device">Abrir ecrã de migração</string>
@@ -2614,8 +2613,6 @@
     <string name="not_compatible">Não compatível!</string>
     <string name="refresh_qr_code">Atualizar</string>
     <string name="no_connected_mobile">Nenhum telemóvel ligado</string>
-    <string name="random_port">Aleatória</string>
-    <string name="open_port_in_firewall_desc">Para permitir que uma aplicação móvel se ligue ao computador, abra esta porta na firewall, caso esta esteja ativada</string>
     <string name="remote_host_error_missing"><![CDATA[O telemóvel <b>%s</b> não foi encontrado]]></string>
     <string name="remote_host_error_inactive"><![CDATA[O telemóvel <b>%s</b> está inativo]]></string>
     <string name="remote_host_error_busy"><![CDATA[O telemóvel <b>%s</b> está ocupado]]></string>

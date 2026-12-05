@@ -1296,8 +1296,6 @@
     <string name="connected_desktop">Desktop conectado</string>
     <string name="linked_desktops">Desktops vinculados</string>
     <string name="remote_host_error_missing"><![CDATA[Dispositivo Móvel <b>%s</b> está faltando]]></string>
-    <string name="open_port_in_firewall_title">Abrir porta na firewall</string>
-    <string name="open_port_in_firewall_desc">Para permitir que um aplicativo móvel se conecte ao desktop, abra esta porta em seu firewall, se estiver ativado</string>
     <string name="remote_host_error_timeout"><![CDATA[Tempo limite atingido ao tentar se conectar ao celular <b>%s</b>]]></string>
     <string name="remote_host_error_busy"><![CDATA[Dispositivo Móvel <b>%s</b> está ocupado]]></string>
     <string name="remote_host_error_inactive"><![CDATA[Dispositivo Móvel <b>%s</b> está inativo]]></string>
@@ -1375,7 +1373,6 @@
     <string name="contact_tap_to_connect">Toque para conectar</string>
     <string name="v5_3_simpler_incognito_mode">Modo anônimo simplificado</string>
     <string name="found_desktop">Desktop encontrado</string>
-    <string name="random_port">Aleatório</string>
     <string name="database_migration_in_progress">Migração do banco de dados em andamento.\nIsso pode levar alguns minutos.</string>
     <string name="moderated_items_description">%1$d mensagens moderadas por %2$s</string>
     <string name="blocked_items_description">%d mensagens bloqueadas</string>

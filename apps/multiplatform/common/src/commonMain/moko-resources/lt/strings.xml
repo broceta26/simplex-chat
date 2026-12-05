@@ -1034,10 +1034,8 @@
     <string name="migrate_to_device_file_delete_or_link_invalid">Failas buvo ištrintas arba nuoroda netinkama</string>
     <string name="migrate_to_device_importing_archive">Importuojamas archyvas</string>
     <string name="new_desktop"><![CDATA[<i>(naujas)</i>]]></string>
-    <string name="open_port_in_firewall_title">Atidarykite prievadą ugniasienėje</string>
     <string name="or_paste_archive_link">Arba įklijuokite archyvo nuorodą</string>
     <string name="agent_internal_error_desc">Prašome pranešti tai kūrėjams: \n%s</string>
-    <string name="random_port">Atsitiktinis</string>
     <string name="migrate_from_device_choose_migrate_from_another_device"><![CDATA[Pasirinkite <i>Persikelti iš kito įrenginio</i> naujame įrenginyje ir nuskanuokite QR kodą.]]></string>
     <string name="migrate_to_device_confirm_network_settings">Patvirtinti tinklo nustatymus</string>
     <string name="migrate_from_device_cancel_migration">Atšaukti perkelimą</string>
@@ -1173,7 +1171,6 @@
     <string name="this_device">Šis įrenginys</string>
     <string name="connect_plan_this_is_your_own_one_time_link">Tai yra jūsų vienkartinė nuoroda!</string>
     <string name="remote_host_error_timeout"><![CDATA[Baigėsi skirtasis laikas jungiantis prie mobiliojo <b>%s</b>]]></string>
-    <string name="open_port_in_firewall_desc">Kad leisti mobiliajai programėlei prisijungti prie darbastalio, atidarykite šį prievadą savo ugniasienėje, jei ją turite įgalinę.</string>
     <string name="migrate_from_device_stopping_chat">Sustabdomi pokalbiai</string>
     <string name="migrate_from_device_bytes_uploaded">%s įkeltas</string>
     <string name="your_chat_profiles">Jūsų pokalbių profiliai</string>

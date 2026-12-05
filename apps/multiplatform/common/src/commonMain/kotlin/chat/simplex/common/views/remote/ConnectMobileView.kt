@@ -9,7 +9,6 @@ import SectionView
 import TextIconSpaced
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.*
 import androidx.compose.runtime.*
@@ -35,11 +34,9 @@ import chat.simplex.common.views.chatlist.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.newchat.QRCode
 import chat.simplex.common.views.usersettings.*
-import chat.simplex.common.views.usersettings.networkAndServers.validPort
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun ConnectMobileView() {
@@ -167,13 +164,14 @@ fun DeviceNameField(
 }
 
 @Composable
-private fun ConnectMobileViewLayout(
+internal fun ConnectMobileViewLayout(
   title: String?,
   invitation: String?,
   deviceName: String?,
   sessionCode: String?,
   port: String?,
   staleQrCode: Boolean = false,
+  noLanAddress: Boolean = false,
   refreshQrCode: () -> Unit = {},
   UnderQrLayout: @Composable () -> Unit = {},
 ) {
@@ -190,7 +188,9 @@ private fun ConnectMobileViewLayout(
       AppBarTitle(title)
     }
     SectionView {
-      if (invitation != null && sessionCode == null && port != null) {
+      if (noLanAddress && sessionCode == null) {
+        NoLanAddressLayout(refreshQrCode)
+      } else if (invitation != null && sessionCode == null && port != null) {
         Box {
           QRCode(invitation)
           if (staleQrCode) {
@@ -200,6 +200,7 @@ private fun ConnectMobileViewLayout(
           }
         }
         SectionTextFooter(annotatedStringResource(MR.strings.open_on_mobile_and_scan_qr_code), textAlign = TextAlign.Center)
+        SectionTextFooter(annotatedStringResource(MR.strings.link_mobile_same_wifi), textAlign = TextAlign.Center)
         SectionTextFooter(annotatedStringResource(MR.strings.waiting_for_mobile_to_connect), textAlign = TextAlign.Center)
 
         UnderQrLayout()
@@ -269,27 +270,19 @@ private fun showAddingMobileDevice(connecting: MutableState<Boolean>) {
 fun AddingMobileDevice(showTitle: Boolean, staleQrCode: MutableState<Boolean>, connecting: MutableState<Boolean>, close: () -> Unit) {
   var cachedR by remember { mutableStateOf<CR.RemoteHostStarted?>(null) }
   val customAddress = rememberSaveable { mutableStateOf<RemoteCtrlAddress?>(null) }
-  val customPort = rememberSaveable { mutableStateOf<Int?>(null) }
   var userChangedAddress by rememberSaveable { mutableStateOf(false) }
-  var userChangedPort by rememberSaveable { mutableStateOf(false) }
   val startRemoteHost = suspend {
     if (customAddress.value != cachedR.address && cachedR != null) {
       userChangedAddress = true
     }
-    if (customPort.value != cachedR.port && cachedR != null) {
-      userChangedPort = true
-    }
-    val r = chatModel.controller.startRemoteHost(
+    val r = startLanRemoteHost(
       rhId = null,
-      multicast = controller.appPrefs.offerRemoteMulticast.get(),
-      address = if (customAddress.value != null && userChangedAddress) customAddress.value else cachedR.rh?.bindAddress_,
-      port = if (customPort.value != null && userChangedPort) customPort.value else cachedR.rh?.bindPort_
+      preferred = if (customAddress.value != null && userChangedAddress) customAddress.value else cachedR.rh?.bindAddress_
     )
     if (r != null) {
       cachedR = r
       connecting.value = true
-      customAddress.value = cachedR.addresses.firstOrNull()
-      customPort.value = cachedR.port
+      customAddress.value = cachedR.address?.takeIf { it in cachedR.addresses } ?: cachedR.addresses.firstOrNull()
       chatModel.remoteHostPairing.value = null to RemoteHostSessionState.Starting
     }
   }
@@ -310,7 +303,8 @@ fun AddingMobileDevice(showTitle: Boolean, staleQrCode: MutableState<Boolean>, c
     deviceName = remoteDeviceName,
     sessionCode = cachedSessionCode,
     port = cachedR?.ctrlPort,
-    staleQrCode = staleQrCode.value || (cachedR.address != customAddress.value && customAddress.value != null) || cachedR.port != customPort.value,
+    staleQrCode = staleQrCode.value || (cachedR.address != customAddress.value && customAddress.value != null),
+    noLanAddress = cachedR != null && cachedR.addresses.isEmpty(),
     refreshQrCode = {
       withBGApi {
         if (chatController.stopRemoteHost(null)) {
@@ -319,7 +313,7 @@ fun AddingMobileDevice(showTitle: Boolean, staleQrCode: MutableState<Boolean>, c
         }
       }
     },
-    UnderQrLayout = { UnderQrLayout(cachedR, customAddress, customPort) }
+    UnderQrLayout = { UnderQrLayout(cachedR, customAddress) }
   )
   val oldRemoteHostId by remember { mutableStateOf(chatModel.currentRemoteHost.value?.remoteHostId) }
   LaunchedEffect(remember { chatModel.currentRemoteHost }.value) {
@@ -351,27 +345,19 @@ private fun showConnectMobileDevice(rh: RemoteHostInfo, connecting: MutableState
   ModalManager.start.showModalCloseable { close ->
     var cachedR by remember { mutableStateOf<CR.RemoteHostStarted?>(null) }
     val customAddress = rememberSaveable { mutableStateOf<RemoteCtrlAddress?>(null) }
-    val customPort = rememberSaveable { mutableStateOf<Int?>(null) }
     var userChangedAddress by rememberSaveable { mutableStateOf(false) }
-    var userChangedPort by rememberSaveable { mutableStateOf(false) }
     val startRemoteHost = suspend {
       if (customAddress.value != cachedR.address && cachedR != null) {
         userChangedAddress = true
       }
-      if (customPort.value != cachedR.port && cachedR != null) {
-        userChangedPort = true
-      }
-      val r = chatModel.controller.startRemoteHost(
+      val r = startLanRemoteHost(
         rhId = rh.remoteHostId,
-        multicast = controller.appPrefs.offerRemoteMulticast.get(),
-        address = if (customAddress.value != null && userChangedAddress) customAddress.value else cachedR.rh?.bindAddress_ ?: rh.bindAddress_,
-        port = if (customPort.value != null && userChangedPort) customPort.value else cachedR.rh?.bindPort_ ?: rh.bindPort_
+        preferred = if (customAddress.value != null && userChangedAddress) customAddress.value else cachedR.rh?.bindAddress_ ?: rh.bindAddress_
       )
       if (r != null) {
         cachedR = r
         connecting.value = true
-        customAddress.value = cachedR.addresses.firstOrNull()
-        customPort.value = cachedR.port
+        customAddress.value = cachedR.address?.takeIf { it in cachedR.addresses } ?: cachedR.addresses.firstOrNull()
         chatModel.remoteHostPairing.value = null to RemoteHostSessionState.Starting
       }
     }
@@ -391,7 +377,8 @@ private fun showConnectMobileDevice(rh: RemoteHostInfo, connecting: MutableState
       deviceName = pairing.value?.first?.hostDeviceName ?: rh.hostDeviceName,
       sessionCode = cachedSessionCode,
       port = cachedR?.ctrlPort,
-      staleQrCode = (cachedR.address != customAddress.value && customAddress.value != null) || cachedR.port != customPort.value,
+      staleQrCode = (cachedR.address != customAddress.value && customAddress.value != null),
+      noLanAddress = cachedR != null && cachedR.addresses.isEmpty(),
       refreshQrCode = {
         withBGApi {
           if (chatController.stopRemoteHost(rh.remoteHostId)) {
@@ -399,7 +386,7 @@ private fun showConnectMobileDevice(rh: RemoteHostInfo, connecting: MutableState
           }
         }
       },
-      UnderQrLayout = { UnderQrLayout(cachedR, customAddress, customPort) }
+      UnderQrLayout = { UnderQrLayout(cachedR, customAddress) }
     )
     LaunchedEffect(remember { chatModel.currentRemoteHost }.value) {
       if (cachedR.remoteHostId != null && chatModel.currentRemoteHost.value?.remoteHostId == cachedR.remoteHostId) {
@@ -453,7 +440,22 @@ private fun showConnectedMobileDevice(rh: RemoteHostInfo, disconnectHost: () -> 
 }
 
 @Composable
-private fun UnderQrLayout(cachedR: CR.RemoteHostStarted?, customAddress: MutableState<RemoteCtrlAddress?>, customPort: MutableState<Int?>) {
+private fun NoLanAddressLayout(retry: () -> Unit) {
+  Column(Modifier.fillMaxWidth().padding(DEFAULT_PADDING), horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(
+      stringResource(MR.strings.link_mobile_no_local_network),
+      textAlign = TextAlign.Center,
+      color = MaterialTheme.colors.onBackground,
+    )
+    Spacer(Modifier.height(DEFAULT_PADDING))
+    SimpleButtonDecorated(stringResource(MR.strings.refresh_qr_code), painterResource(MR.images.ic_refresh), click = retry)
+  }
+}
+
+// Shapat: the phone connects only over the local Wi-Fi/LAN. The port stays automatic (the installer allows
+// Shapat through Windows Firewall for the local subnet), so there is no port field and no "open port" notice.
+@Composable
+internal fun UnderQrLayout(cachedR: CR.RemoteHostStarted?, customAddress: MutableState<RemoteCtrlAddress?>) {
   Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
     if (cachedR.addresses.size > 1) {
       ExposedDropDownSetting(
@@ -468,60 +470,32 @@ private fun UnderQrLayout(cachedR: CR.RemoteHostStarted?, customAddress: Mutable
           customAddress.value = it
         }
       )
-    } else {
-      Spacer(Modifier.width(10.dp))
+    } else if (customAddress.value != null) {
       Text(customAddress.value?.address + " (${customAddress.value?.`interface`})", fontSize = 14.sp, color = MaterialTheme.colors.onBackground)
-    }
-    val portUnsaved = rememberSaveable(stateSaver = TextFieldValue.Saver) {
-      mutableStateOf(TextFieldValue((customPort.value ?: cachedR.port!!).toString()))
-    }
-    Spacer(Modifier.width(DEFAULT_PADDING))
-    Box {
-      DefaultConfigurableTextField(
-        portUnsaved,
-        stringResource(MR.strings.random_port),
-        modifier = Modifier.widthIn(max = 132.dp),
-        isValid = { (validPort(it) && it.toInt() > 1023) || it.isBlank() },
-        keyboardActions = KeyboardActions(onDone = { defaultKeyboardAction(ImeAction.Done) }),
-        keyboardType = KeyboardType.Number,
-        fontSize = 14.sp,
-      )
-      if (validPort(portUnsaved.value.text) && portUnsaved.value.text.toInt() > 1023) {
-        Icon(painterResource(MR.images.ic_edit), stringResource(MR.strings.edit_verb), Modifier.padding(end = 56.dp).size(16.dp).align(Alignment.CenterEnd), tint = MaterialTheme.colors.secondary)
-        IconButton(::showOpenPortAlert, Modifier.align(Alignment.TopEnd).padding(top = 2.dp)) {
-          Icon(painterResource(MR.images.ic_info), null, tint = MaterialTheme.colors.primary)
-        }
-      }
-    }
-    LaunchedEffect(Unit) {
-      snapshotFlow { portUnsaved.value.text }
-        .distinctUntilChanged()
-        .collect {
-          if (validPort(it) && it.toInt() > 1023) {
-            customPort.value = it.toInt()
-          } else {
-            customPort.value = null
-          }
-        }
-    }
-    KeyChangeEffect(customPort.value) {
-      if (customPort.value != null) {
-        portUnsaved.value = portUnsaved.value.copy(text = customPort.value.toString())
-      }
     }
   }
 }
 
-private fun showOpenPortAlert() {
-  AlertManager.shared.showAlertMsg(
-    title = generalGetString(MR.strings.open_port_in_firewall_title),
-    text = generalGetString(MR.strings.open_port_in_firewall_desc),
-  )
+/**
+ * Starts the link session on a local Wi-Fi/LAN address with an automatic port. The core may pick a Tailscale,
+ * VPN or virtual adapter first; then the session is restarted on the first LAN address so the QR code never
+ * carries an address the phone can not reach on the same Wi-Fi.
+ */
+private suspend fun startLanRemoteHost(rhId: Long?, preferred: RemoteCtrlAddress?): CR.RemoteHostStarted? {
+  val multicast = controller.appPrefs.offerRemoteMulticast.get()
+  val pref = preferred?.takeIf(::isLanLinkAddress)
+  val r = chatModel.controller.startRemoteHost(rhId = rhId, multicast = multicast, address = pref, port = null) ?: return null
+  val first = r.localAddrs.firstOrNull()
+  val lan = r.addresses
+  // Restart when the QR would carry a non-LAN address, or (with no saved choice) not the Wi-Fi/Ethernet one.
+  val wanted = pref?.let { p -> lan.firstOrNull { it.address == p.address } } ?: lan.firstOrNull() ?: return r
+  if (first == wanted || (pref != null && first != null && isLanLinkAddress(first))) return r
+  if (!chatController.stopRemoteHost(rhId)) return r
+  return chatModel.controller.startRemoteHost(rhId = rhId, multicast = multicast, address = wanted, port = null)
 }
 
 private val CR.RemoteHostStarted?.rh: RemoteHostInfo? get() = this?.remoteHost_
 private val CR.RemoteHostStarted?.remoteHostId: Long? get() = this?.remoteHost_?.remoteHostId
 private val CR.RemoteHostStarted?.address: RemoteCtrlAddress? get() = this?.localAddrs?.firstOrNull()
-private val CR.RemoteHostStarted?.addresses: List<RemoteCtrlAddress> get() =
-  (if (controller.appPrefs.developerTools.get() || this?.localAddrs?.indexOfFirst { it.address == "127.0.0.1" } == 0) this?.localAddrs else this?.localAddrs?.filterNot { it.address == "127.0.0.1" }) ?: emptyList()
+private val CR.RemoteHostStarted?.addresses: List<RemoteCtrlAddress> get() = lanLinkAddresses(this?.localAddrs ?: emptyList())
 private val CR.RemoteHostStarted?.port: Int? get() = this?.ctrlPort?.toIntOrNull()

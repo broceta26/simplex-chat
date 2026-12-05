@@ -1366,7 +1366,6 @@
     <string name="unlink_desktop_question">Odpojit PC?</string>
     <string name="linked_desktop_options">Možnosti připojeného PC</string>
     <string name="video_decoding_exception_desc">Video nelze dekódovat. \nProsím vyzkoušejte jiné video, nebo kontaktujte vývojáře.</string>
-    <string name="random_port">Náhodný</string>
     <string name="linked_desktops">Připojená PC</string>
     <string name="discover_on_network">Objevte přes lokální síť</string>
     <string name="rcv_group_and_other_events">a %d jiných událostí</string>
@@ -1399,7 +1398,6 @@
     <string name="block_member_confirmation">Blokovat</string>
     <string name="unblock_member_question">Odblokovat člena?</string>
     <string name="blocked_items_description">%d zpráv blokováno</string>
-    <string name="open_port_in_firewall_desc">Chcete-li povolit telefonu připojení k PC, otevřete tento port ve vašem firewallu, pokud je povolen</string>
     <string name="block_member_button">Blokovat člena</string>
     <string name="settings_section_title_use_from_desktop">Použít z PC</string>
     <string name="connect_plan_repeat_join_request">Opakovat požadavek na připojení?</string>
@@ -1413,7 +1411,6 @@
     <string name="this_device_name_shared_with_mobile">Název zařízení bude sdílen s připojeným mobilním klientem.</string>
     <string name="error_sending_message_contact_invitation">Chyba odesílání pozvánky</string>
     <string name="verify_code_on_mobile">Ověřit kód v telefonu</string>
-    <string name="open_port_in_firewall_title">Otevřít port ve firewallu</string>
     <string name="enter_this_device_name">Zadejte jméno tohoto zařízení…</string>
     <string name="non_content_uri_alert_text">Sdíleli jste neplatnou cestu souboru. Nahlaste problém vývojářům aplikace.</string>
     <string name="disconnect_remote_hosts">Odpojit mobilní telefony</string>

@@ -1341,7 +1341,6 @@
     <string name="linked_desktop_options">Настройки на запомнени настолни устройства</string>
     <string name="video_decoding_exception_desc">Видеото не може да бъде декодирано. Моля, опитайте с друг видеоклип или се свържете с разработчиците.</string>
     <string name="rcv_group_event_1_member_connected">%s свързан</string>
-    <string name="random_port">Случаен</string>
     <string name="linked_desktops">Запомнени настолни устройства</string>
     <string name="discover_on_network">Откриване през локалната мрежа</string>
     <string name="rcv_group_and_other_events">и %d други събития</string>
@@ -1378,7 +1377,6 @@
     <string name="block_member_confirmation">Блокирай</string>
     <string name="unblock_member_question">Отблокирай член?</string>
     <string name="blocked_items_description">%d блокирани съобщения</string>
-    <string name="open_port_in_firewall_desc">За да позволите на мобилно приложение да се свърже с настолното, отворете този порт във вашата защитна стена, ако тя е активирана</string>
     <string name="block_member_button">Блокирай член</string>
     <string name="settings_section_title_use_from_desktop">Използвай от настолно устройство</string>
     <string name="connected_mobile">Свързано мобилно устройство</string>
@@ -1397,7 +1395,6 @@
     <string name="this_device_name_shared_with_mobile">Името на устройството ще бъде споделено със свързания мобилен клиент.</string>
     <string name="error_sending_message_contact_invitation">Грешка при изпращане на покана</string>
     <string name="verify_code_on_mobile">Потвърди кода на мобилното устройство</string>
-    <string name="open_port_in_firewall_title">Отвори порт в защитната стена</string>
     <string name="enter_this_device_name">Въведи името на това устройство…</string>
     <string name="error">Грешка</string>
     <string name="connect_to_desktop">Свързване с настолно устройство</string>

@@ -652,8 +652,6 @@
     <string name="v5_7_shape_profile_images">Bentuk gambar profil</string>
     <string name="disconnect_desktop_question">Putuskan desktop?</string>
     <string name="refresh_qr_code">Segarkan</string>
-    <string name="random_port">Acak</string>
-    <string name="open_port_in_firewall_title">Buka port di firewall</string>
     <string name="connect_plan_connect_via_link">Hubungkan via tautan?</string>
     <string name="agent_critical_error_title">Kesalahan besar</string>
     <string name="image_descr">Gambar</string>
@@ -2138,7 +2136,6 @@
     <string name="stop_sharing">Berhenti berbagi</string>
     <string name="stop_sharing_address">Berhenti berbagi alamat?</string>
     <string name="show_developer_options">Tampilkan opsi pengembang</string>
-    <string name="open_port_in_firewall_desc">Untuk mengizinkan aplikasi seluler terhubung ke desktop, buka port ini di firewall Anda, jika Anda mengaktifkannya</string>
     <string name="strikethrough_text">coret</string>
     <string name="delete_messages_after">Hapus pesan setelah</string>
     <string name="a_plus_b">a + b</string>

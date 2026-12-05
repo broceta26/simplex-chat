@@ -1382,7 +1382,6 @@
     <string name="v5_4_better_groups">Grupos mejorados</string>
     <string name="video_decoding_exception_desc">El vídeo no puede ser decodificado. Por favor, prueba con otro vídeo o contacta con los desarrolladores.</string>
     <string name="rcv_group_event_1_member_connected">%s conectado</string>
-    <string name="random_port">Aleatorio</string>
     <string name="v5_4_incognito_groups">Grupos incógnito</string>
     <string name="group_members_n">%s, %s y %d miembros</string>
     <string name="this_device">Este dispositivo</string>
@@ -1399,7 +1398,6 @@
     <string name="waiting_for_mobile_to_connect">Esperando conexión móvil:</string>
     <string name="remove_member_button">Expulsar miembro</string>
     <string name="unblock_member_question">¿Desbloquear miembro?</string>
-    <string name="open_port_in_firewall_desc">Para permitir que la aplicación móvil se conecte al ordenador, abre este puerto en el firewall si está habilitado</string>
     <string name="settings_section_title_use_from_desktop">Usar desde ordenador</string>
     <string name="session_code">Código de sesión</string>
     <string name="connect_plan_repeat_join_request">¿Repetir solicitud de admisión?</string>
@@ -1409,7 +1407,6 @@
     <string name="unlink_desktop">Desenlazar</string>
     <string name="this_device_name_shared_with_mobile">El nombre del dispositivo será compartido con el cliente móvil conectado.</string>
     <string name="verify_code_on_mobile">Verificar código en móvil</string>
-    <string name="open_port_in_firewall_title">Abrir puerto en firewall</string>
     <string name="non_content_uri_alert_text">Has compartido una ruta no válida. Informa a los desarrolladores del problema.</string>
     <string name="disconnect_remote_hosts">Desconectar móviles</string>
     <string name="group_member_role_author">autor</string>

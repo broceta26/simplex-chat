@@ -1362,9 +1362,7 @@
     <string name="verify_code_with_desktop">אמת קוד עם המחשב השולחני</string>
     <string name="linked_desktops">מחשבים שולחניים מקושרים</string>
     <string name="not_compatible">לא תואם!</string>
-    <string name="random_port">אקראי</string>
     <string name="remote_host_error_inactive"><![CDATA[הנייד <b>%s</b> לא פעיל]]></string>
-    <string name="open_port_in_firewall_title">פתח פורט בחומת האש</string>
     <string name="remote_ctrl_error_busy">המחשב השולחני עמוס</string>
     <string name="remote_ctrl_error_disconnected">המחשב השולחני מנותק</string>
     <string name="connect_plan_you_are_already_connecting_to_vName"><![CDATA[אתה כבר מתחבר אל <b>%1$s</b>.]]></string>
@@ -1509,7 +1507,6 @@
     <string name="migrate_to_device_repeat_import">יבוא מחדש</string>
     <string name="v5_6_safer_groups">קבוצות בטוחות יותר</string>
     <string name="verify_connection">אימות חיבור</string>
-    <string name="open_port_in_firewall_desc">כדי לאפשר לאפליקציה במכשיר הנייד להתחבר למחשב השולחני, פתח את הפורט הזה בחומת האש שלך, אם היא מופעלת</string>
     <string name="connect_plan_you_have_already_requested_connection_via_this_address">כבר ביקשת להתחבר באמצעות כתובת זו!</string>
     <string name="rcv_group_event_member_unblocked">ביטלת חסימה של %s</string>
     <string name="unblock_member_button">בטל חסימה של משתתף</string>

@@ -874,9 +874,6 @@
     <string name="not_compatible">Nav Saderīgs</string>
     <string name="refresh_qr_code">Atjaunot QR Kodu</string>
     <string name="no_connected_mobile">Nav Pievienots Mobilais Tālrunis</string>
-    <string name="random_port">Nejaušs Ports</string>
-    <string name="open_port_in_firewall_title">Atvērt Portu Ugunsmūrī</string>
-    <string name="open_port_in_firewall_desc">Atvērt Portu Ugunsmūrī Apraksts</string>
     <string name="remote_host_error_missing"><![CDATA[Attālā Saimniekdatora Kļūda - Trūkst]]></string>
     <string name="remote_host_error_inactive"><![CDATA[Attālā Saimniekdatora Kļūda - Nav Aktīvs]]></string>
     <string name="remote_host_error_busy"><![CDATA[Attālā Saimniekdatora Kļūda - Aizņemts]]></string>

@@ -1338,7 +1338,6 @@
     <string name="remote_ctrl_error_timeout">Εξαντλήθηκε ο χρόνος αναμονής κατά τη σύνδεση με τον υπολογιστή</string>
     <string name="time_to_disappear_is_set_only_for_new_contacts">Ο χρόνος εξαφάνισης ορίζεται μόνο για τις νέες επαφές.</string>
     <string name="color_title">Τίτλος</string>
-    <string name="open_port_in_firewall_desc">Για να επιτρέψεις σε μια εφαρμογή κινητού να συνδεθεί στον υπολογιστή, άνοιξε αυτήν τη θύρα στο τείχος προστασίας σου, εάν το έχεις ενεργοποιήσει.</string>
     <string name="app_check_for_updates_notice_desc">Για να λαμβάνεις ειδοποιήσεις σχετικά με τις νέες εκδόσεις, ενεργοποίησε τον περιοδικό έλεγχο για σταθερές ή δοκιμαστικές εκδόσεις.</string>
     <string name="to_connect_via_link_title">Για να συνδεθείς μέσω συνδέσμου</string>
     <string name="scan_qr_to_connect_to_contact">Για να συνδεθείς, η επαφή σου μπορεί να σαρώσει τον κωδικό QR ή να χρησιμοποιήσει τον σύνδεσμο στην εφαρμογή.</string>
@@ -1702,7 +1701,6 @@
     <string name="auth_open_migration_to_another_device">Άνοιξε την οθόνη μετεγκατάστασης</string>
     <string name="connect_plan_open_new_chat">Άνοιξε νέα συνομιλία</string>
     <string name="connect_plan_open_new_group">Άνοιξε νέα ομάδα</string>
-    <string name="open_port_in_firewall_title">Άνοιγμα θύρας στο τείχος προστασίας</string>
     <string name="call_desktop_permission_denied_safari">Άνοιξε τις Ρυθμίσεις Safari / Ιστοσελίδες / Μικρόφωνο και στη συνέχεια επέλεξε Να επιτρέπεται για το localhost.</string>
     <string name="permissions_open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="open_simplex_chat_to_accept_call">Άνοιξε το Shapat για να αποδεχθείς την κλήση</string>
@@ -1841,7 +1839,6 @@
     <string name="image_descr_qr_code">Κωδικός QR</string>
     <string name="conn_event_enabled_pq">κβαντο-ανθεκτική κρυπτογράφηση e2e</string>
     <string name="v5_6_quantum_resistant_encryption">Κβαντο-ανθεκτική κρυπτογράφηση</string>
-    <string name="random_port">Τυχαία</string>
     <string name="you_can_change_it_later">Η τυχαία φράση πρόσβασης αποθηκεύεται στις ρυθμίσεις ως απλό κείμενο.\nΜπορείς να την αλλάξεις αργότερα.</string>
     <string name="rate_the_app">Αξιολόγησε την εφαρμογή</string>
     <string name="one_hand_ui">Προσβάσιμες γραμμές εργαλείων εφαρμογής</string>

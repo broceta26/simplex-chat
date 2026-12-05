@@ -2043,12 +2043,9 @@
     <string name="linked_desktop_options">Opcions ordinador enllaçat</string>
     <string name="no_connected_mobile">Cap mòbil connectat</string>
     <string name="not_compatible">No compatible!</string>
-    <string name="open_port_in_firewall_title">Obrir port al tallafoc</string>
     <string name="paste_desktop_address">Enganxar adreça d\'ordinador</string>
-    <string name="random_port">Aleatori</string>
     <string name="refresh_qr_code">Recarregar</string>
     <string name="scan_qr_code_from_desktop">Escaneja el codi QR des de l\'ordinador</string>
-    <string name="open_port_in_firewall_desc">Per permetre que una aplicació mòbil es connecti a l\'ordinador obriu aquest port al vostre tallafoc, si el teniu habilitat</string>
     <string name="verify_connections">Verificar connexions</string>
     <string name="in_developing_desc">Aquesta funció encara no està disponible. Prova la propera versió.</string>
     <string name="connect_plan_this_is_your_own_one_time_link">Aquest és el vostre enllaç d\'un sol ús!</string>

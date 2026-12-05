@@ -179,11 +179,28 @@ class SapatShotsTest {
           SettingsLayout(
             stopped = false, encrypted = false, passphraseSaved = false, setPerformLA = {},
             showModal = { {} }, showSettingsModal = { {} }, showSettingsModalWithSearch = {}, showCustomModal = { {} },
-            showVersion = {}, withAuth = { _, _, _ -> }, versionInfo = "7.1.6" to 177,
+            showVersion = {}, withAuth = { _, _, _ -> }, versionInfo = "7.1.7" to 178,
           )
         }
       }
       shot(File(dir, "ekran-6-add.png")) { AddByNameView(null, close = {}, initial = "ana") }
+      // "Link a mobile": only the Wi-Fi/LAN address is offered (Tailscale and the WSL adapter are left out), no port field
+      val inv = "xrcp:/abcdefghijklmnopqrstuvwxyz0123456789@192.168.1.112:51234#/?v=2-4&app=%7B%22v%22%3A%227.1.7%22%7D&ts=1764900000&skey=abcdef&idkey=ghijkl&device=ofis-pc"
+      val linkAddrs = listOf(RemoteCtrlAddress("100.90.59.17", "Tailscale"), RemoteCtrlAddress("172.28.176.1", "vEthernet (WSL (Hyper-V firewall))"),
+        RemoteCtrlAddress("192.168.1.112", "Ethernet"), RemoteCtrlAddress("127.0.0.1", "Loopback Pseudo-Interface 1"))
+      shot(File(dir, "ekran-link-a-mobile.png"), width = 520, height = 760) {
+        val started = CR.RemoteHostStarted(null, inv, linkAddrs, "51234")
+        val addr = remember { mutableStateOf(chat.simplex.common.views.remote.lanLinkAddresses(linkAddrs).firstOrNull()) }
+        chat.simplex.common.views.remote.ConnectMobileViewLayout(
+          title = generalGetString(MR.strings.link_a_mobile), invitation = inv, deviceName = null, sessionCode = null, port = "51234",
+          UnderQrLayout = { chat.simplex.common.views.remote.UnderQrLayout(started, addr) }
+        )
+      }
+      shot(File(dir, "ekran-link-a-mobile-no-wifi.png"), width = 520, height = 400) {
+        chat.simplex.common.views.remote.ConnectMobileViewLayout(
+          title = generalGetString(MR.strings.link_a_mobile), invitation = inv, deviceName = null, sessionCode = null, port = "51234", noLanAddress = true,
+        )
+      }
       // the desktop window: the chat list on the left with the open chat highlighted, the conversation on the right
       ChatModel.chatId.value = ana.id
       simplexWindowState.windowState = WindowState(size = DpSize(1100.dp, 520.dp))

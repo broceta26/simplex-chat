@@ -113,7 +113,55 @@ jobs:
           msi=$(ls release/main/msi/*.msi | head -n 1)
           mkdir -p ../../msi-out
           cp "$msi" "../../msi-out/$MSI_NAME"
-          sha256sum "../../msi-out/$MSI_NAME"
+
+      - name: Add the local-network firewall rule to the MSI
+        shell: pwsh
+        run: |
+          ./scripts/shapat/msi-add-firewall.ps1 -Msi "msi-out/$env:MSI_NAME"
+          (Get-FileHash "msi-out/$env:MSI_NAME" -Algorithm SHA256).Hash.ToLower()
+
+      # On this clean machine: install adds exactly one LocalSubnet rule for Shapat.exe, a repair (and an upgrade,
+      # which runs the same actions) does not duplicate it, and uninstall removes it.
+      - name: Test the firewall rule (install, repair, uninstall)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msi = (Resolve-Path "msi-out/$env:MSI_NAME").Path
+          $exe = 'C:\Program Files\Shapat\Shapat.exe'
+          New-Item -ItemType Directory -Force msi-logs | Out-Null
+          function Run($argList, $log) {
+            $p = Start-Process msiexec.exe -ArgumentList ($argList + @('/qn', '/l*v', "msi-logs\$log")) -Wait -PassThru
+            Write-Host "msiexec $($argList -join ' ') -> $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { throw "msiexec failed: $($p.ExitCode)" }
+          }
+          function Rules { @(Get-NetFirewallApplicationFilter | Where-Object { $_.Program -eq $exe } | Get-NetFirewallRule) }
+          function Check($expected) {
+            $r = Rules
+            $r | ForEach-Object { $a = $_ | Get-NetFirewallAddressFilter; Write-Host "  $($_.DisplayName) | $($_.Direction) | $($_.Action) | $($_.Profile) | $($a.RemoteAddress)" }
+            if ($r.Count -ne $expected) { throw "expected $expected rule(s) for Shapat.exe, found $($r.Count)" }
+            if ($expected -eq 1) {
+              $a = $r[0] | Get-NetFirewallAddressFilter
+              $pf = $r[0] | Get-NetFirewallPortFilter
+              if ($r[0].DisplayName -ne 'Shapat (link a mobile, local network)') { throw "wrong name: $($r[0].DisplayName)" }
+              if ("$($a.RemoteAddress)" -ne 'LocalSubnet') { throw "remote address is $($a.RemoteAddress), not LocalSubnet" }
+              if ("$($r[0].Profile)" -ne 'Any') { throw "profile is $($r[0].Profile), not Any" }
+              if ("$($r[0].Direction)" -ne 'Inbound' -or "$($r[0].Action)" -ne 'Allow' -or "$($pf.Protocol)" -ne 'TCP') { throw 'not an inbound TCP allow rule' }
+            }
+          }
+          # a rule like the one the Windows prompt creates (any remote address) must be replaced, not kept
+          New-NetFirewallRule -DisplayName 'Shapat' -Direction Inbound -Action Allow -Program $exe -Protocol UDP | Out-Null
+          Run @('/i', $msi) 'install.log'; Check 1
+          Run @('/fvomus', $msi) 'repair.log'; Check 1
+          Run @('/x', $msi) 'uninstall.log'; Check 0
+          if (Test-Path $exe) { throw 'Shapat.exe still installed after uninstall' }
+
+      - name: Upload MSI test logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shapat-msi-test-logs
+          path: msi-logs/
+          retention-days: 14
 
       - name: Upload MSI
         uses: actions/upload-artifact@v4

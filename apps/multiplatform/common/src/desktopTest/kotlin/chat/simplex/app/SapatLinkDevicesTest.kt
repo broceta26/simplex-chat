@@ -32,7 +32,7 @@ class SapatLinkDevicesTest {
         SettingsLayout(
           stopped = false, encrypted = false, passphraseSaved = false, setPerformLA = {},
           showModal = { {} }, showSettingsModal = { {} }, showSettingsModalWithSearch = {}, showCustomModal = { {} },
-          showVersion = {}, withAuth = { _, _, _ -> }, versionInfo = "7.1.6" to 177,
+          showVersion = {}, withAuth = { _, _, _ -> }, versionInfo = "7.1.7" to 178,
         )
       } }
     }

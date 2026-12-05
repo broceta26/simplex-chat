@@ -1201,7 +1201,6 @@
     <string name="new_mobile_device">Dispozitiv mobil nou</string>
     <string name="multicast_discoverable_via_local_network">Detectabil prin rețeaua locală</string>
     <string name="discover_on_network">Detectează prin rețeaua locală</string>
-    <string name="open_port_in_firewall_title">Deschide portul în firewall</string>
     <string name="remote_ctrl_error_inactive">Desktopul este inactiv</string>
     <string name="remote_ctrl_error_disconnected">Desktopul a fost deconectat</string>
     <string name="remote_ctrl_error_bad_invitation">Desktopul are codul de invitație greșit</string>
@@ -1617,7 +1616,6 @@
     <string name="v5_6_quantum_resistant_encryption">Criptare rezistentă cuantic</string>
     <string name="v6_2_business_chats_descr">Confidențialitate pentru clienții tăi.</string>
     <string name="v6_3_private_media_file_names">Nume de fișiere media private.</string>
-    <string name="random_port">Aleatoriu</string>
     <string name="agent_critical_error_desc">Vă rugăm să raportați dezvoltatorilor:\n%s\n\nSe recomandă repornirea aplicației.</string>
     <string name="migrate_to_device_confirm_network_settings_footer">Vă rugăm să confirmați că setările de rețea sunt corecte pentru acest dispozitiv.</string>
     <string name="enter_passphrase_notification_title">Este necesară o parolă</string>
@@ -1984,7 +1982,6 @@
     <string name="this_device_name">Numele acestui dispozitiv</string>
     <string name="this_device">Acest dispozitiv</string>
     <string name="unlink_desktop">Deconectare</string>
-    <string name="open_port_in_firewall_desc">Pentru a permite unei aplicații mobile să se conecteze la desktop, deschideți acest port în firewall, dacă îl aveți activat</string>
     <string name="verify_code_with_desktop">Verificați codul cu desktopul</string>
     <string name="in_developing_desc">Această funcție nu este încă compatibilă. Încercați următoarea versiune.</string>
     <string name="connect_plan_you_are_already_connecting_via_this_one_time_link">Vă conectați deja prin intermediul acestei legături unice!</string>

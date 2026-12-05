@@ -1536,7 +1536,6 @@
     <string name="this_device">این دستگاه</string>
     <string name="waiting_for_mobile_to_connect">در انتظار متصل شدن موبایل:</string>
     <string name="remote_host_error_busy"><![CDATA[موبایل <b>%s</b> مشغول است]]></string>
-    <string name="random_port">تصادفی</string>
     <string name="refresh_qr_code">تازه‌سازی</string>
     <string name="remote_host_error_bad_version"><![CDATA[موبایل <b>%s</b> نسخه پشتیبانی نشده دارد. لطفا، اطمینان حاصل کنید که از نسخه یکسان روی هر دو دستگاه استفاده می‌کنید]]></string>
     <string name="remote_host_error_disconnected"><![CDATA[اتصال موبایل <b>%s</b> قطع شد]]></string>
@@ -1651,9 +1650,7 @@
     <string name="v5_5_message_delivery">تحویل پیام بهبود یافته</string>
     <string name="custom_time_unit_hours">ساعت</string>
     <string name="you_can_enable_delivery_receipts_later_alert">می‌توانید بعدا از طریق تنظیمات حریم خصوصی و امنیت برنامه آن‌ها را فعال کنید.</string>
-    <string name="open_port_in_firewall_title">باز کردن پورت در فایروال</string>
     <string name="remote_host_error_missing"><![CDATA[موبایل <b>%s</b> مفقود است]]></string>
-    <string name="open_port_in_firewall_desc">برای اجازه دادن به برنامه موبایل به کامپیوتر متصل شوید، این پورت را در فایروال خود باز کنید، اگر فعال است</string>
     <string name="agent_internal_error_title">خطای داخلی</string>
     <string name="migrate_to_device_title">جابه‌جایی به اینجا</string>
     <string name="connect_plan_you_are_already_in_group_vName"><![CDATA[شما هم اکنون در گروه <b>%1$s</b> هستید.]]></string>

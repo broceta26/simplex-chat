@@ -948,7 +948,6 @@
     <string name="network_use_onion_hosts_prefer">Amikor elérhető</string>
     <string name="voice_message_with_duration">Hangüzenet (%1$s)</string>
     <string name="current_version_timestamp">%s (jelenlegi)</string>
-    <string name="random_port">Véletlen</string>
     <string name="share_with_contacts">Megosztás a Shapat partnerekkel</string>
     <string name="sender_you_pronoun">Ön</string>
     <string name="you_have_no_chats">Nincsenek csevegései</string>
@@ -1139,7 +1138,6 @@
     <string name="network_options_save">Mentés</string>
     <string name="switch_verb">Váltás</string>
     <string name="scan_code">Beolvasás</string>
-    <string name="open_port_in_firewall_title">Port nyitása a tűzfalban</string>
     <string name="callstate_starting">hívás indítása…</string>
     <string name="settings_shutdown">Leállítás</string>
     <string name="icon_descr_sent_msg_status_sent">elküldve</string>
@@ -1334,7 +1332,6 @@
     <string name="snd_conn_event_switch_queue_phase_completed">Ön módosította a címet</string>
     <string name="v4_3_irreversible_message_deletion_desc">A partnerei engedélyezhetik a teljes üzenet törlését.</string>
     <string name="you_have_to_enter_passphrase_every_time">A jelmondatot minden alkalommal meg kell adnia, amikor az alkalmazás elindul – nem az eszközön van tárolva.</string>
-    <string name="open_port_in_firewall_desc">Ha engedélyezni szeretné a hordozható eszközön lévő alkalmazás társítását a számítógéphez, akkor nyissa meg ezt a portot a tűzfalában, ha az be van kapcsolva</string>
     <string name="your_profile_is_stored_on_your_device">A profilja, a partnerei és az elküldött üzenetei az eszközön vannak tárolva.</string>
     <string name="system_restricted_background_warn"><![CDATA[Az értesítések engedélyezéséhez válassza ki az <b>Alkalmazás akkumulátor-használata</b> / <b>Korlátlan</b> módot az alkalmazás beállításaiban.]]></string>
     <string name="this_string_is_not_a_connection_link">Ez a karakterlánc nem egy meghívási hivatkozás!</string>

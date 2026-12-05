@@ -1654,7 +1654,6 @@
     <string name="migrate_to_device_confirm_network_settings_footer">請確認此裝置的網路設定是否正確。</string>
     <string name="other_errors">其他錯誤</string>
     <string name="remote_ctrl_connection_stopped_desc">請檢查行動裝置和桌面設備連接到的是同一個本地網絡，且桌面防火牆允許連接。 \n請和開發者分享任何其他問題。</string>
-    <string name="open_port_in_firewall_title">在防火牆中打開端口</string>
     <string name="or_paste_archive_link">或貼上封存連結</string>
     <string name="migrate_to_device_database_init">正在準備下載</string>
     <string name="only_delete_conversation">只刪除對話</string>
@@ -1695,7 +1694,6 @@
     <string name="servers_info_reconnect_all_servers_button">重新連接所有伺服器</string>
     <string name="reconnect">重新連接</string>
     <string name="proxied">代理</string>
-    <string name="random_port">隨機</string>
     <string name="refresh_qr_code">重新整理</string>
     <string name="servers_info_detailed_statistics_received_total">接收總計</string>
     <string name="app_check_for_updates_button_remind_later">稍後提醒</string>
@@ -2634,7 +2632,6 @@
     <string name="waiting_for_desktop">正在等待桌面端…</string>
     <string name="verify_code_with_desktop">使用桌面端驗證代碼</string>
     <string name="scan_qr_code_from_desktop">從桌面端掃描二維碼</string>
-    <string name="open_port_in_firewall_desc">若要允許手機應用程式連接到桌面端，若你已啟用防火牆，請在防火牆中開啟此連接埠</string>
     <string name="remote_host_error_timeout"><![CDATA[連接到手機 <b>%s</b> 時逾時]]></string>
     <string name="remote_ctrl_error_timeout">連接到桌面端時逾時</string>
     <string name="in_developing_desc">此功能尚未支援。請試用下一個版本。</string>

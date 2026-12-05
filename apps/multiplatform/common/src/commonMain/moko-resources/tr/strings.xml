@@ -1270,7 +1270,6 @@
     <string name="linked_desktop_options">Bağlanmış bilgisayar ayarları</string>
     <string name="developer_options">Veritabanı kimlikleri ve Taşıma izolasyonu seçeneği.</string>
     <string name="network_option_ping_count">PING sayısı</string>
-    <string name="random_port">Rasgele</string>
     <string name="linked_desktops">Bağlanmış bilgisayarlar</string>
     <string name="discover_on_network">Yerel ağ aracılığıyla keşfet</string>
     <string name="muted_when_inactive">Aktif değilken susturuldu!</string>
@@ -1352,7 +1351,6 @@
     <string name="blocked_items_description">%d mesaj engellendi</string>
     <string name="create_group_button_to_create_new_group"><![CDATA[<b>Grup oluştur</b>: yeni bir grup oluşturmak için.]]></string>
     <string name="icon_descr_video_asked_to_receive">Videoyu almak için soruldu</string>
-    <string name="open_port_in_firewall_desc">Telefon uygulamanın bilgisayarına bağlanmasına izin vermek için, güvenlik duvarın etkin ise bu portu aç</string>
     <string name="block_member_button">Üye engelle</string>
     <string name="receipts_contacts_override_disabled">Alıcılar %d bağlantıları için devre dışı bırakılacak</string>
     <string name="receipts_groups_enable_keep_overrides">Etkinleştir (grup geçersiz kılmalarını tut)</string>
@@ -1394,7 +1392,6 @@
     <string name="alert_text_skipped_messages_it_can_happen_when">Şu durumlarda gerçekleşebilir: \n1. Mesajların süresi, gönderen istemcide 2 gün sonra veya sunucuda 30 gün sonra sona erdi. \n2. Siz veya kişiniz eski veritabanı yedeğini kullandığınız için mesajın şifresini çözme işlemi başarısız oldu. \n3. Bağlantı tehlikeye girdi.</string>
     <string name="network_use_onion_hosts_prefer_desc">Onion ana bilgisayarları mümkün olduğu zaman kullanılacaktır.</string>
     <string name="switch_verb">Değiştir</string>
-    <string name="open_port_in_firewall_title">Güvenlik duvarında port aç</string>
     <string name="callstate_starting">başlatılıyor…</string>
     <string name="network_socks_toggle_use_socks_proxy">SOCKS vekili kullan</string>
     <string name="mtr_error_no_down_migration">veritabanı versiyonu uygulamadan daha yeni, ama %s için aşağı geçiş yok</string>

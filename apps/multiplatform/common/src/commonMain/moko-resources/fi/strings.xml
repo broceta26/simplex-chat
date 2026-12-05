@@ -1406,7 +1406,6 @@
     <string name="verify_connection">Vahvista yhteys</string>
     <string name="desktop_devices">Työpöytälaitteet</string>
     <string name="not_compatible">Ei yhteensopiva!</string>
-    <string name="random_port">Satunnainen</string>
     <string name="connect_plan_group_already_exists">Ryhmä on jo olemassa!</string>
     <string name="agent_critical_error_title">Kriittinen virhe</string>
     <string name="migrate_from_device_error_saving_settings">Virhe asetuksia tallentaessa</string>

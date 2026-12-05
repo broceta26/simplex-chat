@@ -835,7 +835,6 @@
     <string name="scan_qr_code_from_desktop">Skenovať QR kód z počítača</string>
     <string name="remote_ctrl_connection_stopped_identity_desc">Tento odkaz bol použitý s iným mobilným zariadením, prosím vytvorte na počítači nový odkaz.</string>
     <string name="remote_ctrl_error_timeout">Vypršal čas pri pripojovaní k počítaču</string>
-    <string name="open_port_in_firewall_desc">Aby ste povolili mobilnej aplikácii sa pripojiť k počítaču, otvorte tento port vo vašom firewalle, ak ho máte povolený</string>
     <string name="integrity_msg_bad_hash">nesprávny hash správy</string>
     <string name="alert_title_msg_bad_hash">Nesprávny hash správy</string>
     <string name="v6_1_better_user_experience">Lepšie používanie aplikácie</string>
@@ -1410,7 +1409,6 @@
     <string name="group_members_can_send_voice">Členovia môžu posielať hlasové správy.</string>
     <string name="note_folder_local_display_name">Súkromné poznámky</string>
     <string name="image_descr_qr_code">QR kód</string>
-    <string name="random_port">Náhodný</string>
     <string name="save_verb">Uložiť</string>
     <string name="save_servers_button">Uložiť</string>
     <string name="saved_description">uložené</string>
