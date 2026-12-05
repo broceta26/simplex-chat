@@ -117,7 +117,9 @@ jobs:
       - name: Add the local-network firewall rule to the MSI
         shell: pwsh
         run: |
-          ./scripts/shapat/msi-add-firewall.ps1 -Msi "msi-out/$env:MSI_NAME"
+          # its own process, so the Windows Installer handle on the MSI is gone when it exits
+          pwsh -NoProfile -File ./scripts/shapat/msi-add-firewall.ps1 -Msi "msi-out/$env:MSI_NAME"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           (Get-FileHash "msi-out/$env:MSI_NAME" -Algorithm SHA256).Hash.ToLower()
 
       # On this clean machine: install adds exactly one LocalSubnet rule for Shapat.exe, a repair (and an upgrade,

@@ -58,7 +58,10 @@ foreach ($a in $actions) {
   Exec "INSERT INTO InstallExecuteSequence (Action, Condition, Sequence) VALUES ('$($a.Id)', '$($a.Condition)', $($a.Seq))"
 }
 Invoke $db 'Commit' 'InvokeMethod' $null | Out-Null
-[System.Runtime.InteropServices.Marshal]::ReleaseComObject($db) | Out-Null
+[System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($db) | Out-Null
+[System.Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer) | Out-Null
+$db = $null; $installer = $null
+[GC]::Collect(); [GC]::WaitForPendingFinalizers()
 
 Write-Host "Added firewall actions to $Msi"
 Write-Host "  allow: $allow"
