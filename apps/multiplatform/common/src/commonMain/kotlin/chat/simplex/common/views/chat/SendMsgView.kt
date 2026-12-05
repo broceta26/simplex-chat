@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.*
 import chat.simplex.common.model.*
 import chat.simplex.common.ui.theme.*
@@ -499,7 +500,7 @@ private fun SendMsgButton(
     ) {
       if (isReturn) {
         Text("⏎", color = if (enabled) KaliOk else MaterialTheme.colors.secondary, fontSize = 18.sp, fontFamily = FontFamily.Monospace,
-          modifier = Modifier.semantics { contentDescription = generalGetString(MR.strings.icon_descr_send_message) })
+          modifier = Modifier.clearAndSetSemantics { contentDescription = generalGetString(MR.strings.icon_descr_send_message) })
       } else {
         Icon(icon, stringResource(MR.strings.icon_descr_send_message), Modifier.size(22.dp), tint = if (enabled) KaliOk else MaterialTheme.colors.secondary)
       }

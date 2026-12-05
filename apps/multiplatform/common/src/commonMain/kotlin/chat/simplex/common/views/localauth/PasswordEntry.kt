@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import chat.simplex.common.views.helpers.generalGetString
 import chat.simplex.res.*
 
@@ -112,7 +113,7 @@ private fun CancelKey(w: Dp, h: Dp, password: MutableState<String>, keys: Passco
   val enabled = cancel == null || keys.cancelEnabled
   PasswordButton(w, h, enabled = enabled, action = { if (cancel != null) cancel() else password.value = "" }) {
     Text(
-      "✕", Modifier.semantics { contentDescription = if (cancel != null) keys.cancelLabel else generalGetString(MR.strings.clear_verb) },
+      "✕", Modifier.clearAndSetSemantics { contentDescription = if (cancel != null) keys.cancelLabel else generalGetString(MR.strings.clear_verb) },
       color = KaliRoot.copy(alpha = if (enabled) 1f else DisabledAlpha), fontSize = 24.sp, fontFamily = FontFamily.Monospace
     )
   }
@@ -122,7 +123,7 @@ private fun CancelKey(w: Dp, h: Dp, password: MutableState<String>, keys: Passco
 private fun SubmitKey(w: Dp, h: Dp, keys: PasscodeKeys) {
   PasswordButton(w, h, enabled = keys.submitEnabled, action = keys.submit) {
     Text(
-      "⏎", Modifier.semantics { contentDescription = keys.submitLabel },
+      "⏎", Modifier.clearAndSetSemantics { contentDescription = keys.submitLabel },
       color = KaliOk.copy(alpha = if (keys.submitEnabled) 1f else DisabledAlpha), fontSize = 26.sp, fontFamily = FontFamily.Monospace
     )
   }
