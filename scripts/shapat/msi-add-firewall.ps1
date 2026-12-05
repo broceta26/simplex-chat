@@ -20,7 +20,7 @@ $ruleName = 'Shapat (link a mobile, local network)'
 $netsh = '"[System64Folder]netsh.exe" advfirewall firewall'
 $program = '[INSTALLDIR]Shapat.exe'
 $clear = "$netsh delete rule name=all program=`"$program`""
-$allow = "$netsh add rule name=`"$ruleName`" dir=in action=allow program=`"$program`" protocol=TCP remoteip=localsubnet profile=any enable=yes description=`"Lets a phone on the same Wi-Fi link to Shapat. Local network only.`""
+$allow = "$netsh add rule name=`"$ruleName`" dir=in action=allow program=`"$program`" protocol=TCP remoteip=localsubnet profile=any enable=yes"
 
 # 34 EXE with a working directory + 64 ignore exit code + 1024 deferred + 2048 no impersonation
 $type = 34 + 64 + 1024 + 2048
@@ -53,6 +53,7 @@ $actions = @(
 )
 foreach ($a in $actions) {
   if ($a.Target.Contains("'")) { throw "single quote in $($a.Id)" }
+  if ($a.Target.Length -gt 255) { throw "$($a.Id) is longer than the 255 characters of CustomAction.Target" }
   Exec "INSERT INTO CustomAction (Action, Type, Source, Target) VALUES ('$($a.Id)', $type, 'INSTALLDIR', '$($a.Target)')"
   Exec "INSERT INTO InstallExecuteSequence (Action, Condition, Sequence) VALUES ('$($a.Id)', '$($a.Condition)', $($a.Seq))"
 }

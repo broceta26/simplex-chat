@@ -7,17 +7,20 @@ import chat.simplex.common.model.RemoteCtrlAddress
 // adapters, Wi-Fi and Ethernet first. Tailscale/CGNAT (100.64/10), loopback, link-local, public addresses,
 // IPv6 (the core binds and announces IPv4 only) and VPN or virtual adapters are never offered.
 
+// Hyper-V "vEthernet (…)" adapters are dropped only for the internal WSL and Default Switch networks:
+// with an external virtual switch the computer's real LAN address sits on a vEthernet adapter.
 private val vpnOrVirtualNameParts = listOf(
   "tailscale", "wireguard", "zerotier", "openvpn", "nordlynx", "vpn", "tunnel",
-  "vethernet", "virtualbox", "vmware", "hyper-v", "wsl", "docker", "virbr", "loopback", "pseudo-interface",
+  "wsl", "default switch", "virtualbox", "vmware", "docker", "virbr", "loopback", "pseudo-interface",
 )
-private val vpnOrVirtualNamePrefixes = listOf("wg", "zt", "tun", "tap", "ppp", "utun", "ipsec", "br-", "veth", "vmnet", "vboxnet")
+private val vpnOrVirtualNamePrefixes = listOf("wg", "zt", "tun", "tap", "ppp", "utun", "ipsec", "br-", "vmnet", "vboxnet")
 
 fun isVpnOrVirtualInterface(name: String): Boolean {
   val n = name.trim().lowercase()
   return n == "lo" || n == "lo0" ||
       vpnOrVirtualNameParts.any { n.contains(it) } ||
-      vpnOrVirtualNamePrefixes.any { n.startsWith(it) }
+      vpnOrVirtualNamePrefixes.any { n.startsWith(it) } ||
+      (n.startsWith("veth") && !n.startsWith("vethernet")) // Linux container pairs, not Hyper-V "vEthernet"
 }
 
 private fun ipv4Octets(address: String): List<Int>? {
@@ -44,5 +47,7 @@ private fun interfaceRank(name: String): Int {
   }
 }
 
-fun lanLinkAddresses(addrs: List<RemoteCtrlAddress>): List<RemoteCtrlAddress> =
-  addrs.filter(::isLanLinkAddress).sortedBy { interfaceRank(it.`interface`) }
+// withLoopback: developer tools keep 127.0.0.1 (last) for testing with an emulator
+fun lanLinkAddresses(addrs: List<RemoteCtrlAddress>, withLoopback: Boolean = false): List<RemoteCtrlAddress> =
+  addrs.filter(::isLanLinkAddress).sortedBy { interfaceRank(it.`interface`) } +
+      (if (withLoopback) addrs.filter { it.address == "127.0.0.1" } else emptyList())

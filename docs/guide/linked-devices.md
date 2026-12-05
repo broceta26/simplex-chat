@@ -12,8 +12,10 @@ encryption.
 
 To link the devices:
 
-- The mobile and the desktop must be connected to the same local network, and
-  the desktop firewall must allow the connection.
+- The mobile and the desktop must be connected to the same Wi-Fi or local
+  network. Shapat links them only over the local network: not over the
+  internet, a relay or a VPN such as Tailscale. On Windows the installer allows
+  Shapat through Windows Firewall for the local network only.
 - Both apps must have compatible versions. Otherwise the mobile shows **Not
   compatible!** or **Incompatible version**.
 
@@ -101,19 +103,19 @@ from desktop** > **Linked desktops** > **Linked desktop options**; **Linked
 desktops** is shown after you link a desktop, and **Connect automatically** is
 shown while **Discover via local network** is on.
 
-## Desktop address and port
+## Desktop address
 
-Below the QR code, the desktop shows its network address and the port that it
-uses for the connection.
+Below the QR code, the desktop shows its local network address (Wi-Fi or
+Ethernet). The port is chosen automatically.
 
-- If the computer has several network interfaces, choose the address from the
-  list.
-- The port is random by default (**Random**). To use a fixed port, enter a
-  number above 1023. If a firewall runs on the desktop, open this port in it so
-  that the mobile can connect.
-
-After you change the address or the port, click **Refresh** to show a new QR
-code. The address and the port that you choose are saved for that mobile.
+- Only local network addresses are offered. VPN and virtual adapters (such as
+  Tailscale or WSL) are not.
+- If the computer has several local network interfaces, choose the address
+  from the list, then click **Refresh** to show a new QR code. The address that
+  you choose is saved for that mobile.
+- If the computer has no local network address, the desktop shows **Connect
+  this computer to Wi-Fi or a local network to link your phone.** Connect it,
+  then click **Refresh**.
 
 ## While the devices are connected
 

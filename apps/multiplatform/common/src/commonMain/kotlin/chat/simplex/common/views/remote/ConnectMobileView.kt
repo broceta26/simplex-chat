@@ -486,7 +486,7 @@ private suspend fun startLanRemoteHost(rhId: Long?, preferred: RemoteCtrlAddress
   val pref = preferred?.takeIf(::isLanLinkAddress)
   val r = chatModel.controller.startRemoteHost(rhId = rhId, multicast = multicast, address = pref, port = null) ?: return null
   val first = r.localAddrs.firstOrNull()
-  val lan = r.addresses
+  val lan = lanLinkAddresses(r.localAddrs)
   // Restart when the QR would carry a non-LAN address, or (with no saved choice) not the Wi-Fi/Ethernet one.
   val wanted = pref?.let { p -> lan.firstOrNull { it.address == p.address } } ?: lan.firstOrNull() ?: return r
   if (first == wanted || (pref != null && first != null && isLanLinkAddress(first))) return r
@@ -497,5 +497,6 @@ private suspend fun startLanRemoteHost(rhId: Long?, preferred: RemoteCtrlAddress
 private val CR.RemoteHostStarted?.rh: RemoteHostInfo? get() = this?.remoteHost_
 private val CR.RemoteHostStarted?.remoteHostId: Long? get() = this?.remoteHost_?.remoteHostId
 private val CR.RemoteHostStarted?.address: RemoteCtrlAddress? get() = this?.localAddrs?.firstOrNull()
-private val CR.RemoteHostStarted?.addresses: List<RemoteCtrlAddress> get() = lanLinkAddresses(this?.localAddrs ?: emptyList())
+private val CR.RemoteHostStarted?.addresses: List<RemoteCtrlAddress> get() =
+  lanLinkAddresses(this?.localAddrs ?: emptyList(), withLoopback = controller.appPrefs.developerTools.get())
 private val CR.RemoteHostStarted?.port: Int? get() = this?.ctrlPort?.toIntOrNull()

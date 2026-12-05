@@ -43,8 +43,8 @@ class SapatLanAddressTest {
     listOf(
       "Tailscale", "tailscale0", "wg0", "WireGuard Tunnel", "ZeroTier One [abc]", "zt5u4y", "tun0", "tap0",
       "TAP-Windows Adapter V9", "ppp0", "utun3", "OpenVPN Data Channel Offload", "NordLynx",
-      "vEthernet (WSL)", "vEthernet (Default Switch)", "VirtualBox Host-Only Network", "VMware Network Adapter VMnet8",
-      "docker0", "br-1a2b3c", "virbr0",
+      "vEthernet (WSL)", "vEthernet (WSL (Hyper-V firewall))", "vEthernet (Default Switch)", "VirtualBox Host-Only Network", "VMware Network Adapter VMnet8",
+      "docker0", "br-1a2b3c", "virbr0", "veth3f2a1b",
     ).forEach { assertFalse(isLanLinkAddress(a("192.168.56.1", it)), it) }
   }
 
@@ -61,6 +61,18 @@ class SapatLanAddressTest {
       listOf(a("192.168.1.40", "Wi-Fi"), a("10.8.0.2", "Ethernet 3"), a("172.20.0.9", "Local Area Connection* 2")),
       lanLinkAddresses(addrs)
     )
+  }
+
+  @Test
+  fun hyperVExternalSwitchKeepsTheRealLanAddress() {
+    assertTrue(isLanLinkAddress(a("192.168.1.20", "vEthernet (External Switch)")))
+  }
+
+  @Test
+  fun developerToolsKeepLoopbackLast() {
+    val addrs = listOf(a("127.0.0.1", "lo"), a("192.168.1.40", "Wi-Fi"))
+    assertEquals(listOf(a("192.168.1.40", "Wi-Fi"), a("127.0.0.1", "lo")), lanLinkAddresses(addrs, withLoopback = true))
+    assertEquals(listOf(a("192.168.1.40", "Wi-Fi")), lanLinkAddresses(addrs))
   }
 
   @Test
