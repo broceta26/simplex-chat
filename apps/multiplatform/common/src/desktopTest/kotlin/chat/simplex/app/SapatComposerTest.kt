@@ -14,8 +14,6 @@ import chat.simplex.common.ui.theme.SimpleXTheme
 import chat.simplex.common.views.helpers.AttachmentOption
 import chat.simplex.common.views.chat.ComposeState
 import chat.simplex.common.views.chat.ComposeView
-import chat.simplex.common.views.helpers.generalGetString
-import chat.simplex.res.MR
 import java.net.URI
 import kotlin.io.path.createTempFile
 import kotlin.test.Test
@@ -122,7 +120,7 @@ class SapatComposerTest {
           )
         }
       }
-      onNodeWithContentDescription(generalGetString(MR.strings.attach), useUnmergedTree = true).assertDoesNotExist()
+      onNodeWithContentDescription("Attach", useUnmergedTree = true).assertDoesNotExist()
       val attach = onNodeWithText("[att]")
       val input = onNode(hasSetTextAction())
       assertTrue(attach.fetchSemanticsNode().boundsInRoot.right <= input.fetchSemanticsNode().boundsInRoot.left)
