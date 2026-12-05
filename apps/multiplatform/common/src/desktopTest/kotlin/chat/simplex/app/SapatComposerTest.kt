@@ -1,6 +1,7 @@
 package chat.simplex.app
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
@@ -10,7 +11,7 @@ import chat.simplex.common.model.ChatModel
 import chat.simplex.common.platform.PlatformTextField
 import chat.simplex.common.platform.chatParseMarkdown
 import chat.simplex.common.ui.theme.SimpleXTheme
-import chat.simplex.common.views.chat.AttachmentOption
+import chat.simplex.common.views.helpers.AttachmentOption
 import chat.simplex.common.views.chat.ComposeState
 import chat.simplex.common.views.chat.ComposeView
 import chat.simplex.common.views.helpers.generalGetString
@@ -113,9 +114,9 @@ class SapatComposerTest {
             chatModel = ChatModel,
             chatsCtx = ChatModel.chatsContext,
             chat = Chat.sampleData,
-            composeState = mutableStateOf(ComposeState(useLinkPreviews = false)),
-            showCommandsMenu = mutableStateOf(false),
-            attachmentOption = mutableStateOf<AttachmentOption?>(null),
+            composeState = remember { mutableStateOf(ComposeState(useLinkPreviews = false)) },
+            showCommandsMenu = remember { mutableStateOf(false) },
+            attachmentOption = remember { mutableStateOf<AttachmentOption?>(null) },
             showChooseAttachment = { opened = true },
             focusRequester = null,
           )
