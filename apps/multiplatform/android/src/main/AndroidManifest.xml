@@ -127,6 +127,30 @@
         <data android:pathPrefix="/g/" />
         <data android:pathPrefix="/i/" />
       </intent-filter>
+      <!-- Shapat relays: not verified with assetlinks (the relays serve no website), so Android opens these links
+           in the app only after "Open supported links" is allowed for it -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+
+        <data android:scheme="https" />
+        <data android:host="smp1.shapat.app" />
+        <data android:host="smp2.shapat.app" />
+        <data android:path="/invitation" />
+        <data android:path="/contact" />
+        <data android:path="/a" />
+        <data android:path="/c" />
+        <data android:path="/g" />
+        <data android:path="/i" />
+        <data android:pathPrefix="/invitation/" />
+        <data android:pathPrefix="/contact/" />
+        <data android:pathPrefix="/a/" />
+        <data android:pathPrefix="/c/" />
+        <data android:pathPrefix="/g/" />
+        <data android:pathPrefix="/i/" />
+      </intent-filter>
       <!-- Receive files from other apps -->
       <intent-filter>
         <action android:name="android.intent.action.SEND" />
