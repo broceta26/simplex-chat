@@ -479,7 +479,7 @@ private fun TerminalPrefix(sender: ChatItemSender, time: String?, modifier: Modi
 // you are red; in a direct chat the other side is blue; group members each get a steady colour
 // (only group senders come with a member image)
 fun terminalSenderColor(sender: ChatItemSender): Color =
-  if (!sender.own && sender.image == null) chat.simplex.common.ui.theme.KaliPath else memberColor(sender.name, sender.own)
+  memberColor(sender.name, sender.own)
 
 // 24-hour HH:MM, as a terminal log prints it
 fun terminalTime(item: ChatItem): String {

@@ -770,31 +770,40 @@ val GraphiteColorPaletteApp = AppColors(
   receivedQuote = Color(0xFF2A2D31),
 )
 
-// Shapat "Terminal", the default style: a Kali-style terminal at night, always dark
-val KaliDesktop = Color(0xFF07090C)
-val KaliWindow = Color(0xFF0D0F13)
-val KaliBar = Color(0xFF1B1F26)
-val KaliLine = Color(0xFF2A2F38)
-val KaliText = Color(0xFFD6DAE1)
-val KaliMuted = Color(0xFF8B93A1)
-val KaliRoot = Color(0xFFFF5C5C)
-val KaliPath = Color(0xFF5AA9FF)
-val KaliOk = Color(0xFF3DDC97)
-val KaliWarn = Color(0xFFE8C46A)
+// Shapat "Terminal", the default style: a graphite terminal at night, always dark. Grey and white everywhere,
+// one green accent (KaliOk) only for what you tap and for the chat name in the top bar; the error colour only for
+// errors and destructive actions. The Kali* names are kept from the earlier Kali palette.
+val KaliDesktop = Color(0xFF0B0C0D)
+val KaliWindow = Color(0xFF111213)
+val KaliBar = Color(0xFF1D1F21)
+val KaliLine = Color(0xFF2C2E31)
+val KaliText = Color(0xFFE6E6E6)
+val KaliMuted = Color(0xFF7D7F82)
+// secondary text; also your own name
+val KaliSecondary = Color(0xFFB5B7BA)
+// the other side's names
+val KaliName = Color(0xFFFFFFFF)
+val KaliRoot = KaliSecondary
+val KaliPath = KaliSecondary
+val KaliOk = Color(0xFF3DDC84)
+// emphasis (section labels, unread counts): white, not amber
+val KaliWarn = KaliName
 val KaliError = Color(0xFFFF6B6B)
 // groups in the chat list
-val KaliGroup = Color(0xFFC9A7FF)
-// tmux status bar: green with dark text; the active window tab is inverted (dark with green text)
-val TmuxGreen = Color(0xFF1F8F5F)
-val TmuxInk = Color(0xFF04140B)
+val KaliGroup = KaliName
+// the message composer under the chat
+val KaliCompose = Color(0xFF18191B)
+// tmux status bar: the bar colour with light text; the active window tab is the green accent with dark text
+val TmuxGreen = KaliBar
+val TmuxInk = KaliText
 // the selected chat row in the desktop two-pane layout
-val KaliSelected = Color(0xFF1B2230)
-// group members each get a steady colour from this palette; you are always KaliRoot
-val KaliMemberColors = listOf(KaliPath, KaliOk, KaliWarn, KaliGroup, Color(0xFF6FD3E3), Color(0xFFF59ABF))
+val KaliSelected = Color(0xFF26282B)
+// group members' names are all white; you are always KaliRoot (grey)
+val KaliMemberColors = listOf(KaliName)
 
 val KaliColorPalette = darkColors(
-  primary = KaliPath,
-  primaryVariant = KaliPath,
+  primary = KaliOk,
+  primaryVariant = KaliOk,
   secondary = KaliMuted,
   secondaryVariant = KaliLine,
   background = KaliWindow,
@@ -807,12 +816,12 @@ val KaliColorPalette = darkColors(
   onError = KaliWindow,
 )
 val KaliColorPaletteApp = AppColors(
-  title = KaliRoot,
+  title = KaliText,
   primaryVariant2 = KaliBar,
-  // every line sits on the window colour, as in a terminal log; the coloured name tells yours from theirs
+  // every line sits on the window colour, as in a terminal log; the name tells yours from theirs
   sentMessage = KaliWindow,
   // quotes swap the two: a quote inside your line sits on the window colour, a quote in theirs on the bar colour.
-  // The line colour is never a text background (muted and red text would fall under 4.5:1 on it).
+  // The line colour is never a text background (muted text would fall under 4.5:1 on it).
   sentQuote = KaliBar,
   receivedMessage = KaliWindow,
   receivedQuote = KaliBar,
@@ -839,7 +848,7 @@ val NordColorPaletteApp = AppColors(
   receivedQuote = Color(0xFF434C5E),
 )
 
-// Shapat has one look: a dark Kali-style terminal, monospace everywhere. The old "SapatStyle" preference
+// Shapat has one look: a dark graphite terminal, monospace everywhere. The old "SapatStyle" preference
 // (Classic "A", Terminal "K", Midnight and gold "C") is no longer read; every install gets the terminal.
 fun sapatTypography(): androidx.compose.material.Typography = RetroTypography
 

@@ -395,10 +395,10 @@ private fun ActiveCallOverlayLayout(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
           ) {
-            // Shapat: a terminal frame around the avatar, square edges, the line and accent colours
+            // Shapat: a terminal frame around the avatar, square edges, the line and secondary grey
             Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
               Box(Modifier.size(200.dp).border(1.dp, chat.simplex.common.ui.theme.KaliLine, RoundedCornerShape(3.dp)))
-              Box(Modifier.size(164.dp).border(1.dp, chat.simplex.common.ui.theme.KaliOk, RoundedCornerShape(3.dp)))
+              Box(Modifier.size(164.dp).border(1.dp, chat.simplex.common.ui.theme.KaliSecondary, RoundedCornerShape(3.dp)))
               if (call.contact.profile.image != null) ProfileImage(size = 120.dp, image = call.contact.profile.image, icon = call.contact.chatIconName)
               else chat.simplex.common.views.chatlist.SapatInitials(call.contact.chatViewName, 120.dp)
             }

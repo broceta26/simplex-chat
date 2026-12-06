@@ -4,7 +4,7 @@ import androidx.compose.material.Typography as MaterialTypography
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 
-// Shapat: the whole app is a dark terminal (Kali palette, monospace text).
+// Shapat: the whole app is a dark terminal (graphite palette with one green accent, monospace text).
 fun retroTheme(theme: ThemeManager.ActiveTheme): ThemeManager.ActiveTheme =
   theme.copy(colors = KaliColorPalette, appColors = KaliColorPaletteApp, wallpaper = AppWallpaper(background = KaliColorPalette.background))
 

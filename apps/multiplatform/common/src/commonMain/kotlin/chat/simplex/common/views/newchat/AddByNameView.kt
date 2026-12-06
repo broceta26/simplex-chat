@@ -86,7 +86,7 @@ fun AddByNameView(rhId: Long?, close: () -> Unit, initial: String = "") {
             buildAnnotatedString {
               withStyle(SpanStyle(color = KaliOk)) { append("[+] ") }
               withStyle(SpanStyle(color = KaliText)) { append(String.format(generalGetString(MR.strings.sapat_add_found), "")) }
-              withStyle(SpanStyle(color = KaliPath, fontWeight = FontWeight.Bold)) { append(text.trim()) }
+              withStyle(SpanStyle(color = KaliName, fontWeight = FontWeight.Bold)) { append(text.trim()) }
             },
             fontFamily = mono, fontSize = 15.sp
           )
@@ -96,7 +96,7 @@ fun AddByNameView(rhId: Long?, close: () -> Unit, initial: String = "") {
             TermChoice(stringResource(MR.strings.sapat_no), KaliText, enabled = !inProgress) { text = "" }
           }
         }
-        text.isNotEmpty() -> Text("[!] " + stringResource(MR.strings.sapat_name_or_code).lowercase() + "?", color = KaliRoot, fontFamily = mono, fontSize = 15.sp)
+        text.isNotEmpty() -> Text("[!] " + stringResource(MR.strings.sapat_name_or_code).lowercase() + "?", color = KaliError, fontFamily = mono, fontSize = 15.sp)
       }
       Spacer(Modifier.height(22.dp))
       Text(stringResource(MR.strings.sapat_add_other), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
@@ -131,7 +131,7 @@ private fun OtherOption(key: String, label: String, onClick: () -> Unit) {
   Row(Modifier.fillMaxWidth().heightIn(min = SAPAT_TOUCH).clickable(onClick = onClick).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
     Text(
       buildAnnotatedString {
-        withStyle(SpanStyle(color = KaliWarn)) { append("[$key]".padEnd(6)) }
+        withStyle(SpanStyle(color = KaliOk)) { append("[$key]".padEnd(6)) }
         withStyle(SpanStyle(color = KaliText)) { append(label) }
       },
       fontFamily = FontFamily.Monospace, fontSize = 15.sp

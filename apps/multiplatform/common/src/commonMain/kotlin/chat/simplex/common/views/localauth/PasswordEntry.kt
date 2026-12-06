@@ -114,7 +114,7 @@ private fun CancelKey(w: Dp, h: Dp, password: MutableState<String>, keys: Passco
   PasswordButton(w, h, enabled = enabled, action = { if (cancel != null) cancel() else password.value = "" }) {
     Text(
       "✕", Modifier.clearAndSetSemantics { contentDescription = if (cancel != null) keys.cancelLabel else generalGetString(MR.strings.clear_verb) },
-      color = KaliRoot.copy(alpha = if (enabled) 1f else DisabledAlpha), fontSize = 24.sp, fontFamily = FontFamily.Monospace
+      color = KaliError.copy(alpha = if (enabled) 1f else DisabledAlpha), fontSize = 24.sp, fontFamily = FontFamily.Monospace
     )
   }
 }

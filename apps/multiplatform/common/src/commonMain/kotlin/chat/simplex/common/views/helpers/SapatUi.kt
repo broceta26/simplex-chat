@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 import chat.simplex.common.ui.theme.*
 
 // Shapat building blocks. The whole app is one dark terminal: monospace, square edges, bracketed buttons,
-// a green tmux status bar on top, prompts and key bars at the bottom.
+// a dark tmux status bar on top, prompts and key bars at the bottom.
 // Interactive outlines use the muted colour (3:1 or more on the background); the line colour is only for decorative edges.
 
 private val termRadius = RoundedCornerShape(3.dp)
@@ -86,7 +86,7 @@ fun SapatLabel(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun SapatCodeText(code: String) {
-  Text(code, fontFamily = mono, fontSize = 26.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colors.primary)
+  Text(code, fontFamily = mono, fontSize = 26.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Medium, color = KaliName)
 }
 
 @Composable
@@ -104,10 +104,10 @@ fun sapatFieldShape(): androidx.compose.ui.graphics.Shape = termRadius
 
 // --- terminal pieces ---
 
-// One tmux window tab: the active one is inverted (dark with green text).
+// One tmux window tab: the active one is the green accent with dark text.
 class TmuxTab(val label: String, val active: Boolean, val onClick: (() -> Unit)? = null)
 
-// The green tmux status bar: window tabs on the left, a status on the right.
+// The tmux status bar: window tabs on the left, a status on the right.
 @Composable
 fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier, onStatusClick: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}) {
   Row(
@@ -123,8 +123,8 @@ fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier,
         ) {
           Text(
             tab.label,
-            Modifier.then(if (tab.active) Modifier.background(TmuxInk) else Modifier).padding(horizontal = 5.dp, vertical = 2.dp),
-            color = if (tab.active) KaliOk else TmuxInk,
+            Modifier.then(if (tab.active) Modifier.background(KaliOk) else Modifier).padding(horizontal = 5.dp, vertical = 2.dp),
+            color = if (tab.active) KaliWindow else TmuxInk,
             fontFamily = mono, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false
           )
         }
@@ -141,16 +141,16 @@ fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier,
   }
 }
 
-// The shell prompt: user@host:path$ — the user in red, the path in blue.
+// The shell prompt: user@host:path$ — the user in white, the rest in the secondary grey.
 fun sapatPrompt(user: String, host: String = "shapat", path: String? = "~", command: String = ""): AnnotatedString = buildAnnotatedString {
-  withStyle(SpanStyle(color = KaliRoot, fontWeight = FontWeight.Bold)) { append(user) }
-  withStyle(SpanStyle(color = KaliText)) { append("@") }
-  withStyle(SpanStyle(color = if (path == null) KaliPath else KaliRoot, fontWeight = FontWeight.Bold)) { append(host) }
+  withStyle(SpanStyle(color = KaliName, fontWeight = FontWeight.Bold)) { append(user) }
+  withStyle(SpanStyle(color = KaliSecondary)) { append("@") }
+  withStyle(SpanStyle(color = KaliSecondary, fontWeight = FontWeight.Bold)) { append(host) }
   if (path != null) {
-    withStyle(SpanStyle(color = KaliText)) { append(":") }
-    withStyle(SpanStyle(color = KaliPath, fontWeight = FontWeight.Bold)) { append(path) }
+    withStyle(SpanStyle(color = KaliSecondary)) { append(":") }
+    withStyle(SpanStyle(color = KaliSecondary, fontWeight = FontWeight.Bold)) { append(path) }
   }
-  withStyle(SpanStyle(color = KaliText)) { append("$ ") }
+  withStyle(SpanStyle(color = KaliSecondary)) { append("$ ") }
   if (command.isNotEmpty()) withStyle(SpanStyle(color = KaliText)) { append(command) }
 }
 
@@ -258,6 +258,6 @@ fun configToggle(on: Boolean): AnnotatedString = buildAnnotatedString {
 fun configKey(label: String): String =
   label.trim().lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_')
 
-// A stable colour for a group member's name; you are always red.
+// A group member's name colour: others white, you grey.
 fun memberColor(name: String, own: Boolean): Color =
   if (own) KaliRoot else KaliMemberColors[Math.floorMod(name.hashCode(), KaliMemberColors.size)]

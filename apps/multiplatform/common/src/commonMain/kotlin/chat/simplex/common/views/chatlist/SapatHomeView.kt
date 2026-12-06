@@ -194,7 +194,7 @@ fun SapatChatRow(chat: Chat, disabled: Boolean) {
     Text(
       when { group -> "@"; hasUnread -> "●"; else -> "○" },
       Modifier.width(22.dp),
-      color = if (hasUnread && !group) KaliOk else MaterialTheme.colors.secondary,
+      color = if (hasUnread && !group) KaliName else MaterialTheme.colors.secondary,
       fontFamily = mono, fontSize = 15.sp
     )
     Column(Modifier.weight(1f)) {

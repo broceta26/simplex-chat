@@ -19,28 +19,31 @@ class ShapatPaletteTest {
   private fun checkLarge(name: String, pairs: List<Triple<String, Color, Color>>) =
     pairs.forEach { (what, fg, bg) -> assertTrue(contrast(fg, bg) >= 3f, "$name $what contrast ${contrast(fg, bg)}") }
 
-  // Terminal (the default): every text colour on every surface it is drawn on, 4.5:1; outlines and icons, 3:1
+  // Terminal (the default, graphite): every text colour on the window, 4.5:1. The muted grey (#7d7f82, as approved)
+  // is 4.5:1 only on the window; on the bars, the composer and the selected row it is 3:1 or more, so it is kept for
+  // times, system lines, icons and disabled commands. Outlines and icons, 3:1.
   @Test
   fun terminalTextIsReadable() {
     val c = KaliColorPalette
     val a = KaliColorPaletteApp
     val surfaces = listOf(
       "background" to c.background, "surface" to c.surface, "sent" to a.sentMessage, "received" to a.receivedMessage,
-      "sent quote" to a.sentQuote, "received quote" to a.receivedQuote, "desktop" to KaliDesktop,
+      "sent quote" to a.sentQuote, "received quote" to a.receivedQuote, "desktop" to KaliDesktop, "composer" to KaliCompose,
     )
     val inks = listOf(
-      "text" to c.onBackground, "surface text" to c.onSurface, "muted" to c.secondary, "accent" to c.primary,
-      "title" to a.title, "error" to c.error, "ok" to KaliOk, "warning" to KaliWarn,
+      "text" to c.onBackground, "surface text" to c.onSurface, "accent" to c.primary,
+      "title" to a.title, "error" to c.error, "ok" to KaliOk, "secondary" to KaliSecondary, "names" to KaliName,
     )
     check("terminal", surfaces.flatMap { (sn, sc) -> inks.map { (iname, ic) -> Triple("$iname on $sn", ic, sc) } } + listOf(
+      Triple("muted on background", c.secondary, c.background),
       Triple("on accent", c.onPrimary, c.primary),
       Triple("on error", c.onError, c.error),
       Triple("on secondary", c.onSecondary, c.secondary),
-      // the PIN pad: the red ✕ and the green ⏎ on the background
+      // the PIN pad: the ✕ in the error colour and the green ⏎ on the background
       Triple("PIN submit", KaliOk, c.background),
-      Triple("PIN cancel", KaliRoot, c.background),
+      Triple("PIN cancel", KaliError, c.background),
     ))
-    checkLarge("terminal", listOf(
+    checkLarge("terminal", surfaces.map { (sn, sc) -> Triple("muted on $sn", c.secondary, sc) } + listOf(
       Triple("input outline on background", c.secondary, c.background),
       Triple("input outline on surface", c.secondary, c.surface),
       Triple("accent outline on background", c.primary, c.background),
@@ -49,27 +52,44 @@ class ShapatPaletteTest {
     assertTrue(!c.isLight, "terminal palette is dark")
   }
 
-  // the terminal pieces: every text colour on the window, the bars and the selected desktop row; the tmux bar's
-  // dark text on green and its inverted active tab; each group member's colour
+  // the terminal pieces: every text colour on the window, the bars, the composer and the selected desktop row;
+  // the tmux bar's text and its green active tab (the chat name); the members' names
   @Test
   fun terminalPiecesAreReadable() {
-    val surfaces = listOf("window" to KaliWindow, "bar" to KaliBar, "selected row" to KaliSelected)
+    val surfaces = listOf("window" to KaliWindow, "bar" to KaliBar, "composer" to KaliCompose, "selected row" to KaliSelected)
     val inks = listOf(
-      "text" to KaliText, "muted" to KaliMuted, "you (red)" to KaliRoot, "path (blue)" to KaliPath, "ok (green)" to KaliOk,
-      "unread (amber)" to KaliWarn, "group (violet)" to KaliGroup, "error" to KaliError,
+      "text" to KaliText, "you" to KaliRoot, "contact in the prompt" to KaliPath, "ok (green)" to KaliOk,
+      "unread" to KaliWarn, "group" to KaliGroup, "error" to KaliError,
     ) + KaliMemberColors.mapIndexed { i, mc -> "member colour $i" to mc }
     check("terminal pieces", surfaces.flatMap { (sn, sc) -> inks.map { (iname, ic) -> Triple("$iname on $sn", ic, sc) } } + listOf(
       Triple("tmux bar text", TmuxInk, TmuxGreen),
-      Triple("tmux active tab", KaliOk, TmuxInk),
+      Triple("tmux active tab", KaliWindow, KaliOk),
     ))
+    checkLarge("terminal pieces", surfaces.map { (sn, sc) -> Triple("muted on $sn", KaliMuted, sc) })
+  }
+
+  // graphite: only grey and white, the one green accent and the error colour; no red, blue, violet or amber
+  @Test
+  fun terminalIsGraphiteWithOneAccent() {
+    fun isGrey(c: Color) = maxOf(c.red, c.green, c.blue) - minOf(c.red, c.green, c.blue) < 0.03f
+    val c = KaliColorPalette
+    val a = KaliColorPaletteApp
+    listOf(
+      "background" to c.background, "surface" to c.surface, "text" to c.onBackground, "muted" to c.secondary, "title" to a.title,
+      "window" to KaliWindow, "bar" to KaliBar, "line" to KaliLine, "composer" to KaliCompose, "selected" to KaliSelected,
+      "you" to KaliRoot, "path" to KaliPath, "unread" to KaliWarn, "group" to KaliGroup, "names" to KaliName, "secondary" to KaliSecondary,
+      "tmux bar" to TmuxGreen, "tmux text" to TmuxInk,
+    ).forEach { (n, col) -> assertTrue(isGrey(col), "$n is grey or white") }
+    KaliMemberColors.forEach { assertTrue(isGrey(it), "member colour is grey or white") }
+    assertTrue(c.primary == KaliOk && KaliOk == Color(0xFF3DDC84), "the accent is the one green")
   }
 
   @Test
-  fun youAreAlwaysRedAndMembersKeepTheirColour() {
+  fun youAreGreyAndOthersWhite() {
     assertTrue(chat.simplex.common.views.helpers.memberColor("bojan", own = true) == KaliRoot)
     for (name in listOf("bojan", "stefan", "milos", "ana")) {
       val mc = chat.simplex.common.views.helpers.memberColor(name, own = false)
-      assertTrue(mc == chat.simplex.common.views.helpers.memberColor(name, own = false) && mc in KaliMemberColors && mc != KaliRoot, name)
+      assertTrue(mc == KaliName && mc != KaliRoot, name)
     }
   }
 

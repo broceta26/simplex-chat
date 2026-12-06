@@ -1760,7 +1760,7 @@ fun ComposeView(
       }
     }
 
-    Surface(color = KaliBar, contentColor = MaterialTheme.colors.onBackground) {
+    Surface(color = KaliCompose, contentColor = MaterialTheme.colors.onBackground) {
       Divider(color = KaliLine)
       if (chat.chatInfo is ChatInfo.Group && chat.chatInfo.groupInfo.nextConnectPrepared) {
         if (chat.chatInfo.groupInfo.businessChat == null) {
@@ -1869,16 +1869,16 @@ fun ComposeView(
   }
 }
 
-// The prompt in front of the message field: you@contact$ (your name red, theirs blue, a group violet)
+// The prompt in front of the message field: you@contact$ (your name white, @contact$ grey)
 @Composable
 private fun ComposePrompt(cInfo: ChatInfo) {
   val me = (cInfo as? ChatInfo.Group)?.groupInfo?.membership?.displayName ?: chatModel.currentUser.value?.displayName ?: ""
   Text(
     androidx.compose.ui.text.buildAnnotatedString {
-      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliRoot, fontWeight = FontWeight.Bold)) { append(me) }
-      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliText)) { append("@") }
-      withStyle(androidx.compose.ui.text.SpanStyle(color = if (cInfo is ChatInfo.Group) KaliGroup else KaliPath, fontWeight = FontWeight.Bold)) { append(cInfo.displayName) }
-      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliText)) { append("$") }
+      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliName, fontWeight = FontWeight.Bold)) { append(me) }
+      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliSecondary)) { append("@") }
+      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliSecondary, fontWeight = FontWeight.Bold)) { append(cInfo.displayName) }
+      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliSecondary)) { append("$") }
     },
     Modifier.widthIn(max = 150.dp).padding(end = 6.dp),
     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
