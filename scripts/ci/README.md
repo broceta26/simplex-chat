@@ -159,6 +159,14 @@ The reduced build runs one Linux job, build-linux (ubuntu-22.04 x86_64), for eve
 - CI, in build-linux: `scope-tests.sh support-bot-light` (step "Test changed scopes"): the Python library of the branch and the bot installed in a virtual environment, then ruff, pyright and pytest. The tests use a fake API, without libsimplex.
 - Local: `scripts/ci/scope-tests.sh support-bot-light`.
 
+#### shapat-most
+
+- Globs:
+  - apps/shapat-most/**
+  - packages/simplex-chat-python/**
+- CI, in build-linux: `scope-tests.sh shapat-most` (step "Test changed scopes"): install the bot and the branch's Python library, then run ruff, pyright and pytest with fake Matrix and SimpleX APIs.
+- Local: `scripts/ci/scope-tests.sh shapat-most`.
+
 #### Scopes lacking CI tests
 
 | Scope | Paths | CI |

@@ -87,6 +87,7 @@ SCOPE_CHANGES = {
     "website": ["website/src/js/simplex-lib.jsc", "website/test/**", "website/package.json"],
     "mcp": ["packages/simplex-chat-mcp/**"],
     "support-bot": ["apps/simplex-support-bot/**"],
+    "shapat-most": ["apps/shapat-most/**", "packages/simplex-chat-python/**"],
     "support-bot-light": ["apps/simplex-support-bot-light/**", "packages/simplex-chat-python/**"],
 }
 CABAL_FILE = "simplex-chat.cabal"
