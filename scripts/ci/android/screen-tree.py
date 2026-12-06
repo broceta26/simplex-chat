@@ -5,7 +5,8 @@
 #   screen-tree.py <dump .xml> find <text>   "x y left top right bottom" of the element with the text, or exits 1
 #   screen-tree.py <dump .xml> tree          the elements that have a text or can be used: class, text, bounds and states
 #   screen-tree.py <dump .xml> focused [<text>]   exits 1 unless a text field has the focus, and shows the text exactly
-# Text is compared as the desktop ui helper compares it: letters and digits only, any case. An element that is exactly
+# Text is compared as the desktop ui helper compares it: letters and digits only, any case (a text with neither, such
+# as "[↑]", as it is). An element that is exactly
 # the text wins over one that contains it, and then one inside a clickable element (Compose puts a button's text in a
 # child of the clickable view) over a title with the same text.
 
@@ -22,7 +23,9 @@ WIDGETS = [FIELD, "android.widget.ProgressBar"]
 
 
 def normalise(text):
-    return "".join(c for c in text.lower() if c.isalnum())
+    letters = "".join(c for c in text.lower() if c.isalnum())
+    # a text with no letters or digits, such as the key "[↑]", is compared as it is, without spaces
+    return letters or "".join(text.split())
 
 
 def label(node):
