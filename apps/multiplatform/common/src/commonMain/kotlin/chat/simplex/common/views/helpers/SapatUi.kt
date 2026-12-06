@@ -3,7 +3,9 @@ package chat.simplex.common.views.helpers
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -171,15 +173,26 @@ fun PromptLine(prompt: AnnotatedString, modifier: Modifier = Modifier, cursor: B
 
 // A key in a bottom key bar: [+] new
 @Composable
-fun TermKey(key: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentDescription: String? = null) {
+fun TermKey(
+  key: String,
+  label: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  contentDescription: String? = null,
+  interactionSource: MutableInteractionSource? = null,
+  muted: Boolean = !enabled,
+) {
   Box(
-    modifier.heightIn(min = SAPAT_TOUCH).widthIn(min = SAPAT_TOUCH).clickable(enabled = enabled, role = Role.Button, onClickLabel = contentDescription, onClick = onClick).padding(horizontal = 8.dp),
+    modifier.heightIn(min = SAPAT_TOUCH).widthIn(min = SAPAT_TOUCH)
+      .clickable(interactionSource, LocalIndication.current, enabled = enabled, onClickLabel = contentDescription, role = Role.Button, onClick = onClick)
+      .padding(horizontal = 8.dp),
     contentAlignment = Alignment.Center
   ) {
     Text(
       buildAnnotatedString {
-        withStyle(SpanStyle(color = if (enabled) KaliOk else KaliMuted)) { append("[$key]") }
-        if (label.isNotEmpty()) withStyle(SpanStyle(color = if (enabled) KaliText else KaliMuted)) { append(" $label") }
+        withStyle(SpanStyle(color = if (muted) KaliMuted else KaliOk)) { append("[$key]") }
+        if (label.isNotEmpty()) withStyle(SpanStyle(color = if (muted) KaliMuted else KaliText)) { append(" $label") }
       },
       fontFamily = mono, fontSize = 15.sp, maxLines = 1
     )

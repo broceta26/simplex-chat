@@ -2,7 +2,7 @@
 
 # Installs the APK in the booted emulator (emulator.sh) and runs the scripted UI cases with the ui helper: the mandatory
 # PIN, onboarding to the chat list, a local group, then the chat list with the top bar (the default) and with the reachable toolbar, then
-# tests/fixtures/test.jpg and logo-large-rgba.png picked in the system's image picker and sent in the group.
+# a voice message recorded with [mic], tests/fixtures/test.jpg and logo-large-rgba.png picked in the system's image picker and sent in the group.
 # Usage: scripts/ci/android/smoke-test.sh <apk> <output dir> [start|onboarding|layouts|backend]
 # With "start" it stops at the first screen, for an agent to go on from; with "onboarding", at the chat list. "backend"
 # also adds the test SMP server (NAMES_SERVER, from backend.sh, reached through emulator.sh reverse) under Your servers
@@ -343,6 +343,58 @@ send_from_keyboard() {
   "$ui" key BACK
 }
 
+x_of() {
+  local pos
+  pos=$("$ui" find "$1") || return 1
+  cut -d ' ' -f 1 <<< "$pos"
+}
+
+voice_files() {
+  adb shell run-as "$package" ls files/app_files 2> /dev/null | grep -c '^voice_.*\.m4a$' || true
+}
+
+voice_file_sent() {
+  local deadline=$((SECONDS + 30))
+  until [ "$(voice_files)" -gt "$1" ]; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    sleep 1
+  done
+}
+
+# [mic] is to the left of the message field, after [att]: the first tap asks for the microphone, the next starts a
+# recording, [stop] in its place ends it, and the send key on the right sends the voice message.
+send_voice() {
+  local att mic field sent
+  "$ui" wait "[mic]" 10
+  att=$(x_of "[att]") || fail "no [att]"
+  mic=$(x_of "[mic]") || fail "no [mic]"
+  read -r field _ < <(field_below "$local_chat") || fail "no compose text field"
+  check "[mic] is right of [att]" [ "$att" -lt "$mic" ]
+  check "[mic] is left of the message field" [ "$mic" -lt "$field" ]
+  check "no microphone right of the message field" not_found "Record voice message"
+  "$ui" shot composer-mic
+  sent=$(voice_files)
+  "$ui" click-text "[mic]" 10
+  sleep 2
+  if "$ui" find "While using the app" > /dev/null 2>&1; then
+    "$ui" shot mic-permission
+    "$ui" click-text "While using the app"
+  elif "$ui" find "Allow" > /dev/null 2>&1; then
+    "$ui" shot mic-permission
+    "$ui" click-text "Allow"
+  fi
+  "$ui" click-text "[mic]" 10
+  check "a tap on [mic] starts a recording with [stop] in its place" "$ui" wait "[stop]" 10
+  sleep 3
+  "$ui" shot recording
+  "$ui" click-text "[stop]" 10
+  check "[stop] ends the recording and [mic] is back" "$ui" wait "[mic]" 10
+  "$ui" shot voice-preview
+  "$ui" click-text "Send Message" 10
+  check "the voice message is sent as an .m4a file" voice_file_sent "$sent"
+  "$ui" shot voice-sent
+}
+
 send_images() {
   add_images
   send_image test-card jpg
@@ -395,6 +447,7 @@ if [ "$cases" != onboarding ]; then
   create_local_chat
   check_home
   send_from_keyboard
+  send_voice
   send_images
 fi
 check "the app is running and logged no crash" app_running

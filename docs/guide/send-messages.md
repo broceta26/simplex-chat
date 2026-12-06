@@ -33,7 +33,8 @@ settings](./app-settings.md#opening-the-app-settings), in "Help & support" >
 
 ### Sending images and files
 
-- Tap 📎 (paperclip) button on the left of the message entry box.
+- Tap 📎 (paperclip) button on the left of the message entry box. On Android
+  and desktop, tap `[att]` to the left of the message prompt.
 - Choose between "Take picture", "Choose from library" and "Choose file" on
   iOS, "Camera", "Image", "Video" and "File" on Android, or "Image", "Video" and
   "File" on desktop.
@@ -53,10 +54,14 @@ badge](./supporter-badges.md).
 
 <img src="./images/send-messages-chat.png" alt="A chat with the message field, the paperclip on the left, and the microphone and lightning buttons on the right" width="288">
 
-- Tap 🎤 (microphone) button on the right of the message entry box.
+- Tap 🎤 (microphone) button on the right of the message entry box. On Android
+  and desktop, tap `[mic]` to the left of the message prompt, next to `[att]`:
+  nothing to the right of the message field records voice, so it can't be
+  tapped by mistake when sending.
 - Allow SimpleX Chat to record the voice if prompted. On Android, you will have
   to tap on the microphone button once again if this happens.
-- Speak, once you've finished the recording, tap on the square stop icon on the right.
+- Speak, once you've finished the recording, tap on the square stop icon on the
+  right, or on `[stop]` on Android and desktop.
 - You may listen to the recording before sending it, and re-record if necessary.
 - Tap on "Send" button to send the recorded voice message.
 
@@ -64,7 +69,7 @@ You can also tap and hold the microphone button to record a voice message. In th
 
 A voice message can be up to 5 minutes long.
 
-**Please note**: if the microphone button is gray, that means voice messages are
+**Please note**: if the microphone button or `[mic]` is gray, that means voice messages are
 disabled in this conversation. Tap it to see why. Ask your contact or group
 owner to enable them (they are enabled by default).
 

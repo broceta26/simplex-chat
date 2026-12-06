@@ -1836,9 +1836,19 @@ fun ComposeView(
           groupDirectInv = chat.chatInfo.contact.groupDirectInv
         )
       } else {
-        // Shapat: the attachment command sits to the left of the shell prompt.
-        Row(Modifier.padding(start = if (showAttachment) 4.dp else 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Shapat: the attachment and voice commands sit to the left of the shell prompt.
+        Row(Modifier.padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
           if (showAttachment) AttachmentCommand()
+          VoiceCommand(
+            composeState,
+            recState,
+            sendMsgEnabled = sendMsgEnabled.value,
+            nextConnect = chat.chatInfo.nextConnect,
+            isDirectChat = chat.chatInfo is ChatInfo.Direct,
+            needToAllowVoiceToContact = needToAllowVoiceToContact,
+            allowedVoiceByPrefs = allowedVoiceByPrefs,
+            allowVoiceToContact = ::allowVoiceToContact,
+          )
           ComposePrompt(cInfo)
           val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
             if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)

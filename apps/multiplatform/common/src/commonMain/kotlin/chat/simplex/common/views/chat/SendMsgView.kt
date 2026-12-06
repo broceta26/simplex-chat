@@ -76,8 +76,7 @@ fun SendMsgView(
   // Shapat: the message field sits right after the prompt, no frame
   Box(Modifier.padding(padding)) {
     val cs = composeState.value
-    val showVoiceButton = !nextConnect && cs.message.text.isEmpty() && showVoiceRecordIcon && !composeState.value.editing &&
-        !composeState.value.forwarding && cs.liveMessage == null && (cs.preview is ComposePreview.NoPreview || recState.value is RecordingState.Started) && (cs.contextItem !is ComposeContextItem.ReportedItem)
+    val showVoiceButton = showVoiceRecordIcon && voiceRecordingAvailable(cs, recState.value, nextConnect)
     val showDeleteTextButton = rememberSaveable { mutableStateOf(false) }
     val sendMsgButtonDisabled = !sendMsgEnabled || !cs.sendEnabled() ||
       (!allowedVoiceByPrefs && cs.preview is ComposePreview.VoicePreview) ||
@@ -143,38 +142,8 @@ fun SendMsgView(
         cs.contextItem is ComposeContextItem.ReportedItem -> {
           SendMsgButton(painterResource(MR.images.ic_check_filled), sendButtonSize, sendButtonAlpha, sendButtonColor, !sendMsgButtonDisabled, sendToConnect, sendMessage)
         }
-        showVoiceButton && sendMsgEnabled -> {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            val stopRecOnNextClick = remember { mutableStateOf(false) }
-            when {
-              needToAllowVoiceToContact || !allowedVoiceByPrefs -> {
-                DisallowedVoiceButton {
-                  if (needToAllowVoiceToContact) {
-                    showNeedToAllowVoiceAlert(allowVoiceToContact)
-                  } else {
-                    showDisabledVoiceAlert(isDirectChat)
-                  }
-                }
-              }
-              !allowedToRecordVoiceByPlatform() ->
-                VoiceButtonWithoutPermissionByPlatform()
-              else ->
-                RecordVoiceView(recState, stopRecOnNextClick)
-            }
-            if (sendLiveMessage != null
-              && updateLiveMessage != null
-              && (cs.preview !is ComposePreview.VoicePreview || !stopRecOnNextClick.value)
-              && cs.contextItem is ComposeContextItem.NoContextItem
-            ) {
-              Spacer(Modifier.width(12.dp))
-              StartLiveMessageButton {
-                if (composeState.value.preview is ComposePreview.NoPreview) {
-                  startLiveMessage(scope, sendLiveMessage, updateLiveMessage, sendButtonSize, sendButtonAlpha, composeState, liveMessageAlertShown)
-                }
-              }
-            }
-          }
-        }
+        // Shapat: the voice command [mic] is left of the prompt (VoiceCommand), nothing here can be tapped by mistake when sending
+        showVoiceButton && sendMsgEnabled -> {}
         cs.liveMessage?.sent == false && cs.message.text.isEmpty() -> {
           CancelLiveMessageButton {
             cancelLiveMessage?.invoke()
@@ -271,6 +240,49 @@ fun SendMsgView(
   }
 }
 
+fun voiceRecordingAvailable(cs: ComposeState, recState: RecordingState, nextConnect: Boolean): Boolean =
+  !nextConnect && cs.message.text.isEmpty() && !cs.editing && !cs.forwarding && cs.liveMessage == null &&
+      (cs.preview is ComposePreview.NoPreview || recState is RecordingState.Started) && cs.contextItem !is ComposeContextItem.ReportedItem
+
+// Shapat: the voice message command, [mic], to the left of the prompt; [stop] ends a recording started by a tap.
+@Composable
+fun VoiceCommand(
+  composeState: MutableState<ComposeState>,
+  recState: MutableState<RecordingState>,
+  sendMsgEnabled: Boolean,
+  nextConnect: Boolean,
+  isDirectChat: Boolean,
+  needToAllowVoiceToContact: Boolean,
+  allowedVoiceByPrefs: Boolean,
+  allowVoiceToContact: () -> Unit,
+) {
+  if (!sendMsgEnabled || !voiceRecordingAvailable(composeState.value, recState.value, nextConnect)) {
+    VoiceKey({}, enabled = false)
+    return
+  }
+  val stopRecOnNextClick = remember { mutableStateOf(false) }
+  when {
+    needToAllowVoiceToContact || !allowedVoiceByPrefs -> {
+      VoiceKey(muted = true, onClick = {
+        if (needToAllowVoiceToContact) {
+          showNeedToAllowVoiceAlert(allowVoiceToContact)
+        } else {
+          showDisabledVoiceAlert(isDirectChat)
+        }
+      })
+    }
+    !allowedToRecordVoiceByPlatform() ->
+      VoiceButtonWithoutPermissionByPlatform()
+    else ->
+      RecordVoiceView(recState, stopRecOnNextClick)
+  }
+}
+
+@Composable
+private fun VoiceKey(onClick: () -> Unit, enabled: Boolean = true, muted: Boolean = !enabled, interactionSource: MutableInteractionSource? = null) {
+  TermKey("mic", "", onClick, enabled = enabled, muted = muted, contentDescription = stringResource(MR.strings.icon_descr_record_voice_message), interactionSource = interactionSource)
+}
+
 @Composable
 expect fun allowedToRecordVoiceByPlatform(): Boolean
 
@@ -347,7 +359,7 @@ private fun RecordVoiceView(recState: MutableState<RecordingState>, stopRecOnNex
     }
     // Lock orientation to current orientation because screen rotation will break the recording
     LockToCurrentOrientationUntilDispose()
-    StopRecordButton(stopRecordingAndAddAudio)
+    TermKey("stop", "", stopRecordingAndAddAudio, contentDescription = stringResource(MR.strings.icon_descr_record_voice_message))
   } else {
     val startRecording: () -> Unit = {
       val filePath = rec.start { progress: Int?, finished: Boolean ->
@@ -376,63 +388,13 @@ private fun RecordVoiceView(recState: MutableState<RecordingState>, stopRecOnNex
       onCancel = stopRecordingAndAddAudio,
       onRelease = stopRecordingAndAddAudio
     )
-    RecordVoiceButton(interactionSource)
-  }
-}
-
-@Composable
-private fun DisallowedVoiceButton(onClick: () -> Unit) {
-  IconButton(onClick, Modifier.size(36.dp)) {
-    Icon(
-      painterResource(MR.images.ic_keyboard_voice),
-      stringResource(MR.strings.icon_descr_record_voice_message),
-      tint = MaterialTheme.colors.secondary,
-      modifier = Modifier
-        .size(36.dp)
-        .padding(4.dp)
-    )
+    VoiceKey({}, interactionSource = interactionSource)
   }
 }
 
 @Composable
 fun VoiceButtonWithoutPermission(onClick: () -> Unit) {
-  IconButton(onClick, Modifier.size(36.dp)) {
-    Icon(
-      painterResource(MR.images.ic_keyboard_voice_filled),
-      stringResource(MR.strings.icon_descr_record_voice_message),
-      tint = MaterialTheme.colors.primary,
-      modifier = Modifier
-        .size(34.dp)
-        .padding(4.dp)
-    )
-  }
-}
-
-@Composable
-private fun StopRecordButton(onClick: () -> Unit) {
-  IconButton(onClick, Modifier.size(36.dp)) {
-    Icon(
-      painterResource(MR.images.ic_stop_filled),
-      stringResource(MR.strings.icon_descr_record_voice_message),
-      tint = MaterialTheme.colors.primary,
-      modifier = Modifier
-        .size(36.dp)
-        .padding(4.dp)
-    )
-  }
-}
-
-@Composable
-private fun RecordVoiceButton(interactionSource: MutableInteractionSource) {
-  // Shapat: a bordered terminal key with the microphone
-  IconButton({}, Modifier.size(40.dp), interactionSource = interactionSource) {
-    Icon(
-      painterResource(MR.images.ic_keyboard_voice_filled),
-      stringResource(MR.strings.icon_descr_record_voice_message),
-      tint = KaliOk,
-      modifier = Modifier.size(38.dp).clip(RoundedCornerShape(3.dp)).border(1.dp, KaliMuted.copy(alpha = 0.55f), RoundedCornerShape(3.dp)).padding(8.dp)
-    )
-  }
+  VoiceKey(onClick)
 }
 
 @Composable
@@ -505,31 +467,6 @@ private fun SendMsgButton(
         Icon(icon, stringResource(MR.strings.icon_descr_send_message), Modifier.size(22.dp), tint = if (enabled) KaliOk else MaterialTheme.colors.secondary)
       }
     }
-  }
-}
-
-@Composable
-private fun StartLiveMessageButton(onClick: () -> Unit) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val ripple = remember { ripple(bounded = false, radius = 24.dp) }
-  Box(
-    modifier = Modifier.requiredSize(36.dp)
-      .clickable(
-        onClick = onClick,
-        role = Role.Button,
-        interactionSource = interactionSource,
-        indication = ripple
-      ),
-    contentAlignment = Alignment.Center
-  ) {
-    Icon(
-      BoltFilled,
-      stringResource(MR.strings.icon_descr_send_message),
-      tint = MaterialTheme.colors.primary,
-      modifier = Modifier
-        .size(36.dp)
-        .padding(4.dp)
-    )
   }
 }
 

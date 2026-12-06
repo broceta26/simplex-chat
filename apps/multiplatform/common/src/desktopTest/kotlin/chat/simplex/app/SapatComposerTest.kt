@@ -19,6 +19,8 @@ import kotlin.io.path.createTempFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 class SapatComposerTest {
@@ -126,6 +128,50 @@ class SapatComposerTest {
       assertTrue(attach.fetchSemanticsNode().boundsInRoot.right <= input.fetchSemanticsNode().boundsInRoot.left)
       attach.performClick()
       runOnIdle { assertTrue(opened) }
+    } finally {
+      chatParseMarkdown = parseMarkdown
+    }
+  }
+
+  @Test
+  fun voiceCommandIsLeftOfTheInputAndNothingButSendIsRightOfIt() = runComposeUiTest {
+    val parseMarkdown = chatParseMarkdown
+    chatParseMarkdown = { "{\"formattedText\":null}" }
+    try {
+      val composeState = mutableStateOf(ComposeState(useLinkPreviews = false))
+      setContent {
+        SimpleXTheme {
+          ComposeView(
+            rhId = null,
+            chatModel = ChatModel,
+            chatsCtx = ChatModel.chatsContext,
+            chat = Chat.sampleData,
+            composeState = remember { composeState },
+            showCommandsMenu = remember { mutableStateOf(false) },
+            attachmentOption = remember { mutableStateOf<AttachmentOption?>(null) },
+            showChooseAttachment = {},
+            focusRequester = null,
+          )
+        }
+      }
+      onNodeWithContentDescription("Record voice message", useUnmergedTree = true).assertDoesNotExist()
+      val attach = onNodeWithText("[att]").fetchSemanticsNode().boundsInRoot
+      val mic = onNodeWithText("[mic]").assertIsEnabled()
+      val micBounds = mic.fetchSemanticsNode().boundsInRoot
+      val input = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+      assertTrue(attach.right <= micBounds.left, "[att] is left of [mic]")
+      assertTrue(micBounds.right <= input.left, "[mic] is left of the input")
+
+      // Right of the input there is only the desktop emoji key while the message is empty.
+      fun keysRightOfInput() = onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        .filter { it.boundsInRoot.left >= input.right }
+        .map { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: it.config.getOrNull(SemanticsProperties.Text)?.joinToString() ?: "" }
+      assertEquals(listOf("Emoji"), keysRightOfInput())
+
+      onNode(hasSetTextAction()).performTextInput("hello")
+      onNodeWithText("[mic]").assertIsNotEnabled()
+      runOnIdle { assertEquals("hello", composeState.value.message.text) }
+      assertEquals(setOf("Send Message", "Emoji"), keysRightOfInput().toSet())
     } finally {
       chatParseMarkdown = parseMarkdown
     }
