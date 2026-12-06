@@ -145,7 +145,13 @@ class Matrix:
             ):
                 continue
             name = self._room_name(state, bot, room_id)
-            rooms.append(Portal(room_id, network, name, invited=True))
+            candidate = Portal(room_id, network, name, invited=True)
+            # The bridge names a chat after inviting, so the invite state often lacks
+            # the name; joining reads the current state.
+            try:
+                rooms.append(await self.open_portal(candidate))
+            except (BridgeError, httpx.HTTPStatusError):
+                rooms.append(candidate)
         return sorted(rooms, key=lambda room: (-room.activity, room.name.casefold(), room.room_id))
 
     @staticmethod

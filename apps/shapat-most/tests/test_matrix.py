@@ -110,10 +110,9 @@ async def test_matrix_ignores_redactions_edits_and_echoes_without_making_calls()
     assert len(reads) == 1
 
 
-async def test_matrix_includes_invited_rooms_without_joining_or_fetching_history():
+async def test_matrix_joins_verified_invites_to_read_the_current_name():
     state = [
         {"type": "m.room.create", "sender": BOT, "content": {}},
-        {"type": "m.room.name", "sender": BOT, "content": {"name": "A chat"}},
         {
             "type": "m.room.member",
             "sender": BOT,
@@ -121,26 +120,44 @@ async def test_matrix_includes_invited_rooms_without_joining_or_fetching_history
             "content": {"membership": "invite"},
         },
     ]
+    current = [
+        {
+            "type": "m.bridge",
+            "sender": BOT,
+            "content": {
+                "bridgebot": BOT,
+                "channel": {"id": "1@lid", "displayname": "Alice"},
+                "com.beeper.room_type.v2": "dm",
+            },
+        },
+    ]
+    calls = []
 
     def handle(request):
-        assert request.method == "GET" and request.url.path == "/_matrix/client/v3/sync"
-        return httpx.Response(
-            200,
-            json={
-                "rooms": {
-                    "invite": {
-                        ROOM: {"invite_state": {"events": state}},
-                        "!forged:local": {"invite_state": {"events": state[1:]}},
-                    }
+        calls.append((request.method, request.url.path))
+        if request.url.path == "/_matrix/client/v3/sync":
+            return httpx.Response(
+                200,
+                json={
+                    "rooms": {
+                        "invite": {
+                            ROOM: {"invite_state": {"events": state}},
+                            "!forged:local": {"invite_state": {"events": state[1:]}},
+                        }
+                    },
                 },
-            },
-        )
+            )
+        if request.method == "POST":
+            return httpx.Response(200, json={"room_id": ROOM})
+        return httpx.Response(200, json=current)
 
     async with httpx.AsyncClient(
         base_url="http://matrix", transport=httpx.MockTransport(handle)
     ) as http:
         rooms = await Matrix(http, ADMIN).catalog("whatsapp")
-    assert rooms == [Portal(ROOM, "whatsapp", "A chat", invited=True)]
+    assert rooms == [Portal(ROOM, "whatsapp", "Alice", "1@lid", True)]
+    assert ("POST", "/_matrix/client/v3/join/!room:local") in calls
+    assert not any("forged" in path for _, path in calls)
 
 
 async def test_matrix_sync_paginates_limited_timeline_in_forward_order():
