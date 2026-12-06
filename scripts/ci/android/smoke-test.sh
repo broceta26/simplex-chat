@@ -362,8 +362,8 @@ voice_file_sent() {
   done
 }
 
-# [att] [mic] are in a row of their own above the prompt, left-aligned: the first tap on [mic] asks for the
-# microphone, the next starts a recording, [stop] in its place ends it, and the send key sends the voice message.
+# [att] [mic] are in a row of their own above the prompt, left-aligned: a tap on [mic] starts a recording (the first
+# one asks for the microphone when the app has no permission), [stop] in its place ends it, and the send key sends the voice message.
 send_voice() {
   local att mic att_y mic_y field field_y sent
   "$ui" wait "[mic]" 10
@@ -381,14 +381,17 @@ send_voice() {
   sent=$(voice_files)
   "$ui" click-text "[mic]" 10
   sleep 2
-  if "$ui" find "While using the app" > /dev/null 2>&1; then
-    "$ui" shot mic-permission
-    "$ui" click-text "While using the app"
-  elif "$ui" find "Allow" > /dev/null 2>&1; then
-    "$ui" shot mic-permission
-    "$ui" click-text "Allow"
+  # Without the microphone permission, the first tap asks for it and the next one records.
+  if ! "$ui" find "[stop]" > /dev/null 2>&1; then
+    if "$ui" find "While using the app" > /dev/null 2>&1; then
+      "$ui" shot mic-permission
+      "$ui" click-text "While using the app"
+    elif "$ui" find "Allow" > /dev/null 2>&1; then
+      "$ui" shot mic-permission
+      "$ui" click-text "Allow"
+    fi
+    "$ui" click-text "[mic]" 10
   fi
-  "$ui" click-text "[mic]" 10
   check "a tap on [mic] starts a recording with [stop] in its place" "$ui" wait "[stop]" 10
   sleep 3
   "$ui" shot recording
