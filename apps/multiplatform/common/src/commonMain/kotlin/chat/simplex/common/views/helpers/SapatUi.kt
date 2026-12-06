@@ -39,7 +39,7 @@ private val termRadius = RoundedCornerShape(3.dp)
 private val mono = FontFamily.Monospace
 
 // The Shapat release number people see ("Shapat 16 (tty1)", "version = 16 (7.1.8)"); raise it with every release
-const val SAPAT_RELEASE = 16
+const val SAPAT_RELEASE = 20
 
 // the smallest touch target for anything tappable
 val SAPAT_TOUCH: Dp = 44.dp
