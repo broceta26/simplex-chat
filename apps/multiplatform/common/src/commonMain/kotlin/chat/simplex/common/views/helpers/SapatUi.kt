@@ -145,9 +145,13 @@ fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier,
 //   ┌──(you㉿shapat)-[~]
 //   └─$ command
 // The frame, your name and the $ are the one blue accent; the path is white.
+// Kali's ㉿ between the user and the host; Android's monospace font has no ㉿, and its fallback glyph runs over the
+// name, so the phone shows @ there.
+val sapatPromptAt: String get() = if (chat.simplex.common.platform.appPlatform.isAndroid) "@" else "㉿"
+
 fun sapatPromptHead(user: String, host: String = "shapat", path: String = "~"): AnnotatedString = buildAnnotatedString {
   withStyle(SpanStyle(color = KaliMe)) { append("┌──(") }
-  withStyle(SpanStyle(color = KaliMe, fontWeight = FontWeight.Bold)) { append("$user㉿$host") }
+  withStyle(SpanStyle(color = KaliMe, fontWeight = FontWeight.Bold)) { append("$user$sapatPromptAt$host") }
   withStyle(SpanStyle(color = KaliMe)) { append(")-[") }
   withStyle(SpanStyle(color = KaliWhite, fontWeight = FontWeight.Bold)) { append(path) }
   withStyle(SpanStyle(color = KaliMe)) { append("]") }
