@@ -307,7 +307,7 @@ object AppearanceScope {
 
         @Composable
         fun TerminalPreviewRow(item: ChatItem, older: ChatItem?, sender: ChatItemSender) {
-          TerminalChatItemRow(sender, gutter = 0.dp, topGap = terminalRowGap(item, older, separated = false, largeGap = true, hasSenderRow = true).toDp()) {
+          TerminalChatItemRow(sender, gutter = 0.dp, topGap = terminalRowGap(item, older, separated = false, largeGap = true, hasSenderRow = true).toDp(), sent = item.chatDir.sent) {
             PreviewChatItemView(item)
           }
         }

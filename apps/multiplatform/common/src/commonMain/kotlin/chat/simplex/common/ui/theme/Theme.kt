@@ -798,8 +798,13 @@ val TmuxGreen = KaliBar
 val TmuxInk = KaliText
 // the selected chat row in the desktop two-pane layout
 val KaliSelected = Color(0xFF26282B)
-// group members' names are all white; you are always KaliRoot (grey)
-val KaliMemberColors = listOf(KaliName)
+// the other side's names, one steady muted tint per person (sand, sage, steel, lilac, clay, teal): shades that tell
+// people apart, not bright colours; you are always KaliRoot (grey)
+val KaliMemberColors = listOf(
+  Color(0xFFD8C7A6), Color(0xFFA8C8A0), Color(0xFFA3BAD4), Color(0xFFC3AED6), Color(0xFFD9AFA3), Color(0xFF9DCAC4),
+)
+// the text of your own messages: the secondary grey, so received messages (near white) stand out from yours
+val KaliOwnText = KaliSecondary
 
 val KaliColorPalette = darkColors(
   primary = KaliOk,

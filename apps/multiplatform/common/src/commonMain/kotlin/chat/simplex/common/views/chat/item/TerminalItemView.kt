@@ -47,6 +47,7 @@ import chat.simplex.common.platform.appPlatform
 import chat.simplex.common.platform.chatModel
 import chat.simplex.common.ui.theme.DEFAULT_PADDING_HALF
 import chat.simplex.common.ui.theme.appColors
+import chat.simplex.common.ui.theme.KaliOwnText
 import chat.simplex.common.views.chat.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.res.*
@@ -384,7 +385,7 @@ private fun SenderNameAndRole(sender: ChatItemSender, modifier: Modifier) {
       Modifier.weight(1f, false),
       fontSize = MaterialTheme.typography.body1.fontSize,
       fontWeight = FontWeight.SemiBold,
-      // Shapat Terminal: names read like a shell prompt, your own in the root red, others in the path blue
+      // Shapat Terminal: your name grey, each other person in a steady muted tint
       color = terminalSenderColor(sender),
       overflow = TextOverflow.Ellipsis,
       maxLines = 1
@@ -419,6 +420,7 @@ fun TerminalChatItemRow(
   topGap: Dp,
   modifier: Modifier = Modifier,
   time: String? = null,
+  sent: Boolean = false,
   content: @Composable () -> Unit
 ) {
   Layout(
@@ -431,7 +433,11 @@ fun TerminalChatItemRow(
         }
       }
       Box {
-        CompositionLocalProvider(LocalTerminalGutter provides gutter, content = content)
+        CompositionLocalProvider(
+          LocalTerminalGutter provides gutter,
+          LocalMessageTextColor provides if (sent) KaliOwnText else Color.Unspecified,
+          content = content
+        )
       }
     },
     modifier.fillMaxWidth()
@@ -453,7 +459,7 @@ fun TerminalChatItemRow(
 
 private val TERMINAL_PREFIX_SPACE: Dp = 7.dp
 
-// "12:38 ana>" — the time muted, the name in its steady colour (you in red)
+// "12:38 ana>" — the time muted, the name in its steady colour (you in grey)
 @Composable
 private fun TerminalPrefix(sender: ChatItemSender, time: String?, modifier: Modifier) {
   Text(
@@ -476,8 +482,7 @@ private fun TerminalPrefix(sender: ChatItemSender, time: String?, modifier: Modi
   )
 }
 
-// you are red; in a direct chat the other side is blue; group members each get a steady colour
-// (only group senders come with a member image)
+// you are grey; everyone else, in direct chats and groups, gets a steady muted tint by name
 fun terminalSenderColor(sender: ChatItemSender): Color =
   memberColor(sender.name, sender.own)
 

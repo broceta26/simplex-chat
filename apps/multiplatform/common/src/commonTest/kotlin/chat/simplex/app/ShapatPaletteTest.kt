@@ -58,7 +58,7 @@ class ShapatPaletteTest {
   fun terminalPiecesAreReadable() {
     val surfaces = listOf("window" to KaliWindow, "bar" to KaliBar, "composer" to KaliCompose, "selected row" to KaliSelected)
     val inks = listOf(
-      "text" to KaliText, "you" to KaliRoot, "contact in the prompt" to KaliPath, "ok (green)" to KaliOk,
+      "text" to KaliText, "your text" to KaliOwnText, "you" to KaliRoot, "contact in the prompt" to KaliPath, "ok (green)" to KaliOk,
       "unread" to KaliWarn, "group" to KaliGroup, "error" to KaliError,
     ) + KaliMemberColors.mapIndexed { i, mc -> "member colour $i" to mc }
     check("terminal pieces", surfaces.flatMap { (sn, sc) -> inks.map { (iname, ic) -> Triple("$iname on $sn", ic, sc) } } + listOf(
@@ -80,7 +80,10 @@ class ShapatPaletteTest {
       "you" to KaliRoot, "path" to KaliPath, "unread" to KaliWarn, "group" to KaliGroup, "names" to KaliName, "secondary" to KaliSecondary,
       "tmux bar" to TmuxGreen, "tmux text" to TmuxInk,
     ).forEach { (n, col) -> assertTrue(isGrey(col), "$n is grey or white") }
-    KaliMemberColors.forEach { assertTrue(isGrey(it), "member colour is grey or white") }
+    // the names of others are muted tints: never grey (so they differ from you), never bright
+    KaliMemberColors.forEach { assertTrue(!isGrey(it) && maxOf(it.red, it.green, it.blue) - minOf(it.red, it.green, it.blue) < 0.22f, "member colour is a muted tint") }
+    assertTrue(KaliMemberColors.toSet().size == KaliMemberColors.size && KaliRoot !in KaliMemberColors, "member colours are distinct and not yours")
+    assertTrue(isGrey(KaliOwnText) && KaliOwnText != KaliText, "your text is a grey apart from the received text")
     assertTrue(c.primary == KaliOk && KaliOk == Color(0xFF3DDC84), "the accent is the one green")
   }
 
@@ -99,12 +102,13 @@ class ShapatPaletteTest {
   }
 
   @Test
-  fun youAreGreyAndOthersWhite() {
+  fun youAreGreyAndOthersTinted() {
     assertTrue(chat.simplex.common.views.helpers.memberColor("bojan", own = true) == KaliRoot)
-    for (name in listOf("bojan", "stefan", "milos", "ana")) {
-      val mc = chat.simplex.common.views.helpers.memberColor(name, own = false)
-      assertTrue(mc == KaliName && mc != KaliRoot, name)
-    }
+    val names = listOf("bojan", "stefan", "milos", "ana", "marko", "jelena")
+    val colours = names.map { chat.simplex.common.views.helpers.memberColor(it, own = false) }
+    colours.forEachIndexed { i, mc -> assertTrue(mc in KaliMemberColors && mc != KaliRoot, names[i]) }
+    assertTrue(colours.toSet().size > 1, "members differ")
+    assertTrue(colours == names.map { chat.simplex.common.views.helpers.memberColor(it, own = false) }, "steady per name")
   }
 
   @Test

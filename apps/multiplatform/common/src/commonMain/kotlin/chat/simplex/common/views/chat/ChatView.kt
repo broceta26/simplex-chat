@@ -2020,7 +2020,8 @@ fun BoxScope.ChatItemsList(
                 0.dp,
                 terminalGap.toDp(),
                 Modifier.terminalStartOffset { selectionOffset }.then(if (selectionVisible) Modifier else swipeableModifier),
-                time = terminalTime(cItem)
+                time = terminalTime(cItem),
+                sent = cItem.chatDir.sent
               ) {
                 ChatItemViewShortHand(cItem, itemSeparation, range, swipeOffset = dismissState.offset.value, highlighted = highlighted, bubbleInteractionSource = rowInteractionSource)
               }
