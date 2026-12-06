@@ -122,13 +122,17 @@ fun PasscodeView(
   }
 }
 
-// Shapat: the lock screen is a tty login. The PIN is typed into "Password:", shown as dots with a block cursor.
+// the first line of the lock screen: the app version as the system name
+fun ttyBanner(versionName: String = appVersionInfo.first): String = "Shapat $versionName (tty1)"
+
+// Shapat: the lock screen is a tty login with the app version. The digits go into "PIN:" (not "Password:", which
+// people took for the database password), shown as dots with a block cursor.
 @Composable
 private fun TtyLogin(passcode: MutableState<String>, title: String, reason: String?, modifier: Modifier) {
   val mono = FontFamily.Monospace
   val login = chat.simplex.common.platform.chatModel.currentUser.value?.displayName ?: "shapat"
   Column(modifier) {
-    Text("Shapat $SAPAT_RELEASE (tty1)", color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
+    Text(ttyBanner(), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
     Spacer(Modifier.height(18.dp))
     Text(
       buildAnnotatedString {
@@ -140,7 +144,7 @@ private fun TtyLogin(passcode: MutableState<String>, title: String, reason: Stri
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(
         buildAnnotatedString {
-          withStyle(SpanStyle(color = KaliText, fontWeight = FontWeight.Bold)) { append("Password: ") }
+          withStyle(SpanStyle(color = KaliText, fontWeight = FontWeight.Bold)) { append("PIN: ") }
           withStyle(SpanStyle(color = KaliText)) { append("●".repeat(passcode.value.length)) }
         },
         fontFamily = mono, fontSize = 16.sp, maxLines = 1

@@ -64,10 +64,14 @@ class SapatGatesTest {
     // no bottom buttons and no cancel key: the red X only clears the digits
     onAllNodesWithText(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
     onAllNodesWithContentDescription(generalGetString(MR.strings.cancel_verb)).assertCountEquals(0)
+    // a tty login with the app's own version; the digits go into "PIN:", not "Password:" (that is the database's)
+    onNodeWithText("Shapat ${chat.simplex.common.platform.appVersionInfo.first} (tty1)").assertExists()
+    onNodeWithText("Shapat 16 (tty1)").assertDoesNotExist()
     for (d in "1379") onNodeWithText(d.toString()).performClick()
-    onNodeWithText("Password: ●●●●").assertExists()
+    onNodeWithText("PIN: ●●●●").assertExists()
+    onAllNodesWithText("Password:", substring = true).assertCountEquals(0)
     onNodeWithContentDescription(generalGetString(MR.strings.clear_verb)).performClick()
-    onNodeWithText("Password: ●●●●").assertDoesNotExist()
+    onNodeWithText("PIN: ●●●●").assertDoesNotExist()
     onNodeWithText(generalGetString(MR.strings.new_passcode)).assertExists()
     assertFalse(cancelled)
     // the green check is the submit key, disabled until 4 digits
@@ -237,5 +241,11 @@ class SapatGatesTest {
       if (oldStyle == null) settings.remove("SapatStyle") else settings.putString("SapatStyle", oldStyle)
       chat.simplex.common.ui.theme.ThemeManager.applyTheme(theme)
     }
+  }
+
+  @Test
+  fun lockScreenBannerShowsTheAppVersion() {
+    assertEquals("Shapat 7.1.12 (tty1)", chat.simplex.common.views.localauth.ttyBanner("7.1.12"))
+    assertEquals("Shapat ${chat.simplex.common.platform.appVersionInfo.first} (tty1)", chat.simplex.common.views.localauth.ttyBanner())
   }
 }

@@ -41,7 +41,7 @@ fun PasscodeEntry(
   keys: PasscodeKeys,
   modifier: Modifier = Modifier,
 ) {
-  // Shapat: the entered PIN is shown on the "Password:" line above, so the keypad stands alone
+  // Shapat: the entered PIN is shown on the "PIN:" line above, so the keypad stands alone
   Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.BottomCenter) {
       if (vertical) {
