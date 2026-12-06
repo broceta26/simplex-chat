@@ -1836,28 +1836,33 @@ fun ComposeView(
           groupDirectInv = chat.chatInfo.contact.groupDirectInv
         )
       } else {
-        // Shapat: the attachment and voice commands sit to the left of the shell prompt.
-        Row(Modifier.padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-          if (showAttachment) AttachmentCommand()
-          VoiceCommand(
-            composeState,
-            recState,
-            sendMsgEnabled = sendMsgEnabled.value,
-            nextConnect = chat.chatInfo.nextConnect,
-            isDirectChat = chat.chatInfo is ChatInfo.Direct,
-            needToAllowVoiceToContact = needToAllowVoiceToContact,
-            allowedVoiceByPrefs = allowedVoiceByPrefs,
-            allowVoiceToContact = ::allowVoiceToContact,
-          )
-          ComposePrompt(cInfo)
-          val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
-            if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)
-            else null
+        // Shapat: the commands ([att] [mic], emoji, bot commands) are in their own row above the prompt;
+        // the prompt row has only the message field and the send button.
+        Column {
+          Row(Modifier.padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (showAttachment) AttachmentCommand()
+            VoiceCommand(
+              composeState,
+              recState,
+              sendMsgEnabled = sendMsgEnabled.value,
+              nextConnect = chat.chatInfo.nextConnect,
+              isDirectChat = chat.chatInfo is ChatInfo.Direct,
+              needToAllowVoiceToContact = needToAllowVoiceToContact,
+              allowedVoiceByPrefs = allowedVoiceByPrefs,
+              allowVoiceToContact = ::allowVoiceToContact,
+            )
+            ComposeActionButtons()
           }
-          Box(Modifier.weight(1f)) {
-            SendMsgView_(disableSendButton = disableSendButton, placeholder = broadcastPlaceholder)
+          Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            ComposePrompt(cInfo)
+            val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
+              if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)
+              else null
+            }
+            Box(Modifier.weight(1f)) {
+              SendMsgView_(disableSendButton = disableSendButton, placeholder = broadcastPlaceholder)
+            }
           }
-          ComposeActionButtons()
         }
       }
     }

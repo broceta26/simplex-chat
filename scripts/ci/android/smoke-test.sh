@@ -2,7 +2,7 @@
 
 # Installs the APK in the booted emulator (emulator.sh) and runs the scripted UI cases with the ui helper: the mandatory
 # PIN, onboarding to the chat list, a local group, then the chat list with the top bar (the default) and with the reachable toolbar, then
-# a voice message recorded with [mic], tests/fixtures/test.jpg and logo-large-rgba.png picked in the system's image picker and sent in the group.
+# a voice message recorded with [mic] from the row above the prompt, tests/fixtures/test.jpg and logo-large-rgba.png picked in the system's image picker and sent in the group.
 # Usage: scripts/ci/android/smoke-test.sh <apk> <output dir> [start|onboarding|layouts|backend]
 # With "start" it stops at the first screen, for an agent to go on from; with "onboarding", at the chat list. "backend"
 # also adds the test SMP server (NAMES_SERVER, from backend.sh, reached through emulator.sh reverse) under Your servers
@@ -328,6 +328,7 @@ send_from_keyboard() {
   "$ui" click-text "$local_chat" 10
   "$ui" wait "[att]" 10
   check "the compose area has no paperclip" not_found "Attach"
+  "$ui" shot composer-empty
   read -r x y < <(field_below "$local_chat") || fail "no compose text field"
   adb shell settings put secure show_ime_with_hard_keyboard 1
   "$ui" click "$x" "$y"
@@ -361,17 +362,21 @@ voice_file_sent() {
   done
 }
 
-# [mic] is to the left of the message field, after [att]: the first tap asks for the microphone, the next starts a
-# recording, [stop] in its place ends it, and the send key on the right sends the voice message.
+# [att] [mic] are in a row of their own above the prompt, left-aligned: the first tap on [mic] asks for the
+# microphone, the next starts a recording, [stop] in its place ends it, and the send key sends the voice message.
 send_voice() {
-  local att mic field sent
+  local att mic att_y mic_y field field_y sent
   "$ui" wait "[mic]" 10
   att=$(x_of "[att]") || fail "no [att]"
   mic=$(x_of "[mic]") || fail "no [mic]"
-  read -r field _ < <(field_below "$local_chat") || fail "no compose text field"
+  att_y=$(y_of "[att]") || fail "no [att]"
+  mic_y=$(y_of "[mic]") || fail "no [mic]"
+  read -r field field_y < <(field_below "$local_chat") || fail "no compose text field"
   check "[mic] is right of [att]" [ "$att" -lt "$mic" ]
-  check "[mic] is left of the message field" [ "$mic" -lt "$field" ]
-  check "no microphone right of the message field" not_found "Record voice message"
+  check "[att] and [mic] are in one row" [ "$att_y" -eq "$mic_y" ]
+  check "[att] and [mic] are above the message field" [ "$mic_y" -lt "$field_y" ]
+  check "[att] starts left of the message field" [ "$att" -lt "$field" ]
+  check "no microphone icon in the compose area" not_found "Record voice message"
   "$ui" shot composer-mic
   sent=$(voice_files)
   "$ui" click-text "[mic]" 10

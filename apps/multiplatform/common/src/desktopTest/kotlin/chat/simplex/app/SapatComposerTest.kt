@@ -102,7 +102,7 @@ class SapatComposerTest {
   }
 
   @Test
-  fun attachmentCommandIsLeftOfTheInputAndOpensTheChooser() = runComposeUiTest {
+  fun attachmentCommandIsAboveTheInputAndOpensTheChooser() = runComposeUiTest {
     val parseMarkdown = chatParseMarkdown
     chatParseMarkdown = { "{\"formattedText\":null}" }
     try {
@@ -125,7 +125,7 @@ class SapatComposerTest {
       onNodeWithContentDescription("Attach", useUnmergedTree = true).assertDoesNotExist()
       val attach = onNodeWithText("[att]")
       val input = onNode(hasSetTextAction())
-      assertTrue(attach.fetchSemanticsNode().boundsInRoot.right <= input.fetchSemanticsNode().boundsInRoot.left)
+      assertTrue(attach.fetchSemanticsNode().boundsInRoot.bottom <= input.fetchSemanticsNode().boundsInRoot.top, "[att] is in the row above the input")
       attach.performClick()
       runOnIdle { assertTrue(opened) }
     } finally {
@@ -134,7 +134,7 @@ class SapatComposerTest {
   }
 
   @Test
-  fun voiceCommandIsLeftOfTheInputAndNothingButSendIsRightOfIt() = runComposeUiTest {
+  fun attachmentAndVoiceCommandsAreInARowAboveThePromptAndOnlySendIsInThePromptRow() = runComposeUiTest {
     val parseMarkdown = chatParseMarkdown
     chatParseMarkdown = { "{\"formattedText\":null}" }
     try {
@@ -159,19 +159,27 @@ class SapatComposerTest {
       val mic = onNodeWithText("[mic]").assertIsEnabled()
       val micBounds = mic.fetchSemanticsNode().boundsInRoot
       val input = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+      val prompt = onNodeWithText("$", substring = true).fetchSemanticsNode().boundsInRoot
+      // [att] [mic], left-aligned, in the row above the prompt
       assertTrue(attach.right <= micBounds.left, "[att] is left of [mic]")
-      assertTrue(micBounds.right <= input.left, "[mic] is left of the input")
+      assertTrue(attach.bottom <= input.top && micBounds.bottom <= input.top, "[att] and [mic] are above the input")
+      assertTrue(attach.bottom <= prompt.top, "[att] is above the prompt")
+      assertTrue(attach.left <= prompt.left, "the command row starts at the left edge, as the prompt does")
+      assertTrue(prompt.right <= input.left, "the prompt is left of the input")
 
-      // Right of the input there is only the desktop emoji key while the message is empty.
-      fun keysRightOfInput() = onAllNodes(hasClickAction()).fetchSemanticsNodes()
-        .filter { it.boundsInRoot.left >= input.right }
+      // In the prompt row there is nothing to tap but the field itself, and the send key once a message is typed.
+      fun keysInPromptRow() = onAllNodes(hasClickAction() and !hasSetTextAction()).fetchSemanticsNodes()
+        .filter { it.boundsInRoot.center.y in input.top..input.bottom }
         .map { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: it.config.getOrNull(SemanticsProperties.Text)?.joinToString() ?: "" }
-      assertEquals(listOf("Emoji"), keysRightOfInput())
+      assertEquals(emptyList(), keysInPromptRow())
+      assertTrue(onAllNodesWithText("[att]").fetchSemanticsNodes().none { it.boundsInRoot.center.y in input.top..input.bottom })
 
       onNode(hasSetTextAction()).performTextInput("hello")
       onNodeWithText("[mic]").assertIsNotEnabled()
       runOnIdle { assertEquals("hello", composeState.value.message.text) }
-      assertEquals(setOf("Send Message", "Emoji"), keysRightOfInput().toSet())
+      assertEquals(listOf("Send Message"), keysInPromptRow())
+      val send = onNodeWithContentDescription("Send Message").fetchSemanticsNode().boundsInRoot
+      assertTrue(send.left >= input.right - 1f, "the send key is right of the input, as in v17")
     } finally {
       chatParseMarkdown = parseMarkdown
     }
