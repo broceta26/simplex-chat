@@ -18,6 +18,7 @@ import chat.simplex.common.platform.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import chat.simplex.common.views.helpers.*
+import androidx.compose.ui.text.style.TextOverflow
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.chatlist.openInviteContacts
 import chat.simplex.common.views.chatlist.openNewGroup
@@ -63,7 +64,7 @@ fun AddByNameView(rhId: Long?, close: () -> Unit, initial: String = "") {
     Box(Modifier.weight(1f)) {
     ColumnWithScrollBarNoAppBar(Modifier.padding(horizontal = 14.dp)) {
       Spacer(Modifier.height(10.dp))
-      Text(sapatPrompt(me, command = "shapat add"), fontFamily = mono, fontSize = 15.sp, maxLines = 1)
+      Text(sapatPrompt(me, command = "shapat add"), fontFamily = mono, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
       Text(stringResource(MR.strings.sapat_add_who), color = KaliText, fontFamily = mono, fontSize = 15.sp, fontWeight = FontWeight.Bold)
       Text(stringResource(MR.strings.sapat_add_type_name), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
       Spacer(Modifier.height(14.dp))
@@ -84,7 +85,7 @@ fun AddByNameView(rhId: Long?, close: () -> Unit, initial: String = "") {
         target != null -> {
           Text(
             buildAnnotatedString {
-              withStyle(SpanStyle(color = KaliOk)) { append("[+] ") }
+              withStyle(SpanStyle(color = KaliAccent)) { append("[+] ") }
               withStyle(SpanStyle(color = KaliText)) { append(String.format(generalGetString(MR.strings.sapat_add_found), "")) }
               withStyle(SpanStyle(color = KaliPath, fontWeight = FontWeight.Bold)) { append(text.trim()) }
             },
@@ -92,11 +93,11 @@ fun AddByNameView(rhId: Long?, close: () -> Unit, initial: String = "") {
           )
           Row(Modifier.padding(start = 32.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(MR.strings.sapat_add_send_request), color = KaliText, fontFamily = mono, fontSize = 15.sp)
-            TermChoice(stringResource(MR.strings.sapat_yes), KaliOk, enabled = !inProgress) { connect() }
+            TermChoice(stringResource(MR.strings.sapat_yes), KaliAccent, enabled = !inProgress) { connect() }
             TermChoice(stringResource(MR.strings.sapat_no), KaliText, enabled = !inProgress) { text = "" }
           }
         }
-        text.isNotEmpty() -> Text("[!] " + stringResource(MR.strings.sapat_name_or_code).lowercase() + "?", color = KaliRoot, fontFamily = mono, fontSize = 15.sp)
+        text.isNotEmpty() -> Text("[!] " + stringResource(MR.strings.sapat_name_or_code).lowercase() + "?", color = KaliError, fontFamily = mono, fontSize = 15.sp)
       }
       Spacer(Modifier.height(22.dp))
       Text(stringResource(MR.strings.sapat_add_other), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
@@ -131,7 +132,7 @@ private fun OtherOption(key: String, label: String, onClick: () -> Unit) {
   Row(Modifier.fillMaxWidth().heightIn(min = SAPAT_TOUCH).clickable(onClick = onClick).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
     Text(
       buildAnnotatedString {
-        withStyle(SpanStyle(color = KaliWarn)) { append("[$key]".padEnd(6)) }
+        withStyle(SpanStyle(color = KaliAccent)) { append("[$key]".padEnd(6)) }
         withStyle(SpanStyle(color = KaliText)) { append(label) }
       },
       fontFamily = FontFamily.Monospace, fontSize = 15.sp

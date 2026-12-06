@@ -91,7 +91,7 @@ fun SapatHomeView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animat
             Text(
               sapatPrompt(me, command = if (filter.value == 1) "ls groups/" else "ls chats/"),
               Modifier.padding(horizontal = 12.dp).padding(top = 10.dp, bottom = 4.dp),
-              fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+              fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
           }
         }
@@ -134,20 +134,23 @@ private fun TermOutput(text: String) {
   Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = MaterialTheme.colors.secondary, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
 }
 
-// [/] find: the prompt becomes "you@shapat:~$ grep " with the query typed after it
+// [/] find: the prompt becomes "└─$ grep " with the query typed after it
 @Composable
 private fun SapatFindPrompt(me: String, search: MutableState<String>, close: () -> Unit) {
   val focus = remember { FocusRequester() }
-  Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp).heightIn(min = SAPAT_TOUCH), verticalAlignment = Alignment.CenterVertically) {
-    Text(sapatPrompt(me, command = "grep "), fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1)
-    BasicTextField(
-      search.value, { search.value = it },
-      Modifier.weight(1f).focusRequester(focus),
-      singleLine = true,
-      textStyle = MaterialTheme.typography.body1.copy(color = MaterialTheme.colors.onBackground, fontSize = 15.sp, fontFamily = FontFamily.Monospace),
-      cursorBrush = SolidColor(MaterialTheme.colors.onBackground)
-    )
-    TermKey("x", "", close, contentDescription = stringResource(MR.strings.back))
+  Column(Modifier.fillMaxWidth()) {
+    Text(sapatPromptHead(me), Modifier.padding(start = 12.dp, top = 10.dp), fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp).heightIn(min = SAPAT_TOUCH), verticalAlignment = Alignment.CenterVertically) {
+      Text(sapatPromptTail("grep "), fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1)
+      BasicTextField(
+        search.value, { search.value = it },
+        Modifier.weight(1f).focusRequester(focus),
+        singleLine = true,
+        textStyle = MaterialTheme.typography.body1.copy(color = MaterialTheme.colors.onBackground, fontSize = 15.sp, fontFamily = FontFamily.Monospace),
+        cursorBrush = SolidColor(MaterialTheme.colors.onBackground)
+      )
+      TermKey("x", "", close, contentDescription = stringResource(MR.strings.back))
+    }
   }
   LaunchedEffect(Unit) { focus.requestFocus() }
 }
@@ -179,8 +182,8 @@ fun openNewGroup() {
   ModalManager.start.showCustomModal { close -> AddGroupView(chatModel, chatModel.currentRemoteHost.value, close, closeAll) }
 }
 
-// One chat row, as a line of ls output: a status mark (● unread, ○ read, @ group), the name (groups violet),
-// "[n] time" in amber when unread, and the last message muted on the second line.
+// One chat row, as a line of ls output: a status mark (● unread, ○ read, @ group), the name in white bold,
+// "[n] time" in the blue accent when unread, and the last message muted on the second line.
 @Composable
 fun SapatChatRow(chat: Chat, disabled: Boolean) {
   val cInfo = chat.chatInfo
@@ -194,7 +197,7 @@ fun SapatChatRow(chat: Chat, disabled: Boolean) {
     Text(
       when { group -> "@"; hasUnread -> "●"; else -> "○" },
       Modifier.width(22.dp),
-      color = if (hasUnread && !group) KaliOk else MaterialTheme.colors.secondary,
+      color = if (hasUnread && !group) KaliAccent else MaterialTheme.colors.secondary,
       fontFamily = mono, fontSize = 15.sp
     )
     Column(Modifier.weight(1f)) {
@@ -202,7 +205,7 @@ fun SapatChatRow(chat: Chat, disabled: Boolean) {
         Text(
           cInfo.chatViewName, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
           fontFamily = mono, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-          color = when { disabled -> MaterialTheme.colors.secondary; group -> KaliGroup; else -> MaterialTheme.colors.onBackground }
+          color = if (disabled) MaterialTheme.colors.secondary else KaliWhite
         )
         if (muted) {
           Icon(painterResource(MR.images.ic_notifications_off), null, Modifier.padding(start = 6.dp).size(14.dp), tint = MaterialTheme.colors.secondary)
@@ -212,7 +215,7 @@ fun SapatChatRow(chat: Chat, disabled: Boolean) {
           (if (unread > 0) "[${unreadCountStr(unread)}] " else "") + time,
           Modifier.padding(start = 8.dp),
           fontFamily = mono, fontSize = 14.sp,
-          color = if (hasUnread && !muted) KaliWarn else MaterialTheme.colors.secondary
+          color = if (hasUnread && !muted) KaliAccent else MaterialTheme.colors.secondary
         )
       }
       Spacer(Modifier.height(4.dp))

@@ -114,7 +114,7 @@ private fun CancelKey(w: Dp, h: Dp, password: MutableState<String>, keys: Passco
   PasswordButton(w, h, enabled = enabled, action = { if (cancel != null) cancel() else password.value = "" }) {
     Text(
       "✕", Modifier.clearAndSetSemantics { contentDescription = if (cancel != null) keys.cancelLabel else generalGetString(MR.strings.clear_verb) },
-      color = KaliRoot.copy(alpha = if (enabled) 1f else DisabledAlpha), fontSize = 24.sp, fontFamily = FontFamily.Monospace
+      color = KaliError.copy(alpha = if (enabled) 1f else DisabledAlpha), fontSize = 24.sp, fontFamily = FontFamily.Monospace
     )
   }
 }
@@ -124,7 +124,7 @@ private fun SubmitKey(w: Dp, h: Dp, keys: PasscodeKeys) {
   PasswordButton(w, h, enabled = keys.submitEnabled, action = keys.submit) {
     Text(
       "⏎", Modifier.clearAndSetSemantics { contentDescription = keys.submitLabel },
-      color = KaliOk.copy(alpha = if (keys.submitEnabled) 1f else DisabledAlpha), fontSize = 26.sp, fontFamily = FontFamily.Monospace
+      color = KaliAccent.copy(alpha = if (keys.submitEnabled) 1f else DisabledAlpha), fontSize = 26.sp, fontFamily = FontFamily.Monospace
     )
   }
 }

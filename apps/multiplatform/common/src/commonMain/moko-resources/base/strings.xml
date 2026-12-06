@@ -3494,4 +3494,6 @@
   <string name="sapat_add_invite">invite from contacts</string>
   <string name="sapat_yes">yes</string>
   <string name="sapat_no">no</string>
+  <string name="sapat_previous_message">Previous message</string>
+  <string name="sapat_next_message">Next message</string>
 </resources>

@@ -1494,7 +1494,7 @@ fun SapatInfoHeaderB(cInfo: ChatInfo, subtitle: String) {
   Row(Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     chat.simplex.common.views.chatlist.SapatAvatar(cInfo, 68.dp)
     Column(Modifier.padding(start = 16.dp)) {
-      Text(cInfo.displayName, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (cInfo is ChatInfo.Group) KaliGroup else KaliPath, maxLines = 2, overflow = TextOverflow.Ellipsis)
+      Text(cInfo.displayName, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = KaliWhite, maxLines = 2, overflow = TextOverflow.Ellipsis)
       Spacer(Modifier.height(4.dp))
       Text("-- ${subtitle.lowercase()} --", fontSize = 13.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = MaterialTheme.colors.secondary)
     }

@@ -449,7 +449,7 @@ fun InfoRowEllipsis(title: String, value: String, onClick: () -> Unit) {
 fun SectionTitleText(title: String, card: Boolean, modifier: Modifier = Modifier) {
   // Shapat: section titles read like config file sections, [privacy], in amber
   Text(
-    "[" + title.trim().lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_') + "]", modifier, color = chat.simplex.common.ui.theme.KaliWarn,
+    "[" + title.trim().lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_') + "]", modifier, color = chat.simplex.common.ui.theme.KaliWhite,
     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 14.sp
   )
 }

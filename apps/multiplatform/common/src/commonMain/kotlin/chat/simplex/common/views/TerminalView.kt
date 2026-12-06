@@ -109,7 +109,7 @@ fun TerminalLayout(
             sendMessage = { sendCommand() },
             sendLiveMessage = null,
             updateLiveMessage = null,
-            editPrevMessage = {},
+            onHistory = { false },
             onMessageChange = ::onMessageChange,
             onFilesPasted = {},
             textStyle = textStyle,

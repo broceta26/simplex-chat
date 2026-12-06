@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 import chat.simplex.common.model.*
 import chat.simplex.common.platform.appPreferences
 import chat.simplex.common.ui.theme.isInDarkTheme
-import chat.simplex.common.ui.theme.KaliOk
+import chat.simplex.common.ui.theme.KaliDelivered
 import chat.simplex.res.*
 
 @Composable
@@ -112,10 +112,11 @@ private fun CIMetaText(
   }
   if (showStatus) {
     Spacer(Modifier.width(4.dp))
-    // Shapat Terminal: sent and delivered ticks in the "ok" green
-    val statusIcon = meta.statusIcon(MaterialTheme.colors.primary, if (color.alpha > 0f) KaliOk else color, paleColor)
+    // Shapat: only the delivered ✓✓ is green; a sent ✓ stays muted like the time
+    val statusIcon = meta.statusIcon(MaterialTheme.colors.primary, color, paleColor)
     if (statusIcon != null) {
-      val (icon, statusColor) = statusIcon
+      val (icon, metaStatusColor) = statusIcon
+      val statusColor = if (icon == MR.images.ic_double_check && metaStatusColor == color && color.alpha > 0f) KaliDelivered else metaStatusColor
       if (meta.tallStatusIcon) {
         Icon(painterResource(icon), null, Modifier.height(17.dp), tint = statusColor)
       } else {

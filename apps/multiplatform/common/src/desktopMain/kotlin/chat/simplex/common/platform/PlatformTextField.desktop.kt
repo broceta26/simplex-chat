@@ -51,7 +51,8 @@ actual fun PlatformTextField(
   placeholder: String,
   showVoiceButton: Boolean,
   onMessageChange: (ComposeMessage) -> Unit,
-  onUpArrow: () -> Unit,
+  // Shapat: Up (true) / Down (false) through your sent messages; false when there was nothing to do
+  onHistory: (up: Boolean) -> Boolean,
   onFilesPasted: (List<URI>) -> Unit,
   focusRequester: FocusRequester?,
   onDone: () -> Unit,
@@ -92,8 +93,10 @@ actual fun PlatformTextField(
   var textFieldValueState by remember { mutableStateOf(TextFieldValue(text = cs.message.text, selection = cs.message.selection)) }
   val textFieldValue = textFieldValueState.copy(text = cs.message.text, selection = cs.message.selection)
   val clipboard = LocalClipboardManager.current
+  val textLayout = remember { mutableStateOf<TextLayoutResult?>(null) }
   BasicTextField(
     value = textFieldValue,
+    onTextLayout = { textLayout.value = it },
     onValueChange = onValueChange@ {
       if (!composeState.value.inProgress && !(composeState.value.preview is ComposePreview.VoicePreview && it.text != "")) {
         val diff = textFieldValueState.selection.length + (it.text.length - textFieldValueState.text.length)
@@ -135,9 +138,20 @@ actual fun PlatformTextField(
             onDone()
           }
           true
-        } else if (it.key == Key.DirectionUp && it.type == KeyEventType.KeyDown && cs.message.text.isEmpty()) {
-          onUpArrow()
-          true
+        } else if ((it.key == Key.DirectionUp || it.key == Key.DirectionDown) && it.type == KeyEventType.KeyDown &&
+          !it.isShiftPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isMetaPressed && textFieldValue.selection.collapsed
+        ) {
+          // Shapat: like a shell, Up on the first line brings your previous sent message, Down on the last line
+          // comes forward again; inside multi-line text the arrows still move the cursor between lines.
+          val up = it.key == Key.DirectionUp
+          val caret = textFieldValue.selection.start
+          val layout = textLayout.value?.takeIf { l -> l.layoutInput.text.text == textFieldValue.text }
+          val onEdgeLine = if (layout != null) {
+            SapatSentHistory.onEdgeLine(up, layout.getLineForOffset(caret), layout.lineCount)
+          } else {
+            if (up) '\n' !in textFieldValue.text.substring(0, caret) else '\n' !in textFieldValue.text.substring(caret)
+          }
+          onEdgeLine && onHistory(up)
         } else if (it.key == Key.V &&
             it.type == KeyEventType.KeyDown &&
             ((it.isCtrlPressed && !desktopPlatform.isMac()) || (it.isMetaPressed && desktopPlatform.isMac()))) {

@@ -65,7 +65,7 @@ fun SendMsgView(
   sendLiveMessage: (suspend () -> Unit)? = null,
   updateLiveMessage: (suspend () -> Unit)? = null,
   cancelLiveMessage: (() -> Unit)? = null,
-  editPrevMessage: () -> Unit,
+  onHistory: (up: Boolean) -> Boolean,
   onFilesPasted: (List<URI>) -> Unit,
   onMessageChange: (ComposeMessage) -> Unit,
   textStyle: MutableState<TextStyle>,
@@ -93,7 +93,7 @@ fun SendMsgView(
       if (clicksOnTextFieldDisabled) "" else placeholder,
       showVoiceButton,
       onMessageChange,
-      editPrevMessage,
+      onHistory,
       onFilesPasted,
       focusRequester
     ) {
@@ -461,10 +461,10 @@ private fun SendMsgButton(
       contentAlignment = Alignment.Center
     ) {
       if (isReturn) {
-        Text("⏎", color = if (enabled) KaliOk else MaterialTheme.colors.secondary, fontSize = 18.sp, fontFamily = FontFamily.Monospace,
+        Text("⏎", color = if (enabled) KaliAccent else MaterialTheme.colors.secondary, fontSize = 18.sp, fontFamily = FontFamily.Monospace,
           modifier = Modifier.clearAndSetSemantics { contentDescription = generalGetString(MR.strings.icon_descr_send_message) })
       } else {
-        Icon(icon, stringResource(MR.strings.icon_descr_send_message), Modifier.size(22.dp), tint = if (enabled) KaliOk else MaterialTheme.colors.secondary)
+        Icon(icon, stringResource(MR.strings.icon_descr_send_message), Modifier.size(22.dp), tint = if (enabled) KaliAccent else MaterialTheme.colors.secondary)
       }
     }
   }
@@ -570,7 +570,7 @@ fun PreviewSendMsgView() {
       timedMessageAllowed = false,
       placeholder = "",
       sendMessage = {},
-      editPrevMessage = {},
+      onHistory = { false },
       onMessageChange = { _ -> },
       onFilesPasted = {},
       textStyle = textStyle,
@@ -605,7 +605,7 @@ fun PreviewSendMsgViewEditing() {
       timedMessageAllowed = false,
       placeholder = "",
       sendMessage = {},
-      editPrevMessage = {},
+      onHistory = { false },
       onMessageChange = { _ -> },
       onFilesPasted = {},
       textStyle = textStyle,
@@ -640,7 +640,7 @@ fun PreviewSendMsgViewInProgress() {
       timedMessageAllowed = false,
       placeholder = "",
       sendMessage = {},
-      editPrevMessage = {},
+      onHistory = { false },
       onMessageChange = { _ -> },
       onFilesPasted = {},
       textStyle = textStyle,

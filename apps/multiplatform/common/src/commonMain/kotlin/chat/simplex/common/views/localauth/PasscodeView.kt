@@ -15,7 +15,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import chat.simplex.common.ui.theme.KaliOk
+import chat.simplex.common.ui.theme.KaliAccent
 import chat.simplex.common.ui.theme.KaliText
 import chat.simplex.common.platform.*
 import chat.simplex.common.ui.theme.DEFAULT_PADDING
@@ -142,7 +142,7 @@ private fun TtyLogin(passcode: MutableState<String>, title: String, reason: Stri
       Text(
         buildAnnotatedString {
           withStyle(SpanStyle(color = KaliText, fontWeight = FontWeight.Bold)) { append("Password: ") }
-          withStyle(SpanStyle(color = KaliOk)) { append("●".repeat(passcode.value.length)) }
+          withStyle(SpanStyle(color = KaliAccent)) { append("●".repeat(passcode.value.length)) }
         },
         fontFamily = mono, fontSize = 16.sp, maxLines = 1
       )

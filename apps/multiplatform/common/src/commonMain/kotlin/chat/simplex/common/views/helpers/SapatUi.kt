@@ -39,14 +39,14 @@ private val termRadius = RoundedCornerShape(3.dp)
 private val mono = FontFamily.Monospace
 
 // The Shapat release number people see ("Shapat 16 (tty1)", "version = 16 (7.1.8)"); raise it with every release
-const val SAPAT_RELEASE = 16
+const val SAPAT_RELEASE = 18
 
 // the smallest touch target for anything tappable
 val SAPAT_TOUCH: Dp = 44.dp
 
 @Composable
 fun SapatPrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-  val color = if (enabled) KaliOk else MaterialTheme.colors.secondary
+  val color = if (enabled) KaliAccent else MaterialTheme.colors.secondary
   Box(
     modifier.fillMaxWidth().heightIn(min = 52.dp).clip(termRadius).border(1.dp, color, termRadius)
       .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
@@ -81,7 +81,7 @@ fun SapatCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
 // A section label like a config file section: [profile]
 @Composable
 fun SapatLabel(text: String, modifier: Modifier = Modifier) {
-  Text("[${text.lowercase().replace(' ', '_')}]", modifier, color = KaliWarn, fontFamily = mono, fontSize = 14.sp)
+  Text("[${text.lowercase().replace(' ', '_')}]", modifier, color = KaliWhite, fontFamily = mono, fontWeight = FontWeight.Bold, fontSize = 14.sp)
 }
 
 @Composable
@@ -95,23 +95,23 @@ fun sapatFieldColors(): TextFieldColors =
     backgroundColor = MaterialTheme.colors.background,
     // the muted colour, not the line colour: an input needs a 3:1 outline
     unfocusedBorderColor = MaterialTheme.colors.secondary,
-    focusedBorderColor = KaliOk,
+    focusedBorderColor = KaliAccent,
     cursorColor = MaterialTheme.colors.onBackground,
-    focusedLabelColor = KaliOk,
+    focusedLabelColor = KaliAccent,
   )
 
 fun sapatFieldShape(): androidx.compose.ui.graphics.Shape = termRadius
 
 // --- terminal pieces ---
 
-// One tmux window tab: the active one is inverted (dark with green text).
+// One tmux window tab: the active one is white bold, the others muted.
 class TmuxTab(val label: String, val active: Boolean, val onClick: (() -> Unit)? = null)
 
-// The green tmux status bar: window tabs on the left, a status on the right.
+// The dark top bar (a tmux status line): window tabs on the left, a muted status on the right.
 @Composable
 fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier, onStatusClick: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}) {
   Row(
-    modifier.fillMaxWidth().background(TmuxGreen).heightIn(min = 36.dp).padding(start = 6.dp, end = 4.dp),
+    modifier.fillMaxWidth().background(TopBar).heightIn(min = 36.dp).padding(start = 6.dp, end = 4.dp),
     verticalAlignment = Alignment.CenterVertically
   ) {
     Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
@@ -123,8 +123,8 @@ fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier,
         ) {
           Text(
             tab.label,
-            Modifier.then(if (tab.active) Modifier.background(TmuxInk) else Modifier).padding(horizontal = 5.dp, vertical = 2.dp),
-            color = if (tab.active) KaliOk else TmuxInk,
+            Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+            color = if (tab.active) TopBarInk else KaliMuted,
             fontFamily = mono, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, softWrap = false
           )
         }
@@ -134,25 +134,37 @@ fun TmuxBar(tabs: List<TmuxTab>, status: String?, modifier: Modifier = Modifier,
       Text(
         status,
         Modifier.then(if (onStatusClick != null) Modifier.heightIn(min = 36.dp).clickable(onClick = onStatusClick).wrapContentHeight() else Modifier).padding(horizontal = 6.dp),
-        color = TmuxInk, fontFamily = mono, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+        color = KaliMuted, fontFamily = mono, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
       )
     }
     trailing()
   }
 }
 
-// The shell prompt: user@host:path$ — the user in red, the path in blue.
-fun sapatPrompt(user: String, host: String = "shapat", path: String? = "~", command: String = ""): AnnotatedString = buildAnnotatedString {
-  withStyle(SpanStyle(color = KaliRoot, fontWeight = FontWeight.Bold)) { append(user) }
-  withStyle(SpanStyle(color = KaliText)) { append("@") }
-  withStyle(SpanStyle(color = if (path == null) KaliPath else KaliRoot, fontWeight = FontWeight.Bold)) { append(host) }
-  if (path != null) {
-    withStyle(SpanStyle(color = KaliText)) { append(":") }
-    withStyle(SpanStyle(color = KaliPath, fontWeight = FontWeight.Bold)) { append(path) }
-  }
-  withStyle(SpanStyle(color = KaliText)) { append("$ ") }
+// The shell prompt in the Kali zsh shape, on two lines:
+//   ┌──(you㉿shapat)-[~]
+//   └─$ command
+// The frame, your name and the $ are the one blue accent; the path is white.
+fun sapatPromptHead(user: String, host: String = "shapat", path: String = "~"): AnnotatedString = buildAnnotatedString {
+  withStyle(SpanStyle(color = KaliMe)) { append("┌──(") }
+  withStyle(SpanStyle(color = KaliMe, fontWeight = FontWeight.Bold)) { append("$user㉿$host") }
+  withStyle(SpanStyle(color = KaliMe)) { append(")-[") }
+  withStyle(SpanStyle(color = KaliWhite, fontWeight = FontWeight.Bold)) { append(path) }
+  withStyle(SpanStyle(color = KaliMe)) { append("]") }
+}
+
+fun sapatPromptTail(command: String = ""): AnnotatedString = buildAnnotatedString {
+  withStyle(SpanStyle(color = KaliMe)) { append("└─") }
+  withStyle(SpanStyle(color = KaliMe, fontWeight = FontWeight.Bold)) { append("$ ") }
   if (command.isNotEmpty()) withStyle(SpanStyle(color = KaliText)) { append(command) }
 }
+
+fun sapatPrompt(user: String, host: String = "shapat", path: String = "~", command: String = ""): AnnotatedString =
+  buildAnnotatedString {
+    append(sapatPromptHead(user, host, path))
+    append("\n")
+    append(sapatPromptTail(command))
+  }
 
 // A blinking block cursor.
 @Composable
@@ -165,9 +177,11 @@ fun TermCursor(height: Dp = 18.dp, color: Color = KaliText) {
 // A prompt line with a blinking cursor at the end.
 @Composable
 fun PromptLine(prompt: AnnotatedString, modifier: Modifier = Modifier, cursor: Boolean = true, fontSize: TextUnit = 15.sp) {
-  Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-    Text(prompt, fontFamily = mono, fontSize = fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
-    if (cursor) TermCursor()
+  val lines = prompt.text.count { it == '\n' } + 1
+  // a two-line Kali prompt: the cursor stands after the "└─$" on the second line
+  Row(modifier, verticalAlignment = if (lines > 1) Alignment.Bottom else Alignment.CenterVertically) {
+    Text(prompt, fontFamily = mono, fontSize = fontSize, maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false))
+    if (cursor) Box(if (lines > 1) Modifier.padding(bottom = 1.dp) else Modifier) { TermCursor() }
   }
 }
 
@@ -191,7 +205,7 @@ fun TermKey(
   ) {
     Text(
       buildAnnotatedString {
-        withStyle(SpanStyle(color = if (muted) KaliMuted else KaliOk)) { append("[$key]") }
+        withStyle(SpanStyle(color = if (muted) KaliMuted else KaliAccent)) { append("[$key]") }
         if (label.isNotEmpty()) withStyle(SpanStyle(color = if (muted) KaliMuted else KaliText)) { append(" $label") }
       },
       fontFamily = mono, fontSize = 15.sp, maxLines = 1
@@ -247,17 +261,17 @@ fun configValue(v: String): AnnotatedString = buildAnnotatedString {
 }
 
 fun configAction(v: String): AnnotatedString = buildAnnotatedString {
-  withStyle(SpanStyle(color = KaliOk)) { append("→ $v") }
+  withStyle(SpanStyle(color = KaliAccent)) { append("→ $v") }
 }
 
 fun configToggle(on: Boolean): AnnotatedString = buildAnnotatedString {
-  withStyle(SpanStyle(color = if (on) KaliOk else KaliText)) { append(if (on) "[x]" else "[ ]") }
+  withStyle(SpanStyle(color = if (on) KaliAccent else KaliText)) { append(if (on) "[x]" else "[ ]") }
 }
 
 // A config key from a label: "Your privacy" → your_privacy
 fun configKey(label: String): String =
   label.trim().lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_')
 
-// A stable colour for a group member's name; you are always red.
+// A group member's name colour: everyone else is white, you are always the blue accent.
 fun memberColor(name: String, own: Boolean): Color =
-  if (own) KaliRoot else KaliMemberColors[Math.floorMod(name.hashCode(), KaliMemberColors.size)]
+  if (own) KaliMe else KaliMemberColors[Math.floorMod(name.hashCode(), KaliMemberColors.size)]

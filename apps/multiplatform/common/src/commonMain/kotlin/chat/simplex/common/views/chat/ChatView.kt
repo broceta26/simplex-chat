@@ -1268,7 +1268,7 @@ fun BoxScope.ChatInfoToolbar(
           Icon(
             painterResource(MR.images.ic_search),
             stringResource(MR.strings.search_verb).capitalize(Locale.current),
-            tint = TmuxInk
+            tint = TopBarInk
           )
         }
       }
@@ -1300,7 +1300,7 @@ fun BoxScope.ChatInfoToolbar(
             Icon(
               painterResource(MR.images.ic_call_end_filled),
               null,
-              tint = TmuxInk
+              tint = TopBarInk
             )
           }
         }
@@ -1309,7 +1309,7 @@ fun BoxScope.ChatInfoToolbar(
       if (canStartCall) {
         barButtons.add(0) {
           IconButton({ showCallMenu.value = true }) {
-            Icon(painterResource(MR.images.ic_call_500), null, tint = TmuxInk)
+            Icon(painterResource(MR.images.ic_call_500), null, tint = TopBarInk)
           }
         }
       }
@@ -1367,7 +1367,7 @@ fun BoxScope.ChatInfoToolbar(
         Icon(
           painterResource(MR.images.ic_photo_library),
           null,
-          tint = TmuxInk
+          tint = TopBarInk
         )
       }
     }
@@ -1442,7 +1442,7 @@ fun BoxScope.ChatInfoToolbar(
   if (menuItems.isNotEmpty()) {
     barButtons.add {
       IconButton({ showMenu.value = true }) {
-        Icon(MoreVertFilled, stringResource(MR.strings.icon_descr_more_button), tint = TmuxInk)
+        Icon(MoreVertFilled, stringResource(MR.strings.icon_descr_more_button), tint = TopBarInk)
       }
     }
   }
@@ -1454,7 +1454,7 @@ fun BoxScope.ChatInfoToolbar(
         painterResource(if (contentFilter.value == null) MR.images.ic_photo_library else MR.images.ic_photo_library_filled),
         null,
         Modifier.padding(4.dp),
-        tint = TmuxInk
+        tint = TopBarInk
       )
     }
   }} else null

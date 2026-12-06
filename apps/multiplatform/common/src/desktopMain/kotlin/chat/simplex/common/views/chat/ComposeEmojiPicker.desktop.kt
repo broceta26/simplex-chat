@@ -240,7 +240,7 @@ private fun EmojiIconButton(icon: Painter, contentDescription: String, enabled: 
     Icon(
       icon,
       contentDescription = contentDescription,
-      tint = if (enabled) chat.simplex.common.ui.theme.KaliOk else MaterialTheme.colors.secondary,
+      tint = if (enabled) chat.simplex.common.ui.theme.KaliAccent else MaterialTheme.colors.secondary,
       modifier = Modifier.size(22.dp)
     )
   }

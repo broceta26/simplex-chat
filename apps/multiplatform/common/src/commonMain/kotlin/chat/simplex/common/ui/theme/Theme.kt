@@ -770,27 +770,33 @@ val GraphiteColorPaletteApp = AppColors(
   receivedQuote = Color(0xFF2A2D31),
 )
 
-// Shapat "Terminal", the default style: a Kali-style terminal at night, always dark
-val KaliDesktop = Color(0xFF07090C)
-val KaliWindow = Color(0xFF0D0F13)
-val KaliBar = Color(0xFF1B1F26)
-val KaliLine = Color(0xFF2A2F38)
-val KaliText = Color(0xFFD6DAE1)
-val KaliMuted = Color(0xFF8B93A1)
-val KaliRoot = Color(0xFFFF5C5C)
-val KaliPath = Color(0xFF5AA9FF)
-val KaliOk = Color(0xFF3DDC97)
-val KaliWarn = Color(0xFFE8C46A)
+// Shapat "Terminal", the only look: a calm Kali zsh / qterminal at night, always dark.
+// One accent (blue) for the prompt, your name and the keys; white bold for names and titles;
+// green only for delivered (✓✓); red only for errors and deleting.
+val KaliDesktop = Color(0xFF16181D)
+val KaliWindow = Color(0xFF1C1E24)
+val KaliBar = Color(0xFF23262E)
+val KaliLine = Color(0xFF2C3038)
+val KaliText = Color(0xFFD0D3D8)
+val KaliMuted = Color(0xFF8A909B)
+val KaliWhite = Color(0xFFF2F3F5)
+// the one accent: prompt, your name, [keys], switches, links
+val KaliBlue = Color(0xFF4C8DF6)
+val KaliAccent = KaliBlue
+val KaliMe = KaliBlue
+val KaliPath = KaliBlue
+// delivered ✓✓ only
+val KaliDelivered = Color(0xFF58A65C)
 val KaliError = Color(0xFFFF6B6B)
-// groups in the chat list
-val KaliGroup = Color(0xFFC9A7FF)
-// tmux status bar: green with dark text; the active window tab is inverted (dark with green text)
-val TmuxGreen = Color(0xFF1F8F5F)
-val TmuxInk = Color(0xFF04140B)
+// groups and contacts in the chat list: white bold, as names are
+val KaliGroup = KaliWhite
+// the top bar: dark, with a white title
+val TopBar = KaliBar
+val TopBarInk = KaliWhite
 // the selected chat row in the desktop two-pane layout
-val KaliSelected = Color(0xFF1B2230)
-// group members each get a steady colour from this palette; you are always KaliRoot
-val KaliMemberColors = listOf(KaliPath, KaliOk, KaliWarn, KaliGroup, Color(0xFF6FD3E3), Color(0xFFF59ABF))
+val KaliSelected = Color(0xFF252830)
+// group members: everyone else's name is white; you are always KaliMe
+val KaliMemberColors = listOf(KaliWhite)
 
 val KaliColorPalette = darkColors(
   primary = KaliPath,
@@ -807,7 +813,7 @@ val KaliColorPalette = darkColors(
   onError = KaliWindow,
 )
 val KaliColorPaletteApp = AppColors(
-  title = KaliRoot,
+  title = KaliWhite,
   primaryVariant2 = KaliBar,
   // every line sits on the window colour, as in a terminal log; the coloured name tells yours from theirs
   sentMessage = KaliWindow,

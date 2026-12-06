@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import chat.simplex.common.ui.theme.KaliOk
+import chat.simplex.common.ui.theme.KaliAccent
 
 // Shapat: a switch is a terminal checkbox, [x] in green or [ ]; the whole 48×44dp box is the touch target.
 @Composable
@@ -35,7 +35,7 @@ fun DefaultSwitch(
       if (checked) "[x]" else "[ ]",
       color = when {
         !enabled -> MaterialTheme.colors.secondary
-        checked -> KaliOk
+        checked -> KaliAccent
         else -> MaterialTheme.colors.onBackground
       },
       fontFamily = FontFamily.Monospace, fontSize = 15.sp

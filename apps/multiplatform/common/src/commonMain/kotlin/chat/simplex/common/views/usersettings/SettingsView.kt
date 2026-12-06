@@ -114,7 +114,7 @@ fun SettingsLayout(
     TmuxBar(listOf(TmuxTab("config", true)), "~/.shapatrc", Modifier.statusBarsPadding())
     Box(Modifier.weight(1f)) {
     ColumnWithScrollBarNoAppBar {
-      Text(sapatPrompt(me, command = "shapat config"), Modifier.padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp), fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+      Text(sapatPrompt(me, command = "shapat config"), Modifier.padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp), fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
       ConfigSection("profile")
       ConfigLine("name", configValue(dirName), showSettingsModal { SapatIdentityView() }, enabled = !stopped)
       ConfigSection("devices")

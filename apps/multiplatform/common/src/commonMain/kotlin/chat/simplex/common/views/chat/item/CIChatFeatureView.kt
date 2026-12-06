@@ -106,7 +106,7 @@ private fun featureInfo(ci: ChatItem, chatInfo: ChatInfo): FeatureInfo? =
 
 @Composable
 private fun FeatureIconView(f: FeatureInfo) {
-  val icon = @Composable { Icon(f.icon.icon, null, Modifier.inlineIcon().size(20.dp), tint = f.color) }
+  val icon = @Composable { Icon(f.icon.icon, null, Modifier.inlineIcon().size(20.dp), tint = sapatFeatureTint(f.color)) }
   if (f.param != null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
       icon()
@@ -130,7 +130,7 @@ private fun FullFeatureView(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-      Icon(icon ?: feature.iconFilled(), feature.text, Modifier.inlineIcon().size(20.dp), tint = iconColor)
+      Icon(icon ?: feature.iconFilled(), feature.text, Modifier.inlineIcon().size(20.dp), tint = sapatFeatureTint(iconColor))
       Text(
         chatEventText(chatItem, ts = separator + ts),
         Modifier,
@@ -141,3 +141,8 @@ private fun FullFeatureView(
     }
   }
 }
+
+// Shapat: feature icons in system lines are one grey, light when the feature is on (for anyone), muted when off
+@Composable
+private fun sapatFeatureTint(color: Color): Color =
+  if (color == MaterialTheme.colors.secondary) MaterialTheme.colors.secondary else chat.simplex.common.ui.theme.KaliText
