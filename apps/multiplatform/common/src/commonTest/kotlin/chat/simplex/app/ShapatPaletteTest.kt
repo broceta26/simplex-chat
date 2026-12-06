@@ -84,6 +84,20 @@ class ShapatPaletteTest {
     assertTrue(c.primary == KaliOk && KaliOk == Color(0xFF3DDC84), "the accent is the one green")
   }
 
+  // the values approved for "Graphite + one accent"
+  @Test
+  fun terminalUsesTheApprovedGraphiteValues() {
+    val expected = listOf(
+      "window" to (KaliWindow to 0xFF111213), "text" to (KaliText to 0xFFE6E6E6), "muted" to (KaliMuted to 0xFF7D7F82),
+      "secondary" to (KaliSecondary to 0xFFB5B7BA), "bar" to (KaliBar to 0xFF1D1F21), "names" to (KaliName to 0xFFFFFFFF),
+      "you" to (KaliRoot to 0xFFB5B7BA), "composer" to (KaliCompose to 0xFF18191B), "line" to (KaliLine to 0xFF2C2E31),
+      "accent" to (KaliOk to 0xFF3DDC84),
+    )
+    expected.forEach { (n, v) -> assertTrue(v.first == Color(v.second), "$n is ${v.second.toString(16)}") }
+    val c = KaliColorPalette
+    assertTrue(c.background == KaliWindow && c.onBackground == KaliText && c.secondary == KaliMuted && c.primary == KaliOk)
+  }
+
   @Test
   fun youAreGreyAndOthersWhite() {
     assertTrue(chat.simplex.common.views.helpers.memberColor("bojan", own = true) == KaliRoot)

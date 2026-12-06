@@ -25,6 +25,14 @@ can also swipe a message to the left to reply to it. You can edit a message for
 
 To save a message for yourself, forward it to "Private notes".
 
+To send again something you sent before, as in a terminal: on Android, tap
+`[↑]` in the row above the message prompt, and the previous message you sent in
+this chat appears in the field as a new message (the old one is not changed).
+Tap `[↑]` again to go further back; `[↓]` appears while you go back and comes
+forward again, and after the newest message it gives back what you were
+typing. On desktop, press Up in the first line of the field (or in an empty
+field), and Down in the last line.
+
 In a group, type @ and choose a member to mention them.
 
 You can format messages with markdown. The formats are listed in the [app

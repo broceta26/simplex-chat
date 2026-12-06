@@ -495,6 +495,7 @@ fun ComposeView(
   val textStyle = remember(MaterialTheme.colors.isLight) { mutableStateOf(smallFont) }
   val recState: MutableState<RecordingState> = remember { mutableStateOf(RecordingState.NotStarted) }
   val emojiPickerShown = rememberSaveable { mutableStateOf(false) }
+  val sentHistory = remember(chat.id) { SapatSentHistory() }
   AttachmentSelection(composeState, attachmentOption, composeState::processPickedFile) { uris, text -> CoroutineScope(Dispatchers.IO).launch { composeState.processPickedMedia(uris, text) } }
 
   suspend fun fetchAndUpdateLinkPreview(url: String) {
@@ -1190,12 +1191,16 @@ fun ComposeView(
     }
   }
 
-  fun editPrevMessage() {
-    if (composeState.value.contextItem != ComposeContextItem.NoContextItem || composeState.value.preview != ComposePreview.NoPreview) return
-    val lastEditable = chatsCtx.chatItems.value.findLast { it.meta.editable }
-    if (lastEditable != null) {
-      composeState.value = ComposeState(editingItem = lastEditable, useLinkPreviews = useLinkPreviews).copy(maxFileSize = composeState.value.maxFileSize)
-    }
+  // Shapat: Up and Down walk through your sent messages like a shell history (see SapatSentHistory).
+  // Returns false when there is nothing to do, so the key keeps its usual meaning.
+  fun browseSentHistory(up: Boolean): Boolean {
+    val cs = composeState.value
+    if (cs.contextItem is ComposeContextItem.EditingItem || cs.preview is ComposePreview.VoicePreview || cs.inProgress) return false
+    val history = SapatSentHistory.sentTexts(chatsCtx.chatItems.value)
+    val text = if (up) sentHistory.up(history, cs.message.text) else sentHistory.down(history)
+    if (text == null) return false
+    onMessageChange(ComposeMessage(text))
+    return true
   }
 
   @Composable
@@ -1316,6 +1321,18 @@ fun ComposeView(
 
   val cInfo = chat.chatInfo
   val showAttachment = cInfo !is ChatInfo.Direct || cInfo.contact.profile.peerType != ChatPeerType.Bot || cInfo.featureEnabled(ChatFeature.Files)
+
+  @Composable
+  fun HistoryCommands() {
+    // Shapat: [↑] puts your previous sent message into the field, like the Up arrow in a shell;
+    // [↓] shows only while going back through them, and returns forward (after the newest one, to your draft).
+    val cs = composeState.value
+    val canBrowse = sendMsgEnabled.value && cs.contextItem !is ComposeContextItem.EditingItem && cs.preview !is ComposePreview.VoicePreview && !cs.inProgress
+    TermKey("↑", "", { browseSentHistory(up = true) }, enabled = canBrowse, contentDescription = stringResource(MR.strings.sapat_previous_message))
+    if (sentHistory.browsing) {
+      TermKey("↓", "", { browseSentHistory(up = false) }, enabled = canBrowse, contentDescription = stringResource(MR.strings.sapat_next_message))
+    }
+  }
 
   @Composable
   fun AttachmentCommand() {
@@ -1498,10 +1515,12 @@ fun ComposeView(
       sendMessage = { ttl ->
         sendMessage(ttl)
         resetLinkPreview()
+        sentHistory.reset()
       },
       sendSignedMessage = {
         sendMessage(null, sign = true)
         resetLinkPreview()
+        sentHistory.reset()
       },
       // Shapat: no live messages
       sendLiveMessage = null,
@@ -1510,7 +1529,7 @@ fun ComposeView(
         composeState.value = composeState.value.copy(liveMessage = null)
         chatModel.removeLiveDummy()
       },
-      editPrevMessage = ::editPrevMessage,
+      onHistory = ::browseSentHistory,
       onFilesPasted = { composeState.onFilesAttached(it) },
       onMessageChange = ::onMessageChange,
       textStyle = textStyle,
@@ -1840,6 +1859,7 @@ fun ComposeView(
         // the prompt row has only the message field and the send button.
         Column {
           Row(Modifier.padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            HistoryCommands()
             if (showAttachment) AttachmentCommand()
             VoiceCommand(
               composeState,

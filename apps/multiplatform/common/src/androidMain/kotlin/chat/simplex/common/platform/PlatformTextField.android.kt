@@ -57,7 +57,8 @@ actual fun PlatformTextField(
   placeholder: String,
   showVoiceButton: Boolean,
   onMessageChange: (ComposeMessage) -> Unit,
-  onUpArrow: () -> Unit,
+  // Shapat: Up (true) / Down (false) through your sent messages; false when there was nothing to do
+  onHistory: (up: Boolean) -> Boolean,
   onFilesPasted: (List<URI>) -> Unit,
   focusRequester: FocusRequester?,
   onDone: () -> Unit,

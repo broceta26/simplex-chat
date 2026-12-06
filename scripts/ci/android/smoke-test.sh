@@ -2,7 +2,7 @@
 
 # Installs the APK in the booted emulator (emulator.sh) and runs the scripted UI cases with the ui helper: the mandatory
 # PIN, onboarding to the chat list, a local group, then the chat list with the top bar (the default) and with the reachable toolbar, then
-# a voice message recorded with [mic] from the row above the prompt, tests/fixtures/test.jpg and logo-large-rgba.png picked in the system's image picker and sent in the group.
+# the previous message recalled with [↑] and [↓], a voice message recorded with [mic] from the row above the prompt, tests/fixtures/test.jpg and logo-large-rgba.png picked in the system's image picker and sent in the group.
 # Usage: scripts/ci/android/smoke-test.sh <apk> <output dir> [start|onboarding|layouts|backend]
 # With "start" it stops at the first screen, for an agent to go on from; with "onboarding", at the chat list. "backend"
 # also adds the test SMP server (NAMES_SERVER, from backend.sh, reached through emulator.sh reverse) under Your servers
@@ -344,6 +344,30 @@ send_from_keyboard() {
   "$ui" key BACK
 }
 
+draft_has() { "$ui" tree | grep '^EditText ' | grep -qF -- "$1"; }
+draft_lacks() { ! draft_has "$1"; }
+
+# [↑] opens the row above the prompt, left of [att]: like the Up arrow in a shell it puts the previous message sent in
+# this chat into the field as a new message; [↓] shows while going back, and after the newest gives back the draft.
+recall_with_history_key() {
+  local up att up_y att_y message="Sent from the keyboard"
+  "$ui" wait "[↑]" 10 || fail "no [↑]"
+  up=$(x_of "[↑]") || fail "no [↑]"
+  att=$(x_of "[att]") || fail "no [att]"
+  up_y=$(y_of "[↑]") || fail "no [↑]"
+  att_y=$(y_of "[att]") || fail "no [att]"
+  check "[↑] is left of [att]" [ "$up" -lt "$att" ]
+  check "[↑] and [att] are in one row" [ "$up_y" -eq "$att_y" ]
+  check "no [↓] before going back" not_found "[↓]"
+  "$ui" click-text "[↑]" 10
+  check "[↑] puts the previous sent message into the field" draft_has "$message"
+  "$ui" shot composer-history
+  "$ui" click-text "[↓]" 10
+  check "[↓] after the newest message gives back the empty draft" draft_lacks "$message"
+  check "[↓] is gone after returning to the draft" not_found "[↓]"
+  "$ui" shot composer-history-back
+}
+
 x_of() {
   local pos
   pos=$("$ui" find "$1") || return 1
@@ -455,6 +479,7 @@ if [ "$cases" != onboarding ]; then
   create_local_chat
   check_home
   send_from_keyboard
+  recall_with_history_key
   send_voice
   send_images
 fi
