@@ -30,6 +30,8 @@ import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatModel.controller
 import chat.simplex.common.model.ChatModel.currentUser
 import chat.simplex.common.platform.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.chat.*
 import chat.simplex.common.views.chatlist.openChat
@@ -481,6 +483,13 @@ fun ChatItemView(
                         forwardItem(cInfo, cItem)
                         showMenu.value = false
                       })
+                      // Shapat: Save keeps a copy in your private notes (the engine has no starred messages)
+                      if (cInfo !is ChatInfo.Local) {
+                        ItemAction(stringResource(MR.strings.save_verb), painterResource(MR.images.ic_bookmark), onClick = {
+                          saveItemToNotes(rhId, cInfo, cItem)
+                          showMenu.value = false
+                        })
+                      }
                     }
                     ItemInfoAction(cInfo, cItem, showItemDetails, showMenu)
                     if (revealed.value) {
@@ -1646,5 +1655,24 @@ fun PreviewChatItemViewDeletedContent() = BubblePreview {
       showTimestamp = true,
       itemSeparation = ItemSeparation(timestamp = true, largeGap = true, null)
     )
+  }
+}
+
+// Shapat: "Save" forwards the message to Private notes
+fun saveItemToNotes(rhId: Long?, cInfo: ChatInfo, cItem: ChatItem) {
+  val notes = chatModel.chats.value.firstOrNull { it.chatInfo is ChatInfo.Local && it.remoteHostId == rhId }?.chatInfo as? ChatInfo.Local
+  if (notes == null) {
+    AlertManager.shared.showAlertMsg(generalGetString(MR.strings.sapat_error), generalGetString(MR.strings.shapat_no_notes))
+    return
+  }
+  withBGApi {
+    val items = chatModel.controller.apiForwardChatItems(
+      rhId, ChatType.Local, notes.apiId, null,
+      fromChatType = cInfo.chatType, fromChatId = cInfo.apiId, fromScope = cInfo.groupChatScope(), itemIds = listOf(cItem.id), ttl = null
+    )
+    if (items != null) {
+      withContext(Dispatchers.Main) { items.forEach { chatModel.chatsContext.addChatItem(rhId, notes, it) } }
+      showToast(generalGetString(MR.strings.shapat_saved_to_notes))
+    }
   }
 }

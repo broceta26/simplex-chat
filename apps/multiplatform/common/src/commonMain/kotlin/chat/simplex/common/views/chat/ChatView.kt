@@ -1305,13 +1305,24 @@ fun BoxScope.ChatInfoToolbar(
           }
         }
       }
-      // Call button always in toolbar; tap opens Audio/Video call submenu
+      // Shapat: video and voice call buttons side by side in the bar, as in the usual messenger
       if (canStartCall) {
         barButtons.add(0) {
-          IconButton({ showCallMenu.value = true }) {
-            Icon(painterResource(MR.images.ic_call_500), null, tint = TmuxInk)
+          IconButton({ startCall(CallMediaType.Video) }) {
+            Icon(painterResource(MR.images.ic_videocam), stringResource(MR.strings.icon_descr_video_call), tint = TmuxInk)
           }
         }
+        barButtons.add(1) {
+          IconButton({ startCall(CallMediaType.Audio) }) {
+            Icon(painterResource(MR.images.ic_call), stringResource(MR.strings.icon_descr_audio_call), tint = TmuxInk)
+          }
+        }
+      }
+      menuItems.add {
+        ItemAction(stringResource(MR.strings.shapat_view_contact), painterResource(MR.images.ic_person), onClick = {
+          showMenu.value = false
+          info()
+        })
       }
       menuItems.add {
         ItemAction(stringResource(MR.strings.search_verb), painterResource(MR.images.ic_search), onClick = {
@@ -1321,6 +1332,12 @@ fun BoxScope.ChatInfoToolbar(
       }
     }
     is ChatInfo.Group -> {
+      menuItems.add {
+        ItemAction(stringResource(MR.strings.shapat_group_info), painterResource(MR.images.ic_info), onClick = {
+          showMenu.value = false
+          info()
+        })
+      }
       // Add members / group link moved to menu
       if (chatInfo.groupInfo.canAddMembers) {
         if (!chatInfo.incognito && !chatInfo.groupInfo.useRelays) {
@@ -1356,19 +1373,19 @@ fun BoxScope.ChatInfoToolbar(
   // Content filter button: always in bar on desktop and for groups; on Android for direct chats it
   // goes into the three-dots menu UNLESS calls are unavailable, in which case it appears in the bar.
   // Must be after chat-type buttons so call buttons appear before filter during active call.
-  if (showContentFilterButton && (appPlatform.isDesktop || chatInfo is ChatInfo.Group ||
-      (appPlatform.isAndroid && chatInfo is ChatInfo.Direct && !canStartCall && activeCall == null))) {
+  // Shapat: media, links and files are in the menu, as in the usual messenger
+  if (showContentFilterButton && chatInfo !is ChatInfo.Local) {
+    menuItems.add {
+      ItemAction(stringResource(MR.strings.shapat_media_links_docs), painterResource(MR.images.ic_photo_library), onClick = {
+        showMenu.value = false
+        showContentFilterMenu.value = true
+      })
+    }
+  } else if (showContentFilterButton) {
     val enabled = chatInfo !is ChatInfo.Local || chatInfo.noteFolder.ready
     barButtons.add {
-      IconButton(
-        { showContentFilterMenu.value = true },
-        enabled = enabled
-      ) {
-        Icon(
-          painterResource(MR.images.ic_photo_library),
-          null,
-          tint = TmuxInk
-        )
+      IconButton({ showContentFilterMenu.value = true }, enabled = enabled) {
+        Icon(painterResource(MR.images.ic_photo_library), null, tint = TmuxInk)
       }
     }
   }
@@ -1392,9 +1409,40 @@ fun BoxScope.ChatInfoToolbar(
     }
   }
 
+  if ((chatInfo is ChatInfo.Direct && chatInfo.contact.ready && chatInfo.contact.active) || (chatInfo is ChatInfo.Group && chatInfo.groupInfo.isOwner)) {
+    menuItems.add {
+      ItemAction(stringResource(MR.strings.shapat_disappearing_messages), painterResource(MR.images.ic_timer), onClick = {
+        showMenu.value = false
+        openDisappearingMessages(chatInfo)
+      })
+    }
+  }
+  if (chatInfo is ChatInfo.Direct || chatInfo is ChatInfo.Group) {
+    menuItems.add {
+      ItemAction(stringResource(MR.strings.clear_chat_menu_action), painterResource(MR.images.ic_settings_backup_restore), onClick = {
+        showMenu.value = false
+        chatModel.getChat(chatInfo.id)?.let { clearChatDialog(it) }
+      })
+    }
+  }
+  if (chatInfo is ChatInfo.Direct) {
+    menuItems.add {
+      ItemAction(stringResource(MR.strings.shapat_block), painterResource(MR.images.ic_block), color = MaterialTheme.colors.error, onClick = {
+        showMenu.value = false
+        chatModel.getChat(chatInfo.id)?.let { chat.simplex.common.views.chatlist.blockContactDialog(it) }
+      })
+    }
+  } else if (chatInfo is ChatInfo.Group && chatInfo.groupInfo.membership.memberCurrent) {
+    menuItems.add {
+      ItemAction(stringResource(MR.strings.shapat_exit_group), painterResource(MR.images.ic_logout), color = MaterialTheme.colors.error, onClick = {
+        showMenu.value = false
+        leaveGroupDialog(chatModel.remoteHostId(), chatInfo.groupInfo, chatModel)
+      })
+    }
+  }
+
   // Android only: for direct/local chats where the filter bar button is NOT shown, filter options go in the three-dots menu separated by a divider
-  if (appPlatform.isAndroid && chatInfo !is ChatInfo.Group && showContentFilterButton &&
-      !(chatInfo is ChatInfo.Direct && !canStartCall && activeCall == null)) {
+  if (false) {
     menuItems.add { Divider() }
     availableContent.value.forEach { filter ->
       menuItems.add {
@@ -1459,8 +1507,8 @@ fun BoxScope.ChatInfoToolbar(
     }
   }} else null
 
-  // Shapat: when not searching, the bar is a green tmux status line: the chat as the active window, its state on the right
-  if (!showSearch.value) SapatChatTmuxBar(chatInfo, onTop = !oneHandUI.value || !chatBottomBar.value, back = if (appPlatform.isAndroid) onBackClicked else null, info = if (chatInfo is ChatInfo.Local) null else info) {
+  // Shapat: back, picture and name (tap for info), then the call buttons and the menu
+  if (!showSearch.value) ShapatChatBar(chatInfo, onTop = !oneHandUI.value || !chatBottomBar.value, back = if (appPlatform.isAndroid) onBackClicked else null, info = if (chatInfo is ChatInfo.Local) null else info) {
     barButtons.forEach { it() }
   } else DefaultAppBar(
     navigationButton = { if (appPlatform.isAndroid || showSearch.value) { NavigationButtonBack(onBackClicked) }  },
@@ -1597,7 +1645,7 @@ fun ownersContributorsCountStr(count: Int, withContributors: Boolean): String =
 
 @Composable
 fun ChatInfoToolbarTitle(cInfo: ChatInfo, imageSize: Dp = 33.dp, imageBox: Dp = 40.dp, iconColor: Color = MaterialTheme.colors.secondaryVariant.mixWith(MaterialTheme.colors.onBackground, 0.97f)) {
-  SapatChatTitleB(cInfo)
+  ShapatChatTitle(cInfo)
 }
 
 @Composable
@@ -1933,7 +1981,10 @@ fun BoxScope.ChatItemsList(
                 highlightedItems.value = setOf()
               }
           }
-          ChatItemView(chatsCtx, remoteHostId, chat, cItem, composeState, provider, useLinkPreviews = useLinkPreviews, linkMode = linkMode, revealed = revealed, highlighted = highlighted, hoveredItemId = hoveredItemId, range = range, searchIsNotBlank = searchValueIsNotBlank, fillMaxWidth = fillMaxWidth, selectedChatItems = selectedChatItems, selectChatItem = { selectUnselectChatItem(true, cItem, revealed, selectedChatItems, reversedChatItems) }, deleteMessage = deleteMessage, deleteMessages = deleteMessages, archiveReports = archiveReports, receiveFile = receiveFile, cancelFile = cancelFile, joinGroup = joinGroup, acceptCall = acceptCall, acceptFeature = acceptFeature, openDirectChat = openDirectChat, forwardItem = forwardItem, updateContactStats = updateContactStats, updateMemberStats = updateMemberStats, syncContactConnection = syncContactConnection, syncMemberConnection = syncMemberConnection, findModelChat = findModelChat, findModelMember = findModelMember, scrollToItem = scrollToItem, scrollToItemId = scrollToItemId, scrollToQuotedItemFromItem = scrollToQuotedItemFromItem, setReaction = setReaction, showItemDetails = showItemDetails, reveal = reveal, showMemberInfo = showMemberInfo, showChatInfo = showChatInfo, showViaProxy = showViaProxy, itemSeparation = itemSeparation, showTimestamp = itemSeparation.timestamp && !LocalTerminalLayout.current, swipeOffset = swipeOffset, bubbleInteractionSource = bubbleInteractionSource)
+          // Shapat v20 colours in bubbles: your text grey, theirs near white
+          CompositionLocalProvider(LocalMessageTextColor provides if (cItem.chatDir.sent && !LocalTerminalLayout.current) KaliOwnText else Color.Unspecified) {
+            ChatItemView(chatsCtx, remoteHostId, chat, cItem, composeState, provider, useLinkPreviews = useLinkPreviews, linkMode = linkMode, revealed = revealed, highlighted = highlighted, hoveredItemId = hoveredItemId, range = range, searchIsNotBlank = searchValueIsNotBlank, fillMaxWidth = fillMaxWidth, selectedChatItems = selectedChatItems, selectChatItem = { selectUnselectChatItem(true, cItem, revealed, selectedChatItems, reversedChatItems) }, deleteMessage = deleteMessage, deleteMessages = deleteMessages, archiveReports = archiveReports, receiveFile = receiveFile, cancelFile = cancelFile, joinGroup = joinGroup, acceptCall = acceptCall, acceptFeature = acceptFeature, openDirectChat = openDirectChat, forwardItem = forwardItem, updateContactStats = updateContactStats, updateMemberStats = updateMemberStats, syncContactConnection = syncContactConnection, syncMemberConnection = syncMemberConnection, findModelChat = findModelChat, findModelMember = findModelMember, scrollToItem = scrollToItem, scrollToItemId = scrollToItemId, scrollToQuotedItemFromItem = scrollToQuotedItemFromItem, setReaction = setReaction, showItemDetails = showItemDetails, reveal = reveal, showMemberInfo = showMemberInfo, showChatInfo = showChatInfo, showViaProxy = showViaProxy, itemSeparation = itemSeparation, showTimestamp = itemSeparation.timestamp && !LocalTerminalLayout.current, swipeOffset = swipeOffset, bubbleInteractionSource = bubbleInteractionSource)
+          }
         }
       }
 
@@ -2057,7 +2108,8 @@ fun BoxScope.ChatItemsList(
                           .padding(start = (MEMBER_IMAGE_SIZE * fontSizeSqrtMultiplier) + 4.dp)
                           .weight(1f, false),
                         fontSize = 13.5.sp,
-                        color = MaterialTheme.colors.secondary,
+                        // Shapat: each member's name in their own muted tint (v20)
+                        color = if (prevMember == null && memCount == 1) memberColor(member.displayName, false) else MaterialTheme.colors.secondary,
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                       )
@@ -2416,14 +2468,12 @@ fun BoxScope.ChatItemsList(
         }
       } else if (item.content is CIContent.ChatBanner) {
         Column {
+          // Shapat: a short note on top of every chat instead of the profile card
           Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier
-              .fillMaxSize()
-              .padding(horizontal = DEFAULT_PADDING)
-              .padding(bottom = 90.dp, top = DEFAULT_PADDING)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING * 2).padding(top = DEFAULT_PADDING, bottom = DEFAULT_PADDING_HALF)
           ) {
-            ChatBannerView()
+            ShapatChatNote(chatInfo)
           }
 
           val prevItem = listItem.prevItem
@@ -4195,47 +4245,78 @@ enum class ContentFilter(
   }
 }
 
-// Shapat style B chat title: square avatar, the name, and below it in amber capitals whether the contact is verified and how long messages last
-// The tmux status line on top of a chat: [back] the chat name as the active window, then e2e and its state, or the member count.
+// The bar on top of a chat: back, the picture and the name with a line under it (tap opens the info), then buttons.
 @Composable
-fun SapatChatTmuxBar(cInfo: ChatInfo, onTop: Boolean, back: (() -> Unit)?, info: (() -> Unit)?, buttons: @Composable RowScope.() -> Unit) {
-  val name = if (cInfo is ChatInfo.Group) "@" + cInfo.displayName else cInfo.displayName
-  val status = when (cInfo) {
-    is ChatInfo.Group -> String.format(generalGetString(MR.strings.sapat_members_count), cInfo.groupInfo.groupSummary.currentMembers).lowercase()
-    is ChatInfo.Direct -> if (cInfo.contact.ready && cInfo.contact.active) "e2e ● connected" else "e2e ○ connecting"
-    is ChatInfo.Local -> "local"
-    else -> null
+fun ShapatChatBar(cInfo: ChatInfo, onTop: Boolean, back: (() -> Unit)?, info: (() -> Unit)?, buttons: @Composable RowScope.() -> Unit) {
+  Row(
+    Modifier.fillMaxWidth().background(KaliBar).then(if (onTop) Modifier.statusBarsPadding() else Modifier.navigationBarsPadding()).heightIn(min = 56.dp).padding(end = 2.dp),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    if (back != null) {
+      IconButton(back, Modifier.width(40.dp)) { Icon(painterResource(MR.images.ic_arrow_back_ios_new), stringResource(MR.strings.back), tint = TmuxInk) }
+    } else Spacer(Modifier.width(12.dp))
+    Row(
+      Modifier.weight(1f).heightIn(min = 48.dp).then(if (info != null) Modifier.clickable(onClick = info) else Modifier).padding(end = 4.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      ShapatChatTitle(cInfo)
+    }
+    buttons()
   }
-  TmuxBar(
-    listOfNotNull(
-      if (back != null) TmuxTab("[←]", false, back) else null,
-      TmuxTab(name, true, info)
-    ),
-    status,
-    Modifier.then(if (onTop) Modifier.statusBarsPadding() else Modifier.navigationBarsPadding()).heightIn(min = 44.dp),
-    onStatusClick = info,
-    trailing = buttons
-  )
+}
+
+// the line under the chat name: the engine has no "online" or "typing", so it says what is known
+fun shapatChatSubtitle(cInfo: ChatInfo): String? = when (cInfo) {
+  is ChatInfo.Direct -> when {
+    !cInfo.contact.active -> generalGetString(MR.strings.shapat_contact_deleted)
+    !cInfo.contact.ready -> generalGetString(MR.strings.shapat_waiting_approval)
+    cInfo.timedMessagesTTL != null -> String.format(generalGetString(MR.strings.sapat_disappears_in), shortTimeText(cInfo.timedMessagesTTL))
+    cInfo.contact.verified -> generalGetString(MR.strings.sapat_verified)
+    else -> generalGetString(MR.strings.shapat_tap_for_info)
+  }
+  is ChatInfo.Group -> String.format(generalGetString(MR.strings.sapat_members_count), cInfo.groupInfo.groupSummary.currentMembers)
+  is ChatInfo.Local -> generalGetString(MR.strings.shapat_notes_subtitle)
+  else -> null
 }
 
 @Composable
-private fun SapatChatTitleB(cInfo: ChatInfo) {
+private fun ShapatChatTitle(cInfo: ChatInfo) {
   Row(verticalAlignment = Alignment.CenterVertically) {
     chat.simplex.common.views.chatlist.SapatAvatar(cInfo, 38.dp)
     Column(Modifier.padding(start = 10.dp)) {
-      Text(cInfo.displayName, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colors.onBackground)
-      val parts = buildList {
-        if ((cInfo as? ChatInfo.Direct)?.contact?.verified == true) add(generalGetString(MR.strings.sapat_verified))
-        val ttl = cInfo.timedMessagesTTL
-        if (ttl != null) add(String.format(generalGetString(MR.strings.sapat_disappears_in), shortTimeText(ttl)))
-        if (cInfo is ChatInfo.Group) add(String.format(generalGetString(MR.strings.sapat_members_count), cInfo.groupInfo.groupSummary.currentMembers))
-      }
-      if (parts.isNotEmpty()) {
-        Text(
-          parts.joinToString(" · ").uppercase(), color = MaterialTheme.colors.primary, fontSize = 10.sp, letterSpacing = 1.2.sp,
-          fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis
-        )
-      }
+      Text(cInfo.displayName, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = KaliName)
+      val sub = shapatChatSubtitle(cInfo)
+      if (sub != null) Text(sub, color = KaliMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+  }
+}
+
+// Shapat: "Disappearing messages" in the chat menu opens the chat's preferences, where the timer is
+fun openDisappearingMessages(cInfo: ChatInfo) {
+  val rh = chatModel.remoteHostId()
+  when (cInfo) {
+    is ChatInfo.Direct -> {
+      val user = chatModel.currentUser.value ?: return
+      ModalManager.end.showCustomModal { close -> ContactPreferencesView(chatModel, user, rh, cInfo.contact.contactId, close) }
+    }
+    is ChatInfo.Group -> ModalManager.end.showCustomModal { close -> chat.simplex.common.views.chat.group.GroupPreferencesView(chatModel, rh, cInfo.id, close) }
+    else -> {}
+  }
+}
+
+@Composable
+fun ShapatChatNote(cInfo: ChatInfo) {
+  val text = when (cInfo) {
+    is ChatInfo.Local -> generalGetString(MR.strings.shapat_note_notes)
+    is ChatInfo.Group -> generalGetString(MR.strings.shapat_note_group)
+    else -> String.format(generalGetString(MR.strings.shapat_note_direct), cInfo.displayName)
+  }
+  Row(
+    Modifier.clip(RoundedCornerShape(8.dp)).background(KaliBar).border(1.dp, KaliLine, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    Icon(painterResource(MR.images.ic_lock), null, Modifier.size(14.dp), tint = KaliMuted)
+    Spacer(Modifier.width(8.dp))
+    Text(text, color = KaliSecondary, fontSize = 12.sp, textAlign = TextAlign.Center)
   }
 }

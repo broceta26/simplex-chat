@@ -91,8 +91,8 @@ actual fun ComposeEmojiButton(pickerShown: MutableState<Boolean>, enabled: Boole
   // the popup opens above the button, so in a short window it must not be taller than the space there
   var spaceAbove by remember { mutableStateOf(EMOJI_POPUP_HEIGHT) }
   val density = LocalDensity.current
-  Box(Modifier.padding(start = EMOJI_BUTTON_START_PADDING).onGloballyPositioned { spaceAbove = with(density) { it.positionInWindow().y.toDp() } }) {
-    EmojiIconButton(painterResource(MR.images.ic_add_reaction), stringResource(MR.strings.icon_descr_emoji), enabled) {
+  Box(Modifier.onGloballyPositioned { spaceAbove = with(density) { it.positionInWindow().y.toDp() } }) {
+    EmojiIconButton(painterResource(MR.images.ic_mood), stringResource(MR.strings.icon_descr_emoji), enabled) {
       pickerShown.value = !pickerShown.value
     }
     if (pickerShown.value) {
@@ -235,13 +235,13 @@ private fun EmojiCell(emoji: String, onEmoji: (String) -> Unit) {
 
 @Composable
 private fun EmojiIconButton(icon: Painter, contentDescription: String, enabled: Boolean, onClick: () -> Unit) {
-  // Shapat: a bordered terminal key, like [📎] next to it
-  chat.simplex.common.views.helpers.BoxKey(onClick, Modifier.padding(horizontal = 4.dp).size(44.dp), enabled = enabled, contentDescription = contentDescription) {
+  // Shapat: a plain icon at the left end of the message field
+  IconButton(onClick, Modifier.size(44.dp), enabled = enabled) {
     Icon(
       icon,
       contentDescription = contentDescription,
-      tint = if (enabled) chat.simplex.common.ui.theme.KaliOk else MaterialTheme.colors.secondary,
-      modifier = Modifier.size(22.dp)
+      tint = if (enabled) chat.simplex.common.ui.theme.KaliSecondary else MaterialTheme.colors.secondary,
+      modifier = Modifier.size(24.dp)
     )
   }
 }

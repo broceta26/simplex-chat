@@ -1924,7 +1924,8 @@ sealed class ChatInfo: SomeChat, NamedChat {
 
   // Shapat has one look: every chat is a terminal log, whatever layout an older version saved
   @Suppress("UNUSED_PARAMETER")
-  fun activeChatLayout(user: User?): ChatLayoutMode = ChatLayoutMode.Terminal
+  // Shapat v21: messages in bubbles, the terminal is only the skin (colours and monospace)
+  fun activeChatLayout(user: User?): ChatLayoutMode = ChatLayoutMode.Classic
 
   val contactCard: Boolean
     get() = when (this) {

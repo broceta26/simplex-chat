@@ -70,11 +70,17 @@ fun SendMsgView(
   onMessageChange: (ComposeMessage) -> Unit,
   textStyle: MutableState<TextStyle>,
   focusRequester: FocusRequester? = null,
+  // Shapat: inside the field on the left (emoji) and on the right (attach, camera), and the voice button that
+  // takes the send button's place while there is nothing to send
+  leading: @Composable RowScope.() -> Unit = {},
+  trailing: @Composable RowScope.() -> Unit = {},
+  voiceButton: (@Composable () -> Unit)? = null,
   ) {
   val showCustomDisappearingMessageDialog = remember { mutableStateOf(false) }
   val padding = if (appPlatform.isAndroid) PaddingValues(vertical = 8.dp) else PaddingValues(top = 3.dp, bottom = 4.dp)
-  // Shapat: the message field sits right after the prompt, no frame
-  Box(Modifier.padding(padding)) {
+  // Shapat: the field is a rounded box with emoji on the left and attach and camera on the right;
+  // the send button (or the voice button while there is nothing to send) is next to it
+  Row(Modifier.padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
     val cs = composeState.value
     val showVoiceButton = showVoiceRecordIcon && voiceRecordingAvailable(cs, recState.value, nextConnect)
     val showDeleteTextButton = rememberSaveable { mutableStateOf(false) }
@@ -83,6 +89,13 @@ fun SendMsgView(
         cs.endLiveDisabled ||
         !sendButtonEnabled
     val clicksOnTextFieldDisabled = !sendMsgEnabled || cs.preview is ComposePreview.VoicePreview || cs.inProgress
+    val fieldShape = RoundedCornerShape(10.dp)
+    Row(
+      Modifier.weight(1f).heightIn(min = 48.dp).clip(fieldShape).background(KaliBar).border(1.dp, KaliLine, fieldShape),
+      verticalAlignment = Alignment.Bottom
+    ) {
+    leading()
+    Box(Modifier.weight(1f).padding(padding)) {
     PlatformTextField(
       composeState,
       sendMsgEnabled,
@@ -127,7 +140,10 @@ fun SendMsgView(
     if (showDeleteTextButton.value) {
       DeleteTextButton(composeState)
     }
-    Box(Modifier.align(Alignment.BottomEnd).padding(bottom = if (appPlatform.isAndroid) 0.dp else 5.sp.toDp() * fontSizeSqrtMultiplier)) {
+    }
+    if (cs.message.text.isEmpty() && cs.preview is ComposePreview.NoPreview) trailing()
+    }
+    Box(Modifier.padding(start = 6.dp)) {
       val sendButtonSize = remember { Animatable(36f) }
       val sendButtonAlpha = remember { Animatable(1f) }
       val scope = rememberCoroutineScope()
@@ -142,8 +158,8 @@ fun SendMsgView(
         cs.contextItem is ComposeContextItem.ReportedItem -> {
           SendMsgButton(painterResource(MR.images.ic_check_filled), sendButtonSize, sendButtonAlpha, sendButtonColor, !sendMsgButtonDisabled, sendToConnect, sendMessage)
         }
-        // Shapat: the voice command [mic] is left of the prompt (VoiceCommand), nothing here can be tapped by mistake when sending
-        showVoiceButton && sendMsgEnabled -> {}
+        // Shapat: the voice button stands where the send button is while there is nothing to send
+        showVoiceButton && sendMsgEnabled && voiceButton != null -> voiceButton()
         cs.liveMessage?.sent == false && cs.message.text.isEmpty() -> {
           CancelLiveMessageButton {
             cancelLiveMessage?.invoke()
@@ -280,7 +296,34 @@ fun VoiceCommand(
 
 @Composable
 private fun VoiceKey(onClick: () -> Unit, enabled: Boolean = true, muted: Boolean = !enabled, interactionSource: MutableInteractionSource? = null) {
-  TermKey("mic", "", onClick, enabled = enabled, muted = muted, contentDescription = stringResource(MR.strings.icon_descr_record_voice_message), interactionSource = interactionSource)
+  ComposeRoundButton(painterResource(MR.images.ic_mic), stringResource(MR.strings.icon_descr_record_voice_message), onClick, enabled = enabled, muted = muted, interactionSource = interactionSource)
+}
+
+// The round button next to the message field: send, confirm an edit, record or stop a voice message
+@Composable
+fun ComposeRoundButton(
+  icon: Painter,
+  contentDescription: String,
+  onClick: () -> Unit,
+  enabled: Boolean = true,
+  muted: Boolean = !enabled,
+  active: Boolean = false,
+  interactionSource: MutableInteractionSource? = null,
+  onLongClick: (() -> Unit)? = null,
+) {
+  val source = interactionSource ?: remember { MutableInteractionSource() }
+  val shape = RoundedCornerShape(10.dp)
+  Box(
+    Modifier.size(48.dp).clip(shape)
+      .background(if (active) KaliOk else KaliSelected)
+      .border(1.dp, if (muted) KaliLine else KaliOk, shape)
+      .combinedClickable(onClick = onClick, onLongClick = onLongClick, enabled = enabled, role = Role.Button, interactionSource = source, indication = ripple())
+      .onRightClick { onLongClick?.invoke() }
+      .semantics { this.contentDescription = contentDescription },
+    contentAlignment = Alignment.Center
+  ) {
+    Icon(icon, null, Modifier.size(24.dp), tint = if (active) KaliWindow else if (muted) KaliMuted else KaliOk)
+  }
 }
 
 @Composable
@@ -359,7 +402,7 @@ private fun RecordVoiceView(recState: MutableState<RecordingState>, stopRecOnNex
     }
     // Lock orientation to current orientation because screen rotation will break the recording
     LockToCurrentOrientationUntilDispose()
-    TermKey("stop", "", stopRecordingAndAddAudio, contentDescription = stringResource(MR.strings.icon_descr_record_voice_message))
+    ComposeRoundButton(painterResource(MR.images.ic_stop_filled), stringResource(MR.strings.shapat_stop_recording), stopRecordingAndAddAudio, active = true)
   } else {
     val startRecording: () -> Unit = {
       val filePath = rec.start { progress: Int?, finished: Boolean ->
@@ -430,44 +473,14 @@ private fun SendMsgButton(
   isReturn: Boolean = false,
   onLongClick: (() -> Unit)? = null
 ) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val ripple = remember { ripple(bounded = false, radius = 24.dp) }
-  Box(
-    modifier = Modifier.requiredSize(40.dp)
-      .combinedClickable(
-        onClick = {
-          if (sendToConnect != null) {
-            sendToConnect()
-          } else {
-            sendMessage(null)
-          }
-        },
-        onLongClick = onLongClick,
-        enabled = enabled,
-        role = Role.Button,
-        interactionSource = interactionSource,
-        indication = ripple
-      )
-      .onRightClick { onLongClick?.invoke() },
-    contentAlignment = Alignment.Center
-  ) {
-    // Shapat: a bordered terminal key; the return sign ⏎ sends, a tick confirms an edit
-    Box(
-      Modifier
-        .size((sizeDp.value + 2).dp)
-        .alpha(alpha.value)
-        .clip(RoundedCornerShape(3.dp))
-        .border(1.dp, if (enabled) KaliMuted.copy(alpha = 0.55f) else KaliLine, RoundedCornerShape(3.dp)),
-      contentAlignment = Alignment.Center
-    ) {
-      if (isReturn) {
-        Text("⏎", color = if (enabled) KaliOk else MaterialTheme.colors.secondary, fontSize = 18.sp, fontFamily = FontFamily.Monospace,
-          modifier = Modifier.clearAndSetSemantics { contentDescription = generalGetString(MR.strings.icon_descr_send_message) })
-      } else {
-        Icon(icon, stringResource(MR.strings.icon_descr_send_message), Modifier.size(22.dp), tint = if (enabled) KaliOk else MaterialTheme.colors.secondary)
-      }
-    }
-  }
+  ComposeRoundButton(
+    if (isReturn) painterResource(MR.images.ic_send) else icon,
+    stringResource(MR.strings.icon_descr_send_message),
+    onClick = { if (sendToConnect != null) sendToConnect() else sendMessage(null) },
+    enabled = enabled,
+    active = enabled,
+    onLongClick = onLongClick,
+  )
 }
 
 private fun startLiveMessage(

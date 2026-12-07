@@ -823,13 +823,12 @@ val KaliColorPalette = darkColors(
 val KaliColorPaletteApp = AppColors(
   title = KaliText,
   primaryVariant2 = KaliBar,
-  // every line sits on the window colour, as in a terminal log; the name tells yours from theirs
-  sentMessage = KaliWindow,
-  // quotes swap the two: a quote inside your line sits on the window colour, a quote in theirs on the bar colour.
-  // The line colour is never a text background (muted text would fall under 4.5:1 on it).
-  sentQuote = KaliBar,
-  receivedMessage = KaliWindow,
-  receivedQuote = KaliBar,
+  // v21: messages are bubbles; yours a step lighter than theirs, both darker than the bars' line colour.
+  // Quotes sit inset on the window colour. The line colour is never a text background (muted text would fall under 4.5:1 on it).
+  sentMessage = KaliSelected,
+  sentQuote = KaliWindow,
+  receivedMessage = KaliBar,
+  receivedQuote = KaliWindow,
 )
 
 val NordColorPalette = darkColors(

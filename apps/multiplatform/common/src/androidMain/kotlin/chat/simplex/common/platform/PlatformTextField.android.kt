@@ -68,10 +68,11 @@ actual fun PlatformTextField(
   val send by rememberUpdatedState(onDone)
   val textColor = MaterialTheme.colors.onBackground
   val hintColor = MaterialTheme.colors.secondary
-  val padding = PaddingValues(0.dp, 7.dp, 50.dp, 0.dp)
+  // Shapat: the send button is next to the field, not over it
+  val padding = PaddingValues(0.dp, 7.dp, 8.dp, 0.dp)
   val paddingStart = 0
   val paddingTop = with(LocalDensity.current) { 7.dp.roundToPx() }
-  val paddingEnd = with(LocalDensity.current) { 50.dp.roundToPx() }
+  val paddingEnd = with(LocalDensity.current) { 8.dp.roundToPx() }
   val paddingBottom = with(LocalDensity.current) { 7.dp.roundToPx() }
   var showKeyboard by remember { mutableStateOf(false) }
   var freeFocus by remember { mutableStateOf(false) }

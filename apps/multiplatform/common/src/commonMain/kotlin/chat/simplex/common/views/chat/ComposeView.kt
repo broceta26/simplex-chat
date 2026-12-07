@@ -1323,18 +1323,6 @@ fun ComposeView(
   val showAttachment = cInfo !is ChatInfo.Direct || cInfo.contact.profile.peerType != ChatPeerType.Bot || cInfo.featureEnabled(ChatFeature.Files)
 
   @Composable
-  fun HistoryCommands() {
-    // Shapat: [↑] puts your previous sent message into the field, like the Up arrow in a shell;
-    // [↓] shows only while going back through them, and returns forward (after the newest one, to your draft).
-    val cs = composeState.value
-    val canBrowse = sendMsgEnabled.value && cs.contextItem !is ComposeContextItem.EditingItem && cs.preview !is ComposePreview.VoicePreview && !cs.inProgress
-    TermKey("↑", "", { browseSentHistory(up = true) }, enabled = canBrowse, contentDescription = stringResource(MR.strings.sapat_previous_message))
-    if (sentHistory.browsing) {
-      TermKey("↓", "", { browseSentHistory(up = false) }, enabled = canBrowse, contentDescription = stringResource(MR.strings.sapat_next_message))
-    }
-  }
-
-  @Composable
   fun AttachmentCommand() {
     val isGroupAndProhibitedFiles =
       chatsCtx.secondaryContextFilter == null
@@ -1345,7 +1333,19 @@ fun ComposeView(
           && sendMsgEnabled.value
           && !isGroupAndProhibitedFiles
           && !nextSendGrpInv.value
-    TermKey("att", "", showChooseAttachment, enabled = attachmentEnabled, contentDescription = stringResource(MR.strings.attach))
+    IconButton(showChooseAttachment, Modifier.size(44.dp), enabled = attachmentEnabled) {
+      Icon(painterResource(MR.images.ic_attach_file_filled_500), stringResource(MR.strings.attach), tint = if (attachmentEnabled) KaliSecondary else KaliMuted)
+    }
+  }
+
+  // Shapat: the camera in the field takes a photo straight away
+  @Composable
+  fun CameraCommand() {
+    val enabled = !composeState.value.attachmentDisabled && sendMsgEnabled.value && !nextSendGrpInv.value &&
+        !(chatsCtx.secondaryContextFilter == null && chat.chatInfo is ChatInfo.Group && !chat.chatInfo.groupInfo.fullGroupPreferences.files.on(chat.chatInfo.groupInfo.membership))
+    IconButton({ attachmentOption.value = AttachmentOption.CameraPhoto }, Modifier.size(44.dp), enabled = enabled) {
+      Icon(painterResource(MR.images.ic_photo_camera), stringResource(MR.strings.shapat_take_photo), tint = if (enabled) KaliSecondary else KaliMuted)
+    }
   }
 
   @Composable
@@ -1483,7 +1483,10 @@ fun ComposeView(
   fun SendMsgView_(
     disableSendButton: Boolean,
     placeholder: String? = null,
-    sendToConnect: (() -> Unit)? = null
+    sendToConnect: (() -> Unit)? = null,
+    leading: @Composable RowScope.() -> Unit = {},
+    trailing: @Composable RowScope.() -> Unit = {},
+    voiceButton: (@Composable () -> Unit)? = null,
   ) {
     val timedMessageAllowed = remember(chat.chatInfo) { chat.chatInfo.featureEnabled(ChatFeature.TimedMessages) }
     val sendButtonColor =
@@ -1510,8 +1513,7 @@ fun ComposeView(
       showSign = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.useRelays == true,
       signMessageAlertShown = chatModel.controller.appPrefs.signMessageAlertShown,
       customDisappearingMessageTimePref = chatModel.controller.appPrefs.customDisappearingMessageTime,
-      // Shapat: the prompt shows only a cursor, no placeholder text
-      placeholder = if (userCantSendReason.value != null) "" else placeholder ?: "",
+      placeholder = if (userCantSendReason.value != null) "" else placeholder ?: generalGetString(MR.strings.shapat_message_placeholder),
       sendMessage = { ttl ->
         sendMessage(ttl)
         resetLinkPreview()
@@ -1534,6 +1536,9 @@ fun ComposeView(
       onMessageChange = ::onMessageChange,
       textStyle = textStyle,
       focusRequester = focusRequester,
+      leading = leading,
+      trailing = trailing,
+      voiceButton = voiceButton,
     )
   }
 
@@ -1855,12 +1860,26 @@ fun ComposeView(
           groupDirectInv = chat.chatInfo.contact.groupDirectInv
         )
       } else {
-        // Shapat: the commands ([att] [mic], emoji, bot commands) are in their own row above the prompt;
-        // the prompt row has only the message field and the send button.
-        Column {
-          Row(Modifier.padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            HistoryCommands()
-            if (showAttachment) AttachmentCommand()
+        // Shapat: emoji, the field, attach and camera in one rounded box; the voice button turns into send when there is text
+        val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
+          if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)
+          else null
+        }
+        SendMsgView_(
+          disableSendButton = disableSendButton,
+          placeholder = broadcastPlaceholder ?: generalGetString(MR.strings.shapat_message_placeholder),
+          leading = {
+            val msg = composeState.value.message.text.trim()
+            if (cInfo.useCommands && (!showAttachment || msg.isEmpty() || msg.startsWith("/"))) CommandsButton()
+            else ComposeEmojiButton(emojiPickerShown, emojiEnabled, ::onEmoji)
+          },
+          trailing = {
+            if (showAttachment) {
+              AttachmentCommand()
+              if (appPlatform.isAndroid) CameraCommand()
+            }
+          },
+          voiceButton = {
             VoiceCommand(
               composeState,
               recState,
@@ -1871,38 +1890,11 @@ fun ComposeView(
               allowedVoiceByPrefs = allowedVoiceByPrefs,
               allowVoiceToContact = ::allowVoiceToContact,
             )
-            ComposeActionButtons()
           }
-          Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            ComposePrompt(cInfo)
-            val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
-              if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)
-              else null
-            }
-            Box(Modifier.weight(1f)) {
-              SendMsgView_(disableSendButton = disableSendButton, placeholder = broadcastPlaceholder)
-            }
-          }
-        }
+        )
       }
     }
   }
-}
-
-// The prompt in front of the message field: you@contact$ (your name white, @contact$ grey)
-@Composable
-private fun ComposePrompt(cInfo: ChatInfo) {
-  val me = (cInfo as? ChatInfo.Group)?.groupInfo?.membership?.displayName ?: chatModel.currentUser.value?.displayName ?: ""
-  Text(
-    androidx.compose.ui.text.buildAnnotatedString {
-      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliName, fontWeight = FontWeight.Bold)) { append(me) }
-      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliSecondary)) { append("@") }
-      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliSecondary, fontWeight = FontWeight.Bold)) { append(cInfo.displayName) }
-      withStyle(androidx.compose.ui.text.SpanStyle(color = KaliSecondary)) { append("$") }
-    },
-    Modifier.widthIn(max = 150.dp).padding(end = 6.dp),
-    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-  )
 }
 
 private fun showLinkPreviewsConfirmAlert(socksEnabled: Boolean, onChoice: (Boolean?) -> Unit) {

@@ -1,5 +1,7 @@
 package chat.simplex.app
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -105,31 +107,37 @@ class SapatComposerTest {
     }
   }
 
+  @Composable
+  private fun Composer(composeState: MutableState<ComposeState>, onAttach: () -> Unit = {}) {
+    SimpleXTheme {
+      ComposeView(
+        rhId = null,
+        chatModel = ChatModel,
+        chatsCtx = ChatModel.chatsContext,
+        chat = Chat.sampleData,
+        composeState = remember { composeState },
+        showCommandsMenu = remember { mutableStateOf(false) },
+        attachmentOption = remember { mutableStateOf<AttachmentOption?>(null) },
+        showChooseAttachment = onAttach,
+        focusRequester = null,
+      )
+    }
+  }
+
+  // v21: as in the usual messenger, the paperclip is inside the message field, on its right
   @Test
-  fun attachmentCommandIsAboveTheInputAndOpensTheChooser() = runComposeUiTest {
+  fun attachmentIsInsideTheFieldOnTheRightAndOpensTheChooser() = runComposeUiTest {
     val parseMarkdown = chatParseMarkdown
     chatParseMarkdown = { "{\"formattedText\":null}" }
     try {
       var opened = false
-      setContent {
-        SimpleXTheme {
-          ComposeView(
-            rhId = null,
-            chatModel = ChatModel,
-            chatsCtx = ChatModel.chatsContext,
-            chat = Chat.sampleData,
-            composeState = remember { mutableStateOf(ComposeState(useLinkPreviews = false)) },
-            showCommandsMenu = remember { mutableStateOf(false) },
-            attachmentOption = remember { mutableStateOf<AttachmentOption?>(null) },
-            showChooseAttachment = { opened = true },
-            focusRequester = null,
-          )
-        }
-      }
-      onNodeWithContentDescription("Attach", useUnmergedTree = true).assertDoesNotExist()
-      val attach = onNodeWithText("[att]")
-      val input = onNode(hasSetTextAction())
-      assertTrue(attach.fetchSemanticsNode().boundsInRoot.bottom <= input.fetchSemanticsNode().boundsInRoot.top, "[att] is in the row above the input")
+      setContent { Composer(mutableStateOf(ComposeState(useLinkPreviews = false))) { opened = true } }
+      val attach = onNodeWithContentDescription("Attach")
+      val a = attach.fetchSemanticsNode().boundsInRoot
+      val input = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+      assertTrue(a.left >= input.right - 1f, "the paperclip is right of the text")
+      assertTrue(a.center.y in input.top - 24f..input.bottom + 24f, "the paperclip is in the field's row")
+      onNodeWithText("[att]").assertDoesNotExist()
       attach.performClick()
       runOnIdle { assertTrue(opened) }
     } finally {
@@ -137,58 +145,31 @@ class SapatComposerTest {
     }
   }
 
+  // Emoji on the left of the text; right of the field the voice button, which turns into send once there is text
   @Test
-  fun attachmentAndVoiceCommandsAreInARowAboveThePromptAndOnlySendIsInThePromptRow() = runComposeUiTest {
+  fun voiceButtonTurnsIntoSendWhenThereIsText() = runComposeUiTest {
     val parseMarkdown = chatParseMarkdown
     chatParseMarkdown = { "{\"formattedText\":null}" }
     try {
       val composeState = mutableStateOf(ComposeState(useLinkPreviews = false))
-      setContent {
-        SimpleXTheme {
-          ComposeView(
-            rhId = null,
-            chatModel = ChatModel,
-            chatsCtx = ChatModel.chatsContext,
-            chat = Chat.sampleData,
-            composeState = remember { composeState },
-            showCommandsMenu = remember { mutableStateOf(false) },
-            attachmentOption = remember { mutableStateOf<AttachmentOption?>(null) },
-            showChooseAttachment = {},
-            focusRequester = null,
-          )
-        }
-      }
-      onNodeWithContentDescription("Record voice message", useUnmergedTree = true).assertDoesNotExist()
-      val attach = onNodeWithText("[att]").fetchSemanticsNode().boundsInRoot
-      val mic = onNodeWithText("[mic]").assertIsEnabled()
-      val micBounds = mic.fetchSemanticsNode().boundsInRoot
+      setContent { Composer(composeState) }
       val input = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
-      val prompt = onNodeWithText("$", substring = true).fetchSemanticsNode().boundsInRoot
-      // [att] [mic], left-aligned, in the row above the prompt
-      assertTrue(attach.right <= micBounds.left, "[att] is left of [mic]")
-      assertTrue(attach.bottom <= input.top && micBounds.bottom <= input.top, "[att] and [mic] are above the input")
-      assertTrue(attach.bottom <= prompt.top, "[att] is above the prompt")
-      // [↑] (previous message) opens the row, left of [att]: [↑] [att] [mic]
-      val history = onNodeWithText("[↑]").fetchSemanticsNode().boundsInRoot
-      assertTrue(history.right <= attach.left, "[↑] is left of [att]")
-      assertTrue(history.bottom <= input.top, "[↑] is above the input, away from the send key")
-      assertTrue(history.left <= prompt.left, "the command row starts at the left edge, as the prompt does")
-      onNodeWithText("[↓]").assertDoesNotExist()
-      assertTrue(prompt.right <= input.left, "the prompt is left of the input")
-
-      // In the prompt row there is nothing to tap but the field itself, and the send key once a message is typed.
-      fun keysInPromptRow() = onAllNodes(hasClickAction() and !hasSetTextAction()).fetchSemanticsNodes()
-        .filter { it.boundsInRoot.center.y in input.top..input.bottom }
-        .map { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: it.config.getOrNull(SemanticsProperties.Text)?.joinToString() ?: "" }
-      assertEquals(emptyList(), keysInPromptRow())
-      assertTrue(onAllNodesWithText("[att]").fetchSemanticsNodes().none { it.boundsInRoot.center.y in input.top..input.bottom })
+      val emoji = onNodeWithContentDescription("Emoji").fetchSemanticsNode().boundsInRoot
+      assertTrue(emoji.right <= input.left + 1f, "emoji is left of the text")
+      val attach = onNodeWithContentDescription("Attach").fetchSemanticsNode().boundsInRoot
+      val mic = onNodeWithContentDescription("Record voice message").assertIsEnabled().fetchSemanticsNode().boundsInRoot
+      assertTrue(mic.left >= attach.right - 1f, "the voice button is right of the paperclip")
+      onNodeWithContentDescription("Send Message").assertDoesNotExist()
+      onNodeWithText("[mic]").assertDoesNotExist()
+      onNodeWithText("$", substring = true).assertDoesNotExist()
 
       onNode(hasSetTextAction()).performTextInput("hello")
-      onNodeWithText("[mic]").assertIsNotEnabled()
       runOnIdle { assertEquals("hello", composeState.value.message.text) }
-      assertEquals(listOf("Send Message"), keysInPromptRow())
-      val send = onNodeWithContentDescription("Send Message").fetchSemanticsNode().boundsInRoot
-      assertTrue(send.left >= input.right - 1f, "the send key is right of the input, as in v17")
+      onNodeWithContentDescription("Record voice message").assertDoesNotExist()
+      onNodeWithContentDescription("Attach").assertDoesNotExist()
+      val send = onNodeWithContentDescription("Send Message").assertIsEnabled().fetchSemanticsNode().boundsInRoot
+      assertTrue(send.left >= onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot.right - 1f, "send is right of the field")
+      assertTrue(kotlin.math.abs(send.center.x - mic.center.x) < 2f, "send stands where the voice button was")
     } finally {
       chatParseMarkdown = parseMarkdown
     }
@@ -244,56 +225,5 @@ class SapatComposerTest {
       assertTrue(state.value.message.selection.start <= "line one".length, "the cursor is on the first line")
     }
     press(Key.DirectionUp); assertEquals("second", text())
-  }
-
-  // On the phone: [↑] in the command row recalls your previous sent message of this chat as a new message;
-  // [↓] appears while going back and returns forward.
-  @Test
-  fun historyKeyRecallsYourPreviousSentMessage() = runComposeUiTest {
-    val parseMarkdown = chatParseMarkdown
-    chatParseMarkdown = { "{\"formattedText\":null}" }
-    val items = ChatModel.chatsContext.chatItems.value
-    val saved = items.toList()
-    try {
-      items.clear()
-      items.addAll(listOf(
-        ChatItem.getSampleData(1, CIDirection.DirectSnd(), text = "see you at 8"),
-        ChatItem.getSampleData(2, CIDirection.DirectRcv(), text = "ok"),
-        ChatItem.getSampleData(3, CIDirection.DirectSnd(), text = "on my way"),
-      ))
-      val composeState = mutableStateOf(ComposeState(useLinkPreviews = false))
-      setContent {
-        SimpleXTheme {
-          ComposeView(
-            rhId = null,
-            chatModel = ChatModel,
-            chatsCtx = ChatModel.chatsContext,
-            chat = Chat.sampleData,
-            composeState = remember { composeState },
-            showCommandsMenu = remember { mutableStateOf(false) },
-            attachmentOption = remember { mutableStateOf<AttachmentOption?>(null) },
-            showChooseAttachment = {},
-            focusRequester = null,
-          )
-        }
-      }
-      onNodeWithText("[↓]").assertDoesNotExist()
-      onNodeWithText("[↑]").performClick()
-      runOnIdle {
-        assertEquals("on my way", composeState.value.message.text)
-        assertTrue(composeState.value.contextItem is chat.simplex.common.views.chat.ComposeContextItem.NoContextItem, "a new message, not an edit")
-      }
-      onNodeWithText("[↑]").performClick()
-      runOnIdle { assertEquals("see you at 8", composeState.value.message.text) }
-      onNodeWithText("[↓]").performClick()
-      runOnIdle { assertEquals("on my way", composeState.value.message.text) }
-      onNodeWithText("[↓]").performClick()
-      runOnIdle { assertEquals("", composeState.value.message.text) }
-      onNodeWithText("[↓]").assertDoesNotExist()
-    } finally {
-      items.clear()
-      items.addAll(saved)
-      chatParseMarkdown = parseMarkdown
-    }
   }
 }

@@ -117,8 +117,8 @@ class SapatShotsTest {
     val composeState = remember { mutableStateOf(ComposeState(useLinkPreviews = false)) }
     val showCommandsMenu = remember { mutableStateOf(false) }
     val attachmentOption = remember { mutableStateOf<AttachmentOption?>(null) }
-    CompositionLocalProvider(LocalTerminalLayout provides true, LocalBubbleLayout provides false) {
-      SimpleXThemeOverride(retroTheme(CurrentColors.collectAsState().value), RetroTypography) {
+    CompositionLocalProvider(LocalTerminalLayout provides false, LocalBubbleLayout provides true) {
+      SimpleXThemeOverride(CurrentColors.collectAsState().value, sapatTypography()) {
         ChatLayout(
           chatsCtx = chatsCtx,
           remoteHostId = remember { mutableStateOf(null) },

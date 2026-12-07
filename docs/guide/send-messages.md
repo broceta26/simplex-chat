@@ -23,15 +23,12 @@ message (right-click on desktop) and choose the action. On iOS and Android, you
 can also swipe a message to the left to reply to it. You can edit a message for
 24 hours after you send it.
 
-To save a message for yourself, forward it to "Private notes".
+To save a message for yourself, tap and hold it and choose "Save" (in Shapat):
+a copy goes to "Saved messages" (Private notes), which you open from the menu
+(⋮) of the home screen. On other apps, forward it to "Private notes".
 
-To send again something you sent before, as in a terminal: on Android, tap
-`[↑]` in the row above the message prompt, and the previous message you sent in
-this chat appears in the field as a new message (the old one is not changed).
-Tap `[↑]` again to go further back; `[↓]` appears while you go back and comes
-forward again, and after the newest message it gives back what you were
-typing. On desktop, press Up in the first line of the field (or in an empty
-field), and Down in the last line.
+On desktop, to send again something you sent before, press Up in the first line
+of the field (or in an empty field), and Down in the last line.
 
 In a group, type @ and choose a member to mention them.
 
@@ -41,8 +38,9 @@ settings](./app-settings.md#opening-the-app-settings), in "Help & support" >
 
 ### Sending images and files
 
-- Tap 📎 (paperclip) button on the left of the message entry box. On Android
-  and desktop, tap `[att]` in the row above the message prompt.
+- Tap 📎 (paperclip) button on the left of the message entry box. In Shapat,
+  the paperclip is inside the message field, on the right; on Android the
+  camera next to it takes a photo straight away.
 - Choose between "Take picture", "Choose from library" and "Choose file" on
   iOS, "Camera", "Image", "Video" and "File" on Android, or "Image", "Video" and
   "File" on desktop.
@@ -62,15 +60,13 @@ badge](./supporter-badges.md).
 
 <img src="./images/send-messages-chat.png" alt="A chat with the message field, the paperclip on the left, and the microphone and lightning buttons on the right" width="288">
 
-- Tap 🎤 (microphone) button on the right of the message entry box. On Android
-  and desktop, tap `[mic]` in the row above the message prompt, next to `[att]`:
-  the row with the message field has only the field and the send button, so
-  nothing that records voice or opens attachments can be tapped by mistake when
-  sending.
+- Tap 🎤 (microphone) button on the right of the message entry box. In Shapat,
+  it is the button right of the message field: while there is text to send, the
+  send button takes its place.
 - Allow SimpleX Chat to record the voice if prompted. On Android, you will have
   to tap on the microphone button once again if this happens.
 - Speak, once you've finished the recording, tap on the square stop icon on the
-  right, or on `[stop]` on Android and desktop.
+  right.
 - You may listen to the recording before sending it, and re-record if necessary.
 - Tap on "Send" button to send the recorded voice message.
 
@@ -78,7 +74,7 @@ You can also tap and hold the microphone button to record a voice message. In th
 
 A voice message can be up to 5 minutes long.
 
-**Please note**: if the microphone button or `[mic]` is gray, that means voice messages are
+**Please note**: if the microphone button is gray, that means voice messages are
 disabled in this conversation. Tap it to see why. Ask your contact or group
 owner to enable them (they are enabled by default).
 
