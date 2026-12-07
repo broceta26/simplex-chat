@@ -399,7 +399,7 @@ fun StartPartOfScreen(userPickerState: MutableStateFlow<AnimatedViewState>) {
     if (chatModel.sharedContent.value == null) {
       CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
         // Shapat: the same terminal session on the phone and on the desktop (its left pane)
-        SapatHomeView(chatModel, userPickerState, stopped)
+        ShapatHomeView(chatModel, userPickerState, stopped)
       }
     } else {
       // LALAL initial load of view doesn't show blur. Focusing text field shows it

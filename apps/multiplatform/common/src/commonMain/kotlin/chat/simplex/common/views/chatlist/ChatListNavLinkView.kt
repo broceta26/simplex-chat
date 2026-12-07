@@ -67,7 +67,7 @@ fun ChatListNavLinkView(chat: Chat, nextChatSelected: State<Boolean>) {
       ChatListNavLinkLayout(
         chatLinkPreview = {
           tryOrShowError("${chat.id}ChatListNavLink", error = { ErrorChatListItem() }) {
-            SapatChatRow(chat, disabled)
+            ShapatChatRow(chat, pinned = false, isSelected = false, disabled = disabled)
           }
         },
         click = defaultClickAction,
@@ -87,7 +87,7 @@ fun ChatListNavLinkView(chat: Chat, nextChatSelected: State<Boolean>) {
       ChatListNavLinkLayout(
         chatLinkPreview = {
           tryOrShowError("${chat.id}ChatListNavLink", error = { ErrorChatListItem() }) {
-            SapatChatRow(chat, disabled)
+            ShapatChatRow(chat, pinned = false, isSelected = false, disabled = disabled)
           }
         },
         click = defaultClickAction,
@@ -107,7 +107,7 @@ fun ChatListNavLinkView(chat: Chat, nextChatSelected: State<Boolean>) {
       ChatListNavLinkLayout(
         chatLinkPreview = {
           tryOrShowError("${chat.id}ChatListNavLink", error = { ErrorChatListItem() }) {
-            SapatChatRow(chat, disabled)
+            ShapatChatRow(chat, pinned = false, isSelected = false, disabled = disabled)
           }
         },
         click = defaultClickAction,

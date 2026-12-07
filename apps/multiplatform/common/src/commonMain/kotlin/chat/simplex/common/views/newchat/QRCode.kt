@@ -63,9 +63,8 @@ fun SimpleXLinkQRCode(
   )
 }
 
-// Shapat: people connect by name or code, so on Android no QR code of a contact or group link is shown or scanned.
-// The QR codes of moving to another device, of the security code and of a server address are not for connecting, and stay.
-fun sapatNoConnectionQR(): Boolean = appPlatform.isAndroid
+// Shapat: people connect by name or code, and since v21 also by scanning each other's QR code (New chat > Scan QR code, My QR code).
+fun sapatNoConnectionQR(): Boolean = false
 
 val LocalFixedQRCode = staticCompositionLocalOf<ImageBitmap?> { null }
 

@@ -18,7 +18,9 @@ import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.chat.*
 import chat.simplex.common.views.chat.item.LocalBubbleLayout
 import chat.simplex.common.views.chat.item.LocalTerminalLayout
-import chat.simplex.common.views.chatlist.SapatHomeView
+import chat.simplex.common.views.chatlist.ShapatHomeView
+import chat.simplex.common.views.call.ShapatCallsTab
+import chat.simplex.common.views.newchat.ShapatNewChatView
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.localauth.PasscodeView
 import chat.simplex.common.views.newchat.AddByNameView
@@ -171,7 +173,9 @@ class SapatShotsTest {
       shot(File(dir, "ekran-1-lock.png")) {
         PasscodeView(remember { mutableStateOf("1379") }, generalGetString(MR.strings.la_enter_app_passcode), generalGetString(MR.strings.auth_unlock), generalGetString(MR.strings.submit_passcode), submit = {}, cancel = {})
       }
-      shot(File(dir, "ekran-2-chats.png")) { SapatHomeView(ChatModel, MutableStateFlow(AnimatedViewState.GONE), stopped = false) }
+      shot(File(dir, "ekran-2-chats.png")) { ShapatHomeView(ChatModel, MutableStateFlow(AnimatedViewState.GONE), stopped = false) }
+      shot(File(dir, "ekran-2b-new-chat.png")) { ShapatNewChatView(forCall = false, close = {}) }
+      shot(File(dir, "ekran-2c-calls.png")) { ShapatCallsTab() }
       shot(File(dir, "ekran-3-chat.png")) { ChatScreen(Chat(null, ana, listOf()), directItems()) }
       shot(File(dir, "ekran-4-group.png")) { ChatScreen(Chat(null, group, listOf()), groupItems()) }
       shot(File(dir, "ekran-5-settings.png")) {
@@ -206,7 +210,7 @@ class SapatShotsTest {
       simplexWindowState.windowState = WindowState(size = DpSize(1100.dp, 520.dp))
       shot(File(dir, "ekran-windows.png"), width = 1100, height = 520) {
         Row(Modifier.fillMaxSize()) {
-          Box(Modifier.width(320.dp).fillMaxHeight()) { SapatHomeView(ChatModel, MutableStateFlow(AnimatedViewState.GONE), stopped = false) }
+          Box(Modifier.width(320.dp).fillMaxHeight()) { ShapatHomeView(ChatModel, MutableStateFlow(AnimatedViewState.GONE), stopped = false) }
           Box(Modifier.width(1.dp).fillMaxHeight().background(KaliLine))
           Box(Modifier.weight(1f).fillMaxHeight()) { ChatScreen(Chat(null, ana, listOf()), directItems().take(4)) }
         }
