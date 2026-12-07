@@ -26,6 +26,15 @@ calls** preference allows calls with this contact. Calls are allowed by default.
 2. Tap on the phone icon to the right of your contact's name.
 3. Choose **Video call**.
 
+### Calls in Shapat
+
+In Shapat the video and phone buttons are both in the top bar of the chat, so
+there is no menu to choose from. The **Calls** tab at the bottom of the home
+screen lists your recent one-to-one calls, newest first: a red name and arrow
+mark a missed call. Tap a row to open the chat, the phone button to call back,
+and the + button to call one of your contacts. The tab shows a number when you
+missed calls since you last looked at it. Group calls are not supported.
+
 ### Accepting the calls
 
 When there is an incoming call you have three options:

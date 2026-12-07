@@ -1871,7 +1871,7 @@ fun ComposeView(
           leading = {
             val msg = composeState.value.message.text.trim()
             if (cInfo.useCommands && (!showAttachment || msg.isEmpty() || msg.startsWith("/"))) CommandsButton()
-            else ComposeEmojiButton(emojiPickerShown, emojiEnabled, ::onEmoji)
+            ComposeEmojiButton(emojiPickerShown, emojiEnabled, ::onEmoji)
           },
           trailing = {
             if (showAttachment) {

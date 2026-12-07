@@ -29,13 +29,10 @@ import kotlinx.datetime.Clock
 @Composable
 fun ShapatCallsTab() {
   val userId = chatModel.currentUser.value?.userId
-  val calls = ShapatCallLog.entries.value.let { ShapatCallLog.forUser(userId) }
-  DisposableEffect(Unit) { onDispose { ShapatCallsSeen.value = Clock.System.now() } }
-  LaunchedEffect(Unit) { ShapatCallsSeen.value = Clock.System.now() }
-  val user = chatModel.currentUser.value
-  LaunchedEffect(user?.userId, chatModel.chatRunning.value) {
-    if (user != null && chatModel.chatRunning.value == true) withBGApi { ShapatCallLog.backfill(chatModel.remoteHostId(), user) }
-  }
+  val calls = ShapatCallLog.forUser(chatModel.remoteHostId(), userId)
+  val seen = chatModel.controller.appPrefs.shapatCallsSeen
+  DisposableEffect(Unit) { onDispose { seen.set(Clock.System.now().toEpochMilliseconds()) } }
+  LaunchedEffect(Unit) { seen.set(Clock.System.now().toEpochMilliseconds()) }
   val scope = rememberCoroutineScope()
   LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
     if (calls.isEmpty()) {
@@ -50,7 +47,7 @@ fun ShapatCallsTab() {
       }
     } else {
       item(key = "recent") { Text(stringResource(MR.strings.shapat_recent), Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp), color = KaliMuted, fontSize = 13.sp) }
-      items(calls, key = { "${it.chatId}/${it.itemId}" }) { e ->
+      items(calls, key = { "${it.rhId}/${it.chatId}/${it.itemId}" }) { e ->
         val chat = chatModel.chats.value.firstOrNull { it.id == e.chatId }
         CallRow(e, chat,
           open = { if (chat != null) scope.launch { openDirectChat(chatModel.remoteHostId(), e.contactId) } },

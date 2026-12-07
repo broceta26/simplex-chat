@@ -1719,7 +1719,7 @@ fun MessageMenu(showMenu: MutableState<Boolean>, asBar: Boolean = appPlatform.is
   }
   if (!showMenu.value) return
   androidx.compose.ui.window.Popup(
-    alignment = Alignment.TopStart,
+    popupPositionProvider = WindowTopPosition,
     onDismissRequest = { showMenu.value = false },
     properties = androidx.compose.ui.window.PopupProperties(focusable = true)
   ) {
@@ -1749,6 +1749,12 @@ fun MessageMenu(showMenu: MutableState<Boolean>, asBar: Boolean = appPlatform.is
       }
     }
   }
+}
+
+// the bar is placed at the top of the window, not at the pressed message
+private object WindowTopPosition : androidx.compose.ui.window.PopupPositionProvider {
+  override fun calculatePosition(anchorBounds: androidx.compose.ui.unit.IntRect, windowSize: androidx.compose.ui.unit.IntSize, layoutDirection: androidx.compose.ui.unit.LayoutDirection, popupContentSize: androidx.compose.ui.unit.IntSize) =
+    androidx.compose.ui.unit.IntOffset(0, 0)
 }
 
 @Composable

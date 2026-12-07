@@ -25,7 +25,8 @@ import chat.simplex.common.views.call.CallMediaType
 import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // The new chat screen (the floating button on the home screen): ways to add someone on top,
 // then the contacts you already have. Shapat has no phone numbers: people are added by name or code,
@@ -45,7 +46,6 @@ fun ShapatNewChatView(forCall: Boolean, close: () -> Unit) {
       .sortedBy { it.chatViewName.lowercase() }
   }
   val all = chatModel.chats.value.count { it.chatInfo is ChatInfo.Direct && !it.chatInfo.chatDeleted && !it.chatInfo.contactCard }
-  val scope = rememberCoroutineScope()
   Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
     ShapatScreenBar(
       stringResource(if (forCall) MR.strings.shapat_new_call else MR.strings.shapat_new_chat),
@@ -79,10 +79,12 @@ fun ShapatNewChatView(forCall: Boolean, close: () -> Unit) {
       }
       items(contacts, key = { it.id }) { c ->
         ContactPickRow(c, forCall) {
-          scope.launch {
-            ModalManager.start.closeModals()
-            openDirectChat(chatModel.remoteHostId(), c.contact.contactId)
-            if (forCall) chat.simplex.common.views.chat.startChatCall(chatModel.remoteHostId(), c, CallMediaType.Audio)
+          // not in this screen's scope: closing the screen would cancel it
+          val rh = chatModel.remoteHostId()
+          withBGApi {
+            openDirectChat(rh, c.contact.contactId)
+            if (forCall) chat.simplex.common.views.chat.startChatCall(rh, c, CallMediaType.Audio)
+            withContext(Dispatchers.Main) { ModalManager.start.closeModals() }
           }
         }
       }

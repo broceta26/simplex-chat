@@ -60,7 +60,14 @@ fun ShapatHomeView(chatModel: ChatModel, userPickerState: MutableStateFlow<Anima
     if (userId != null && chatModel.chatRunning.value == true && !stopped) {
       withBGApi { SapatTorCheck.checkOnStart() }
       withBGApi { SapatDirectory.ensureRegistered(chatModel.remoteHostId()) }
+      val user = chatModel.currentUser.value
+      if (user != null) withBGApi { ShapatCallLog.backfill(chatModel.remoteHostId(), user) }
     }
+  }
+  LaunchedEffect(Unit) {
+    // the missed-calls badge counts from the first start of v21, not every missed call ever
+    val seen = chatModel.controller.appPrefs.shapatCallsSeen
+    if (seen.get() == 0L) seen.set(kotlinx.datetime.Clock.System.now().toEpochMilliseconds())
   }
   val tab = rememberSaveable { mutableStateOf(HomeTab.Chats) }
   val selected = remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -351,7 +358,8 @@ private fun HomeFab(tab: HomeTab, stopped: Boolean, modifier: Modifier) {
 @Composable
 private fun HomeTabs(tab: MutableState<HomeTab>, onChange: () -> Unit) {
   val unread = chatModel.chats.value.count { it.unreadTag && !ShapatTags.isArchived(it) }
-  val missed = ShapatCallLog.entries.value.orEmpty().count { it.userId == chatModel.currentUser.value?.userId && it.missed && it.ts > ShapatCallsSeen.value }
+  val seen = remember { chatModel.controller.appPrefs.shapatCallsSeen.state }.value
+  val missed = ShapatCallLog.forUser(chatModel.remoteHostId(), chatModel.currentUser.value?.userId).count { it.missed && it.ts.toEpochMilliseconds() > seen }
   Column(Modifier.fillMaxWidth().background(KaliBar)) {
     Divider(color = KaliLine)
     Row(Modifier.fillMaxWidth().navigationBarsPadding().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -360,9 +368,6 @@ private fun HomeTabs(tab: MutableState<HomeTab>, onChange: () -> Unit) {
     }
   }
 }
-
-// when the Calls tab was last looked at: missed calls after it are counted on the tab
-val ShapatCallsSeen = mutableStateOf(kotlinx.datetime.Clock.System.now())
 
 @Composable
 private fun RowScope.HomeTabButton(icon: ImageResource, label: String, active: Boolean, badge: Int, onClick: () -> Unit) {
@@ -519,8 +524,14 @@ fun ShapatChatListItem(chat: Chat, selected: MutableState<Set<String>>, pinned: 
   }
   val toggle = { selected.value = if (isSelected) selected.value - chat.id else selected.value + chat.id }
   val canArchive = cInfo is ChatInfo.Direct || cInfo is ChatInfo.Group
+  // the current chat at the time of the swipe: the dismiss state keeps its first callback
+  val current = rememberUpdatedState(chat)
+  val isArchived = rememberUpdatedState(archived)
   val dismissState = rememberDismissState(confirmStateChange = { value ->
-    if (value != DismissValue.Default && canArchive) withBGApi { ShapatTags.setArchived(chat, !archived) }
+    if (value != DismissValue.Default && canArchive) {
+      val c = chatModel.getChat(current.value.id) ?: current.value
+      withBGApi { ShapatTags.setArchived(c, !isArchived.value) }
+    }
     false
   })
   val row = @Composable {

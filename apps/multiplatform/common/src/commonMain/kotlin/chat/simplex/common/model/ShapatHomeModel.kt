@@ -6,8 +6,6 @@ import chat.simplex.common.platform.TAG
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Instant
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
 
 // Shapat home: the filters above the chat list
 enum class HomeFilter { All, Unread, Favourites, Groups }
@@ -89,6 +87,7 @@ object ShapatTags {
   suspend fun setArchived(chat: Chat, on: Boolean) = set(chat, ARCHIVED, on)
 
   suspend fun setPinned(chat: Chat, on: Boolean): Boolean {
+    if (on == isPinned(chat)) return true
     if (on) {
       val pinnedId = tagId(ChatModel.userTags.value, PINNED)
       val count = ChatModel.chats.value.count { has(it, pinnedId) }
@@ -99,9 +98,10 @@ object ShapatTags {
 }
 
 // The Calls tab: calls are chat items (sndCall / rcvCall) in direct chats. The core can't list them across chats,
-// so the app keeps a short log of the call items it sees, per profile.
-@Serializable
+// so the app reads them from the direct chats when the home screen opens and adds the call items it sees after that.
+// The log is kept only in memory: names and call times stay in the encrypted database, not in the app's settings.
 data class CallLogEntry(
+  val rhId: Long?,
   val userId: Long,
   val chatId: String,
   val contactId: Long,
@@ -118,67 +118,50 @@ data class CallLogEntry(
 object ShapatCallLog {
   const val MAX = 200
 
-  fun entryOf(userId: Long, cInfo: ChatInfo, item: ChatItem): CallLogEntry? {
+  fun entryOf(rhId: Long?, userId: Long, cInfo: ChatInfo, item: ChatItem): CallLogEntry? {
     if (cInfo !is ChatInfo.Direct) return null
     return when (val c = item.content) {
-      is CIContent.SndCall -> CallLogEntry(userId, cInfo.id, cInfo.contact.contactId, cInfo.chatViewName, item.id, incoming = false, c.status, c.duration, item.meta.itemTs)
-      is CIContent.RcvCall -> CallLogEntry(userId, cInfo.id, cInfo.contact.contactId, cInfo.chatViewName, item.id, incoming = true, c.status, c.duration, item.meta.itemTs)
+      is CIContent.SndCall -> CallLogEntry(rhId, userId, cInfo.id, cInfo.contact.contactId, cInfo.chatViewName, item.id, incoming = false, c.status, c.duration, item.meta.itemTs)
+      is CIContent.RcvCall -> CallLogEntry(rhId, userId, cInfo.id, cInfo.contact.contactId, cInfo.chatViewName, item.id, incoming = true, c.status, c.duration, item.meta.itemTs)
       else -> null
     }
   }
 
   // one entry per call item, the newest state wins; newest call first
   fun merge(log: List<CallLogEntry>, e: CallLogEntry): List<CallLogEntry> =
-    (listOf(e) + log.filterNot { it.userId == e.userId && it.chatId == e.chatId && it.itemId == e.itemId })
+    (listOf(e) + log.filterNot { it.rhId == e.rhId && it.userId == e.userId && it.chatId == e.chatId && it.itemId == e.itemId })
       .sortedByDescending { it.ts }
       .take(MAX)
 
-  private val serializer = ListSerializer(CallLogEntry.serializer())
+  val entries = androidx.compose.runtime.mutableStateOf<List<CallLogEntry>>(emptyList())
 
-  fun load(): List<CallLogEntry> = try {
-    controller.appPrefs.shapatCallLog.get()?.let { json.decodeFromString(serializer, it) } ?: emptyList()
-  } catch (e: Exception) {
-    Log.e(TAG, "ShapatCallLog.load: ${e.message}")
-    emptyList()
+  fun observe(rhId: Long?, userId: Long, cInfo: ChatInfo, item: ChatItem) {
+    val e = entryOf(rhId, userId, cInfo, item) ?: return
+    entries.value = merge(entries.value, e)
   }
 
-  val entries = androidx.compose.runtime.mutableStateOf<List<CallLogEntry>?>(null)
+  fun forUser(rhId: Long?, userId: Long?): List<CallLogEntry> = entries.value.filter { it.rhId == rhId && it.userId == userId }
 
-  fun all(): List<CallLogEntry> = entries.value ?: load().also { entries.value = it }
+  private val filled = mutableSetOf<String>()
 
-  fun observe(userId: Long, cInfo: ChatInfo, item: ChatItem) {
-    val e = entryOf(userId, cInfo, item) ?: return
-    val updated = merge(all(), e)
-    entries.value = updated
-    controller.appPrefs.shapatCallLog.set(json.encodeToString(serializer, updated))
-  }
-
-  fun forUser(userId: Long?): List<CallLogEntry> = all().filter { it.userId == userId }
-
-  // once per profile: the calls already in the direct chats (the last 300 items of each), so the tab is not empty
-  // after updating to v21. Errors are ignored: the log fills from new calls anyway.
+  // once per profile and app start: the calls already in the direct chats (the last 300 items of each).
+  // Only chats the core returns for this very user count; a pass with errors is tried again next time.
   suspend fun backfill(rh: Long?, user: User) {
-    val done = (controller.appPrefs.shapatCallLogFilled.get() ?: "").split(",").filter { it.isNotEmpty() }.toSet()
     val key = "${rh ?: 0}:${user.userId}"
-    if (key in done) return
+    if (key in filled) return
     val contacts = ChatModel.chats.value.mapNotNull { it.chatInfo as? ChatInfo.Direct }.filter { !it.contact.chatDeleted }
+    var complete = true
     for (c in contacts) {
       val r = controller.sendCmd(rh, CC.ApiGetChat(ChatType.Direct, c.apiId, null, null, ChatPagination.Last(300), ""), log = false)
-      val chat = ((r as? API.Result)?.res as? CR.ApiChat)?.chat ?: continue
-      val found = chat.chatItems.mapNotNull { entryOf(user.userId, c, it) }
+      val res = (r as? API.Result)?.res as? CR.ApiChat
+      if (res == null || res.user.userId != user.userId) { complete = false; continue }
+      val found = res.chat.chatItems.mapNotNull { entryOf(rh, user.userId, c, it) }
       if (found.isNotEmpty()) withContext(Dispatchers.Main) {
-        var log = all()
+        var log = entries.value
         found.forEach { log = merge(log, it) }
         entries.value = log
-        controller.appPrefs.shapatCallLog.set(json.encodeToString(serializer, log))
       }
     }
-    controller.appPrefs.shapatCallLogFilled.set((done + key).joinToString(","))
-  }
-
-  fun clear(userId: Long?) {
-    val updated = all().filterNot { it.userId == userId }
-    entries.value = updated
-    controller.appPrefs.shapatCallLog.set(json.encodeToString(serializer, updated))
+    if (complete && ChatModel.currentUser.value?.userId == user.userId) filled.add(key)
   }
 }

@@ -215,8 +215,8 @@ class AppPreferences {
   val sapatPinPauseLeft = mkIntPreference(SHARED_PREFS_SAPAT_PIN_PAUSE_LEFT, 0)
   val sapatClaimName = mkStrPreference(SHARED_PREFS_SAPAT_CLAIM_NAME, null)
   val sapatManualAccept = mkBoolPreference(SHARED_PREFS_SAPAT_MANUAL_ACCEPT, true)
-  val shapatCallLog = mkStrPreference(SHARED_PREFS_SHAPAT_CALL_LOG, null)
-  val shapatCallLogFilled = mkStrPreference(SHARED_PREFS_SHAPAT_CALL_LOG_FILLED, null)
+  // when the Calls tab was last opened, for its missed-calls badge
+  val shapatCallsSeen = mkLongPreference(SHARED_PREFS_SHAPAT_CALLS_SEEN, 0L)
   val appUpdateChannel = mkEnumPreference(SHARED_PREFS_APP_UPDATE_CHANNEL, AppUpdatesChannel.DISABLED) { AppUpdatesChannel.entries.firstOrNull { it.name == this } }
   val appSkippedUpdate = mkStrPreference(SHARED_PREFS_APP_SKIPPED_UPDATE, "")
   val appUpdateNoticeShown = mkBoolPreference(SHARED_PREFS_APP_UPDATE_NOTICE_SHOWN, false)
@@ -461,8 +461,7 @@ class AppPreferences {
     private const val SHARED_PREFS_SAPAT_PIN_PAUSE_LEFT = "SapatPinPauseLeft"
     private const val SHARED_PREFS_SAPAT_CLAIM_NAME = "SapatClaimName"
     private const val SHARED_PREFS_SAPAT_MANUAL_ACCEPT = "SapatManualAccept"
-    private const val SHARED_PREFS_SHAPAT_CALL_LOG = "ShapatCallLog"
-    private const val SHARED_PREFS_SHAPAT_CALL_LOG_FILLED = "ShapatCallLogFilled"
+    private const val SHARED_PREFS_SHAPAT_CALLS_SEEN = "ShapatCallsSeen"
     private const val SHARED_PREFS_APP_UPDATE_CHANNEL = "AppUpdateChannel"
     private const val SHARED_PREFS_APP_SKIPPED_UPDATE = "AppSkippedUpdate"
     private const val SHARED_PREFS_APP_UPDATE_NOTICE_SHOWN = "AppUpdateNoticeShown"
@@ -3117,7 +3116,7 @@ object ChatController {
         r.chatItems.forEach { chatItem ->
           val cInfo = chatItem.chatInfo
           val cItem = chatItem.chatItem
-          withContext(Dispatchers.Main) { ShapatCallLog.observe(r.user.userId, cInfo, cItem) }
+          withContext(Dispatchers.Main) { ShapatCallLog.observe(rhId, r.user.userId, cInfo, cItem) }
           if (active(r.user)) {
             withContext(Dispatchers.Main) {
               chatModel.chatsContext.addChatItem(rhId, cInfo, cItem)
@@ -3871,7 +3870,7 @@ object ChatController {
     val cInfo = update.chatInfo
     val cItem = update.chatItem
     val prevItem = update.prevChatItem
-    withContext(Dispatchers.Main) { ShapatCallLog.observe(user.userId, cInfo, cItem) }
+    withContext(Dispatchers.Main) { ShapatCallLog.observe(rh, user.userId, cInfo, cItem) }
     if (!activeUser(rh, user)) {
       val unreadChange = unreadCountChange(prevItem, cItem) { it.isRcvNew && cInfo.ntfsEnabled(it) }
       if (unreadChange > 0) {

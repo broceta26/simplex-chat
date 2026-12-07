@@ -115,6 +115,12 @@ You can also create a [long-term contact address](./app-settings.md#your-simplex
 
 ### Explore the app
 
+In Shapat, the home screen has the Chats and Calls tabs at the bottom, a search
+field and the filters All, Unread, Favourites and Groups. Long-press a chat to
+pin, mute, archive or delete it (the top bar shows these actions), or swipe it
+to archive it; archived chats are under "Archived" at the top of the list. The
+menu (⋮) has New group, Linked devices, Saved messages and Settings.
+
 Tap your profile image in the chat list toolbar to open the menu with your chat
 profiles, your SimpleX address, chat preferences and the app settings.
 

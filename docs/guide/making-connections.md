@@ -94,6 +94,18 @@ If you start receiving too many requests via this address it is always safe to r
 
 <sup>**</sup> Connection security code is the cryptographic hash (SHA256) of combined public keys of both sides &mdash; there are 2<sup>256</sup> possible security codes (1 with 77 zeros – about [1000 times smaller](https://www.wolframalpha.com/input?i=2%5E256) than the estimated number of atoms in the visible universe).
 
+## Shapat: add someone by name, code or QR code
+
+Shapat has no phone numbers. On the home screen tap + (New chat), then:
+
+- **Add by name or code**: type their Shapat name or their 9-digit code and tap
+  **Send request**. They approve the request, then you can chat.
+- **Scan QR code** (Android, also the camera button in the home screen's top
+  bar): point the camera at the code they show in **My QR code**.
+- **My QR code**: shows your name, your code and a QR code for others to scan.
+
+Your name and code are also at the top of Settings.
+
 ## Connect via a link or a name
 
 To connect via a 1-time link or a SimpleX address that you received:

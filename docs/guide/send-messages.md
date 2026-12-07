@@ -19,7 +19,9 @@ On desktop, press Enter to send the message, and Shift+Enter to start a new
 line.
 
 To reply to a message, edit it, add a reaction or forward it, tap and hold the
-message (right-click on desktop) and choose the action. On iOS and Android, you
+message (right-click on desktop) and choose the action. In Shapat on Android,
+the actions appear as icons in a bar across the top of the screen, with the
+reactions under it. On iOS and Android, you
 can also swipe a message to the left to reply to it. You can edit a message for
 24 hours after you send it.
 
@@ -43,7 +45,8 @@ settings](./app-settings.md#opening-the-app-settings), in "Help & support" >
   camera next to it takes a photo straight away.
 - Choose between "Take picture", "Choose from library" and "Choose file" on
   iOS, "Camera", "Image", "Video" and "File" on Android, or "Image", "Video" and
-  "File" on desktop.
+  "File" on desktop. Shapat also has "My contact", which sends your contact card:
+  the other person taps it to send you a request.
 - Once you have chosen what you wish to send, tap on "Send" button.
 
 On iOS you can also paste images from the clipboard.
@@ -70,7 +73,7 @@ badge](./supporter-badges.md).
 - You may listen to the recording before sending it, and re-record if necessary.
 - Tap on "Send" button to send the recorded voice message.
 
-You can also tap and hold the microphone button to record a voice message. In this case the recording will stop once you release the button. You still need to tap "Send" to send the message.
+You can also tap and hold the microphone button to record a voice message. In this case the recording will stop once you release the button. You still need to tap "Send" to send the message. In Shapat, slide your finger off the held button to throw the recording away.
 
 A voice message can be up to 5 minutes long.
 

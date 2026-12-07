@@ -76,9 +76,9 @@ class ShapatHomeModelTest {
   @Test
   fun callLogKeepsOneEntryPerCallWithTheNewestState() {
     val anaInfo = contact(2, "ana")
-    val pending = ShapatCallLog.entryOf(1, anaInfo, callItem(10, CIContent.RcvCall(CICallStatus.Pending, 0), "2026-12-07T10:00:00Z"))!!
-    val missed = ShapatCallLog.entryOf(1, anaInfo, callItem(10, CIContent.RcvCall(CICallStatus.Missed, 0), "2026-12-07T10:00:00Z"))!!
-    val out = ShapatCallLog.entryOf(1, anaInfo, callItem(11, CIContent.SndCall(CICallStatus.Ended, 65), "2026-12-07T11:00:00Z"))!!
+    val pending = ShapatCallLog.entryOf(null, 1, anaInfo, callItem(10, CIContent.RcvCall(CICallStatus.Pending, 0), "2026-12-07T10:00:00Z"))!!
+    val missed = ShapatCallLog.entryOf(null, 1, anaInfo, callItem(10, CIContent.RcvCall(CICallStatus.Missed, 0), "2026-12-07T10:00:00Z"))!!
+    val out = ShapatCallLog.entryOf(null, 1, anaInfo, callItem(11, CIContent.SndCall(CICallStatus.Ended, 65), "2026-12-07T11:00:00Z"))!!
     var log = ShapatCallLog.merge(listOf(), pending)
     log = ShapatCallLog.merge(log, missed)
     log = ShapatCallLog.merge(log, out)
@@ -89,8 +89,17 @@ class ShapatHomeModelTest {
   }
 
   @Test
+  fun callsOfALinkedPhoneAndOfThisDeviceAreKeptApart() {
+    val anaInfo = contact(2, "ana")
+    val local = ShapatCallLog.entryOf(null, 1, anaInfo, callItem(10, CIContent.RcvCall(CICallStatus.Missed, 0), "2026-12-07T10:00:00Z"))!!
+    val remote = ShapatCallLog.entryOf(5, 1, anaInfo, callItem(10, CIContent.SndCall(CICallStatus.Ended, 3), "2026-12-07T10:00:00Z"))!!
+    val log = ShapatCallLog.merge(ShapatCallLog.merge(listOf(), local), remote)
+    assertEquals(2, log.size)
+  }
+
+  @Test
   fun onlyCallsInDirectChatsAreLogged() {
-    assertNull(ShapatCallLog.entryOf(1, contact(2, "ana"), callItem(1, CIContent.SndMsgContent(MsgContent.MCText("hi")), "2026-12-07T10:00:00Z")))
-    assertNull(ShapatCallLog.entryOf(1, group(9, "g"), callItem(2, CIContent.RcvCall(CICallStatus.Missed, 0), "2026-12-07T10:00:00Z")))
+    assertNull(ShapatCallLog.entryOf(null, 1, contact(2, "ana"), callItem(1, CIContent.SndMsgContent(MsgContent.MCText("hi")), "2026-12-07T10:00:00Z")))
+    assertNull(ShapatCallLog.entryOf(null, 1, group(9, "g"), callItem(2, CIContent.RcvCall(CICallStatus.Missed, 0), "2026-12-07T10:00:00Z")))
   }
 }
