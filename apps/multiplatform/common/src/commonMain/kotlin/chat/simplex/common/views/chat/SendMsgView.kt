@@ -385,6 +385,13 @@ private fun BoxScope.DeleteTextButton(composeState: MutableState<ComposeState>) 
   }
 }
 
+// a recording that lasted 0 ms is dropped by the compose view (the same as one shorter than 300 ms)
+fun discardRecording(rec: RecorderInterface, recState: MutableState<RecordingState>) {
+  val path = recState.value.filePathNullable ?: return
+  rec.stop()
+  recState.value = RecordingState.Finished(path, 0)
+}
+
 @Composable
 private fun RecordVoiceView(recState: MutableState<RecordingState>, stopRecOnNextClick: MutableState<Boolean>) {
   val rec: RecorderInterface = remember { RecorderNative() }
@@ -428,7 +435,8 @@ private fun RecordVoiceView(recState: MutableState<RecordingState>, stopRecOnNex
           stopRecOnNextClick.value = true
         }
       },
-      onCancel = stopRecordingAndAddAudio,
+      // Shapat: sliding the finger off the held voice button throws the recording away, as "slide to cancel"
+      onCancel = { discardRecording(rec, recState) },
       onRelease = stopRecordingAndAddAudio
     )
     VoiceKey({}, interactionSource = interactionSource)

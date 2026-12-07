@@ -3579,4 +3579,5 @@
   <string name="shapat_request_note">They get a request and you can chat once they approve it.</string>
   <string name="shapat_stop_recording">Stop recording</string>
   <string name="shapat_my_contact_card">My contact</string>
+  <string name="shapat_slide_to_cancel">‹ slide off to cancel</string>
 </resources>

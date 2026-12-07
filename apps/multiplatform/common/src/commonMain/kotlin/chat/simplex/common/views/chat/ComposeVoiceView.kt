@@ -22,6 +22,7 @@ import chat.simplex.common.model.durationText
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.platform.AudioPlayer
+import chat.simplex.common.platform.appPlatform
 import chat.simplex.res.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -84,6 +85,10 @@ fun ComposeVoiceView(
           color = MaterialTheme.colors.secondary,
         )
         Spacer(Modifier.weight(1f))
+        if (!finishedRecording && appPlatform.isAndroid) {
+          // Shapat: while the voice button is held
+          Text(stringResource(MR.strings.shapat_slide_to_cancel), color = MaterialTheme.colors.secondary, fontSize = 13.sp, modifier = Modifier.padding(end = 8.dp))
+        }
         if (cancelEnabled) {
           IconButton(
             onClick = {
