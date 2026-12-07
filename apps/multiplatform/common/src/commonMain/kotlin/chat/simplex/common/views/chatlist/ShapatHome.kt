@@ -270,6 +270,8 @@ private fun ArchivedChatsView(close: () -> Unit) {
 // A plain screen bar: back arrow, title and an optional subtitle, actions on the right
 @Composable
 fun ShapatScreenBar(title: String, back: (() -> Unit)?, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
+  // the system back closes the screen (these screens are custom modals, without ModalView's back handler)
+  if (back != null) BackHandler(onBack = back)
   Row(
     Modifier.fillMaxWidth().background(KaliBar).statusBarsPadding().heightIn(min = 56.dp).padding(end = 4.dp),
     verticalAlignment = Alignment.CenterVertically

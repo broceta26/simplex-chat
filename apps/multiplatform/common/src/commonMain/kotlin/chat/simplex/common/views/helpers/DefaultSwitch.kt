@@ -14,9 +14,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import chat.simplex.common.ui.theme.KaliOk
+import chat.simplex.common.ui.theme.*
 
-// Shapat: a switch is a terminal checkbox, [x] in green or [ ]; the whole 48×44dp box is the touch target.
+// Shapat: a switch in the graphite skin: green when on, grey when off; the whole 48×44dp box is the touch target.
 @Composable
 fun DefaultSwitch(
   checked: Boolean,
@@ -24,21 +24,22 @@ fun DefaultSwitch(
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
   interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-  @Suppress("UNUSED_PARAMETER") colors: SwitchColors? = null
+  colors: SwitchColors? = null
 ) {
-  Box(
-    modifier.sizeIn(minWidth = 48.dp, minHeight = 44.dp)
-      .then(if (onCheckedChange != null) Modifier.toggleable(checked, interactionSource, LocalIndication.current, enabled = enabled, role = Role.Switch) { onCheckedChange(it) } else Modifier),
-    contentAlignment = Alignment.Center
-  ) {
-    Text(
-      if (checked) "[x]" else "[ ]",
-      color = when {
-        !enabled -> MaterialTheme.colors.secondary
-        checked -> KaliOk
-        else -> MaterialTheme.colors.onBackground
-      },
-      fontFamily = FontFamily.Monospace, fontSize = 15.sp
+  Box(modifier.sizeIn(minWidth = 48.dp, minHeight = 44.dp), contentAlignment = Alignment.Center) {
+    Switch(
+      checked = checked,
+      onCheckedChange = onCheckedChange,
+      enabled = enabled,
+      interactionSource = interactionSource,
+      colors = colors ?: SwitchDefaults.colors(
+        checkedThumbColor = KaliOk,
+        checkedTrackColor = KaliOk,
+        checkedTrackAlpha = 0.5f,
+        uncheckedThumbColor = KaliSecondary,
+        uncheckedTrackColor = KaliLine,
+        uncheckedTrackAlpha = 1f,
+      )
     )
   }
 }
