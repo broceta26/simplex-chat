@@ -32,6 +32,10 @@ fun ShapatCallsTab() {
   val calls = ShapatCallLog.entries.value.let { ShapatCallLog.forUser(userId) }
   DisposableEffect(Unit) { onDispose { ShapatCallsSeen.value = Clock.System.now() } }
   LaunchedEffect(Unit) { ShapatCallsSeen.value = Clock.System.now() }
+  val user = chatModel.currentUser.value
+  LaunchedEffect(user?.userId, chatModel.chatRunning.value) {
+    if (user != null && chatModel.chatRunning.value == true) withBGApi { ShapatCallLog.backfill(chatModel.remoteHostId(), user) }
+  }
   val scope = rememberCoroutineScope()
   LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
     if (calls.isEmpty()) {

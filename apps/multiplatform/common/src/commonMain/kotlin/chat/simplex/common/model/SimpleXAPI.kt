@@ -216,6 +216,7 @@ class AppPreferences {
   val sapatClaimName = mkStrPreference(SHARED_PREFS_SAPAT_CLAIM_NAME, null)
   val sapatManualAccept = mkBoolPreference(SHARED_PREFS_SAPAT_MANUAL_ACCEPT, true)
   val shapatCallLog = mkStrPreference(SHARED_PREFS_SHAPAT_CALL_LOG, null)
+  val shapatCallLogFilled = mkStrPreference(SHARED_PREFS_SHAPAT_CALL_LOG_FILLED, null)
   val appUpdateChannel = mkEnumPreference(SHARED_PREFS_APP_UPDATE_CHANNEL, AppUpdatesChannel.DISABLED) { AppUpdatesChannel.entries.firstOrNull { it.name == this } }
   val appSkippedUpdate = mkStrPreference(SHARED_PREFS_APP_SKIPPED_UPDATE, "")
   val appUpdateNoticeShown = mkBoolPreference(SHARED_PREFS_APP_UPDATE_NOTICE_SHOWN, false)
@@ -461,6 +462,7 @@ class AppPreferences {
     private const val SHARED_PREFS_SAPAT_CLAIM_NAME = "SapatClaimName"
     private const val SHARED_PREFS_SAPAT_MANUAL_ACCEPT = "SapatManualAccept"
     private const val SHARED_PREFS_SHAPAT_CALL_LOG = "ShapatCallLog"
+    private const val SHARED_PREFS_SHAPAT_CALL_LOG_FILLED = "ShapatCallLogFilled"
     private const val SHARED_PREFS_APP_UPDATE_CHANNEL = "AppUpdateChannel"
     private const val SHARED_PREFS_APP_SKIPPED_UPDATE = "AppSkippedUpdate"
     private const val SHARED_PREFS_APP_UPDATE_NOTICE_SHOWN = "AppUpdateNoticeShown"

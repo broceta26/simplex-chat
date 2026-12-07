@@ -155,6 +155,27 @@ object ShapatCallLog {
 
   fun forUser(userId: Long?): List<CallLogEntry> = all().filter { it.userId == userId }
 
+  // once per profile: the calls already in the direct chats (the last 300 items of each), so the tab is not empty
+  // after updating to v21. Errors are ignored: the log fills from new calls anyway.
+  suspend fun backfill(rh: Long?, user: User) {
+    val done = (controller.appPrefs.shapatCallLogFilled.get() ?: "").split(",").filter { it.isNotEmpty() }.toSet()
+    val key = "${rh ?: 0}:${user.userId}"
+    if (key in done) return
+    val contacts = ChatModel.chats.value.mapNotNull { it.chatInfo as? ChatInfo.Direct }.filter { !it.contact.chatDeleted }
+    for (c in contacts) {
+      val r = controller.sendCmd(rh, CC.ApiGetChat(ChatType.Direct, c.apiId, null, null, ChatPagination.Last(300), ""), log = false)
+      val chat = ((r as? API.Result)?.res as? CR.ApiChat)?.chat ?: continue
+      val found = chat.chatItems.mapNotNull { entryOf(user.userId, c, it) }
+      if (found.isNotEmpty()) withContext(Dispatchers.Main) {
+        var log = all()
+        found.forEach { log = merge(log, it) }
+        entries.value = log
+        controller.appPrefs.shapatCallLog.set(json.encodeToString(serializer, log))
+      }
+    }
+    controller.appPrefs.shapatCallLogFilled.set((done + key).joinToString(","))
+  }
+
   fun clear(userId: Long?) {
     val updated = all().filterNot { it.userId == userId }
     entries.value = updated
