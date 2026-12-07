@@ -4274,7 +4274,7 @@ fun shapatChatSubtitle(cInfo: ChatInfo): String? = when (cInfo) {
     cInfo.contact.verified -> generalGetString(MR.strings.sapat_verified)
     else -> generalGetString(MR.strings.shapat_tap_for_info)
   }
-  is ChatInfo.Group -> String.format(generalGetString(MR.strings.sapat_members_count), cInfo.groupInfo.groupSummary.currentMembers)
+  is ChatInfo.Group -> shapatMembersCount(cInfo.groupInfo.groupSummary.currentMembers)
   is ChatInfo.Local -> generalGetString(MR.strings.shapat_notes_subtitle)
   else -> null
 }
@@ -4320,3 +4320,6 @@ fun ShapatChatNote(cInfo: ChatInfo) {
     Text(text, color = KaliSecondary, fontSize = 12.sp, textAlign = TextAlign.Center)
   }
 }
+
+fun shapatMembersCount(n: Long): String =
+  if (n == 1L) generalGetString(MR.strings.shapat_one_member) else String.format(generalGetString(MR.strings.sapat_members_count), n)

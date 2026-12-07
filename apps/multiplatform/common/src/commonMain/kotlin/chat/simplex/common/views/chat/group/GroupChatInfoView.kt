@@ -965,7 +965,7 @@ fun ChatTTLOption(chatItemTTL: State<ChatItemTTL?>, setChatItemTTL: (ChatItemTTL
 
 @Composable
 private fun GroupChatInfoHeader(cInfo: ChatInfo, groupInfo: GroupInfo) {
-  SapatInfoHeaderB(cInfo, String.format(generalGetString(MR.strings.sapat_members_count), groupInfo.groupSummary.currentMembers))
+  SapatInfoHeaderB(cInfo, shapatMembersCount(groupInfo.groupSummary.currentMembers))
 }
 
 @Composable
