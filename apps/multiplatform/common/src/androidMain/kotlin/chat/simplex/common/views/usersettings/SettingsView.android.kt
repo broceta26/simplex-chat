@@ -30,8 +30,7 @@ actual fun AdvancedSettingsAppSection(
 
 @Composable
 actual fun AppShutdownItem() {
-  // Shapat: a config line, shutdown → quit
-  ConfigLine("shutdown", configAction("quit"), ::shutdownAppAlert)
+  ShapatSettingsRow(MR.images.ic_power_settings_new, generalGetString(MR.strings.settings_shutdown), null, ::shutdownAppAlert)
 }
 
 fun restartApp() {

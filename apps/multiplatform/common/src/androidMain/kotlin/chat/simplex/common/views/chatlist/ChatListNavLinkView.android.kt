@@ -38,6 +38,4 @@ actual fun ChatListNavLinkLayout(
       DefaultDropdownMenu(showMenu, dropdownMenuItems = dropdownMenuItems)
     }
   }
-  // Shapat: rows of the chat list are split by dashed lines
-  DashedLine(Modifier.padding(horizontal = 12.dp))
 }

@@ -39,7 +39,7 @@ private val termRadius = RoundedCornerShape(3.dp)
 private val mono = FontFamily.Monospace
 
 // The Shapat release number people see ("Shapat 16 (tty1)", "version = 16 (7.1.8)"); raise it with every release
-const val SAPAT_RELEASE = 20
+const val SAPAT_RELEASE = 21
 
 // the smallest touch target for anything tappable
 val SAPAT_TOUCH: Dp = 44.dp
@@ -52,7 +52,7 @@ fun SapatPrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = M
       .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
     contentAlignment = Alignment.Center
   ) {
-    Text("[ $text ]", color = color, fontFamily = mono, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+    Text(text, color = color, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
   }
 }
 
@@ -63,7 +63,7 @@ fun SapatSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier =
       .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
     contentAlignment = Alignment.Center
   ) {
-    Text("[ $text ]", color = if (enabled) MaterialTheme.colors.onBackground else MaterialTheme.colors.secondary, fontFamily = mono, fontWeight = FontWeight.Medium)
+    Text(text, color = if (enabled) MaterialTheme.colors.onBackground else MaterialTheme.colors.secondary, fontWeight = FontWeight.Medium)
   }
 }
 
@@ -78,10 +78,10 @@ fun SapatCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
   )
 }
 
-// A section label like a config file section: [profile]
+// A small section label above a group of fields
 @Composable
 fun SapatLabel(text: String, modifier: Modifier = Modifier) {
-  Text("[${text.lowercase().replace(' ', '_')}]", modifier, color = KaliWarn, fontFamily = mono, fontSize = 14.sp)
+  Text(text, modifier, color = KaliMuted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
 }
 
 @Composable

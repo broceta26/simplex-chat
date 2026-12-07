@@ -36,8 +36,8 @@ class SapatLinkDevicesTest {
         )
       } }
     }
-    // desktop tests run as the desktop app: the [devices] line "link_a_mobile → link" (Android shows "use_from_desktop")
-    onNodeWithText("link_a_mobile").assertExists()
-    onNodeWithText("→ link").assertExists().assertHasClickAction()
+    // desktop tests run as the desktop app: the row "Linked devices", with "Link a mobile" under it (Android: "Use from desktop")
+    onNodeWithText("Linked devices", substring = true).assertExists().assertHasClickAction()
+    onNodeWithText("Link a mobile", substring = true).assertExists()
   }
 }

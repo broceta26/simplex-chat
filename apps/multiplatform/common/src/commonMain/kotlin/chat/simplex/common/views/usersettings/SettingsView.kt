@@ -22,6 +22,7 @@ import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import chat.simplex.common.model.*
@@ -108,48 +109,81 @@ fun SettingsLayout(
   val rh = chatModel.remoteHostId()
   val dirName = remember(userId, rh, SapatDirectory.saved.value) { userId?.let { SapatDirectory.shownEntry(it, rh) } }?.let { it.name ?: it.code }
     ?: SapatDirectory.claimedName(chatModel.currentUser.value) ?: me
-  // Shapat: the settings are a config file, ~/.shapatrc — [sections] in amber, key = value lines, [x]/[ ] toggles,
-  // "→" for a line that opens a screen. Every line is a 44dp row.
+  // Shapat: settings as in the usual messenger: your profile on top (name and code), then one row per area
+  val back = LocalSettingsBack.current
+  val entry = remember(userId, rh, SapatDirectory.saved.value) { userId?.let { SapatDirectory.shownEntry(it, rh) } }
   Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
-    TmuxBar(listOf(TmuxTab("config", true)), "~/.shapatrc", Modifier.statusBarsPadding())
-    Box(Modifier.weight(1f)) {
-    ColumnWithScrollBarNoAppBar {
-      Text(sapatPrompt(me, command = "shapat config"), Modifier.padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp), fontFamily = FontFamily.Monospace, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-      ConfigSection("profile")
-      ConfigLine("name", configValue(dirName), showSettingsModal { SapatIdentityView() }, enabled = !stopped)
-      ConfigSection("devices")
-      ConfigLine(configKey(linkDevicesLabel()), configAction("link"), linkDevicesAction(), enabled = !stopped)
-      ConfigSection("security")
-      ConfigLine("privacy", configAction("open"), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, enabled = !stopped)
-      if (appPlatform.isAndroid) {
-        ConfigLine("block_screenshots", configToggle(protectScreen.value), { chatModel.controller.appPrefs.privacyProtectScreen.set(!protectScreen.value) })
-        ConfigSection("notifications")
-        ConfigLine("notifications", configValue(notificationsMode.value.name.lowercase()), showSettingsModal { NotificationsSettingsView(it) }, enabled = !stopped)
+    chat.simplex.common.views.chatlist.ShapatScreenBar(stringResource(MR.strings.shapat_settings), back)
+    ColumnWithScrollBarNoAppBar(Modifier.weight(1f)) {
+      Row(
+        Modifier.fillMaxWidth().clickable(enabled = !stopped, onClick = showSettingsModal { SapatIdentityView() }).padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+      ) {
+        val user = chatModel.currentUser.value
+        if (user?.image != null) ProfileImage(64.dp, user.image) else chat.simplex.common.views.chatlist.SapatInitials(dirName, 64.dp)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+          Text(dirName, color = KaliName, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+          Text(
+            if (entry != null) String.format(stringResource(MR.strings.shapat_code_line), entry.code.chunked(3).joinToString("-"))
+            else stringResource(if (SapatDirectory.managedHere(rh)) MR.strings.sapat_registering else MR.strings.sapat_code_on_phone),
+            color = KaliSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+          )
+        }
+        IconButton({ chat.simplex.common.views.newchat.openMyQRCode() }, enabled = !stopped) {
+          Icon(painterResource(MR.images.ic_qr_code), stringResource(MR.strings.shapat_my_qr), tint = KaliOk)
+        }
       }
-      ConfigSection("calls")
-      ConfigLine("audio_video_calls", configAction("open"), showSettingsModal { CallSettingsView(it, showModal) }, enabled = !stopped)
-      ConfigSection("data")
-      ConfigLine("migrate_to_another_device", configAction("open"), { withAuth(generalGetString(MR.strings.auth_open_migration_to_another_device), generalGetString(MR.strings.auth_log_in_using_credential)) { ModalManager.fullscreen.showCustomModal { close -> MigrateFromDeviceView(close) } } }, enabled = !stopped)
-      ConfigLine("advanced", configAction("open"), showSettingsModal { SapatAdvancedView(it, showSettingsModal, stopped) })
+      Divider(color = KaliLine)
+      ShapatSettingsRow(MR.images.ic_vpn_key_filled, stringResource(MR.strings.shapat_account), stringResource(MR.strings.shapat_account_descr), showSettingsModal { SapatIdentityView() }, enabled = !stopped)
+      ShapatSettingsRow(MR.images.ic_lock, stringResource(MR.strings.privacy_and_security), stringResource(MR.strings.shapat_privacy_descr), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, enabled = !stopped)
+      if (appPlatform.isAndroid) {
+        Row(Modifier.fillMaxWidth().clickable { chatModel.controller.appPrefs.privacyProtectScreen.set(!protectScreen.value) }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+          Icon(painterResource(MR.images.ic_shield), null, Modifier.size(24.dp), tint = KaliSecondary)
+          Spacer(Modifier.width(24.dp))
+          Text(stringResource(MR.strings.shapat_block_screenshots), Modifier.weight(1f), color = KaliText, fontSize = 16.sp)
+          DefaultSwitch(checked = protectScreen.value, onCheckedChange = { chatModel.controller.appPrefs.privacyProtectScreen.set(it) })
+        }
+      }
+      ShapatSettingsRow(MR.images.ic_database, stringResource(MR.strings.shapat_chats_backup), stringResource(MR.strings.shapat_chats_backup_descr), showSettingsModal { DatabaseView() }, enabled = !stopped)
+      if (appPlatform.isAndroid) {
+        ShapatSettingsRow(MR.images.ic_notifications, stringResource(MR.strings.notifications), notificationsMode.value.name.lowercase().replaceFirstChar { it.uppercase() }, showSettingsModal { NotificationsSettingsView(it) }, enabled = !stopped)
+      }
+      ShapatSettingsRow(MR.images.ic_call, stringResource(MR.strings.settings_audio_video_calls), null, showSettingsModal { CallSettingsView(it, showModal) }, enabled = !stopped)
+      ShapatSettingsRow(MR.images.ic_devices, stringResource(MR.strings.shapat_linked_devices), linkDevicesLabel(), linkDevicesAction(), enabled = !stopped)
+      ShapatSettingsRow(MR.images.ic_smartphone, stringResource(MR.strings.shapat_move_phone), stringResource(MR.strings.shapat_move_phone_descr), {
+        withAuth(generalGetString(MR.strings.auth_open_migration_to_another_device), generalGetString(MR.strings.auth_log_in_using_credential)) { ModalManager.fullscreen.showCustomModal { close -> MigrateFromDeviceView(close) } }
+      }, enabled = !stopped)
+      ShapatSettingsRow(MR.images.ic_settings, stringResource(MR.strings.sapat_advanced), stringResource(MR.strings.shapat_advanced_descr), showSettingsModal { SapatAdvancedView(it, showSettingsModal, stopped) })
+      if (appPlatform.isAndroid) {
+        ShapatSettingsRow(MR.images.ic_add_link, stringResource(MR.strings.shapat_invite_friend), null, { chat.simplex.common.views.chatlist.openInviteContacts() }, enabled = !stopped)
+      }
+      ShapatSettingsRow(MR.images.ic_help, stringResource(MR.strings.shapat_help), null, showSettingsModal { HelpView(chatModel.currentUser.value?.displayName ?: "") })
       // Shapat: developer tools only in test builds
       if (appPlatform.isAndroid && chatModel.controller.appPrefs.developerTools.get()) {
         AdvancedSettingsAppSection(showSettingsModal, withAuth)
       }
       AppShutdownItem()
-      ConfigSection("about")
-      ConfigLine("version", configValue("$SAPAT_RELEASE (" + versionInfo.first + ")"), showVersion)
-      if (crowdfundingAvailable()) {
-        ConfigLine(configKey(generalGetString(MR.strings.v7_0_crowdfunding)), configAction("open"), { ModalManager.start.showModalCloseable(cardScreen = true) { close -> GetStakeView(showFirstImage = true, close = close) } })
-      }
-      Spacer(Modifier.height(DEFAULT_PADDING))
+      Text(
+        "Shapat $SAPAT_RELEASE · " + versionInfo.first,
+        Modifier.fillMaxWidth().clickable(onClick = showVersion).padding(vertical = 20.dp),
+        color = KaliMuted, fontSize = 13.sp, textAlign = TextAlign.Center
+      )
     }
-    }
-    val back = LocalSettingsBack.current
-    KeyBar {
-      if (back != null) TermKey("←", stringResource(MR.strings.back).lowercase(), back)
-      TermKey("?", "help", {
-        AlertManager.shared.showAlertMsg(generalGetString(MR.strings.sapat_config_help_title), generalGetString(MR.strings.sapat_config_help))
-      })
+  }
+}
+
+@Composable
+fun ShapatSettingsRow(icon: dev.icerock.moko.resources.ImageResource, title: String, subtitle: String?, onClick: () -> Unit, enabled: Boolean = true) {
+  Row(
+    Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    Icon(painterResource(icon), null, Modifier.size(24.dp), tint = if (enabled) KaliSecondary else KaliMuted)
+    Spacer(Modifier.width(24.dp))
+    Column(Modifier.weight(1f)) {
+      Text(title, color = if (enabled) KaliText else KaliMuted, fontSize = 16.sp)
+      if (subtitle != null) Text(subtitle, color = KaliMuted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
   }
 }

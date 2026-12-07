@@ -41,7 +41,7 @@ prefs_file=chat.simplex.app.SIMPLEX_APP_PREFS.xml
 # the button that opens New chat, in the toolbar or floating, whenever the chat list shows
 # the app PIN that the smoke test sets on the first screen, entered on the lock screen after each restart
 pin=${UI_PIN:-1379}
-chat_list_button="New"  # Shapat home: the [+] new key of the key bar
+chat_list_button="New chat"  # Shapat home: the + button (New chat) above the tabs
 state=${UI_STATE:-${RUNNER_TEMP:-/tmp}/ui}
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$UI_OUT" "$state"

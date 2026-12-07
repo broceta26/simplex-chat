@@ -56,5 +56,4 @@ actual fun ChatListNavLinkLayout(
       }
     }
   }
-  DashedLine(Modifier.padding(horizontal = 12.dp))
 }

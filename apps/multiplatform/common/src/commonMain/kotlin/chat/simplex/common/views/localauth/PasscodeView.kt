@@ -15,7 +15,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import chat.simplex.common.ui.theme.KaliText
+import chat.simplex.common.ui.theme.*
+import androidx.compose.material.Icon
+import androidx.compose.ui.text.style.TextAlign
+import dev.icerock.moko.resources.compose.painterResource
 import chat.simplex.common.platform.*
 import chat.simplex.common.ui.theme.DEFAULT_PADDING
 import chat.simplex.common.views.chat.group.ProgressIndicator
@@ -122,39 +125,26 @@ fun PasscodeView(
   }
 }
 
-// the first line of the lock screen: the app version as the system name
-fun ttyBanner(versionName: String = appVersionInfo.first): String = "Shapat $versionName (tty1)"
+// the small line on the lock screen: the app and its version
+fun ttyBanner(versionName: String = appVersionInfo.first): String = "Shapat $versionName"
 
-// Shapat: the lock screen is a tty login with the app version. The digits go into "PIN:" (not "Password:", which
-// people took for the database password), shown as dots with a block cursor.
+// Shapat: the lock screen: a lock, what to do ("Enter PIN", "New PIN"), the digits as dots; the keypad is below.
 @Composable
 private fun TtyLogin(passcode: MutableState<String>, title: String, reason: String?, modifier: Modifier) {
-  val mono = FontFamily.Monospace
-  val login = chat.simplex.common.platform.chatModel.currentUser.value?.displayName ?: "shapat"
-  Column(modifier) {
-    Text(ttyBanner(), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
-    Spacer(Modifier.height(18.dp))
-    Text(
-      buildAnnotatedString {
-        withStyle(SpanStyle(color = KaliText, fontWeight = FontWeight.Bold)) { append("shapat login: ") }
-        withStyle(SpanStyle(color = KaliText)) { append(login) }
-      },
-      fontFamily = mono, fontSize = 16.sp, maxLines = 1
-    )
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        buildAnnotatedString {
-          withStyle(SpanStyle(color = KaliText, fontWeight = FontWeight.Bold)) { append("PIN: ") }
-          withStyle(SpanStyle(color = KaliText)) { append("●".repeat(passcode.value.length)) }
-        },
-        fontFamily = mono, fontSize = 16.sp, maxLines = 1
-      )
-      TermCursor(height = 19.dp)
-    }
-    Spacer(Modifier.height(18.dp))
-    Text(title, color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 15.sp)
+  Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Icon(painterResource(MR.images.ic_lock), null, Modifier.size(36.dp), tint = KaliOk)
+    Spacer(Modifier.height(12.dp))
+    Text(title, color = KaliText, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     if (reason != null) {
-      Text(reason, Modifier.padding(top = 4.dp), color = MaterialTheme.colors.secondary, fontFamily = mono, fontSize = 14.sp)
+      Text(reason, Modifier.padding(top = 4.dp), color = MaterialTheme.colors.secondary, fontSize = 14.sp, textAlign = TextAlign.Center)
     }
+    Spacer(Modifier.height(16.dp))
+    Text(
+      if (passcode.value.isEmpty()) "○ ○ ○ ○" else "●".repeat(passcode.value.length).toList().joinToString(" "),
+      Modifier.heightIn(min = 28.dp),
+      color = if (passcode.value.isEmpty()) KaliMuted else KaliText, fontSize = 22.sp, letterSpacing = 2.sp
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(ttyBanner(), color = KaliMuted, fontSize = 12.sp)
   }
 }

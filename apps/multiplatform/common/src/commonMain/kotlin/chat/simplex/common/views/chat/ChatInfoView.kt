@@ -1491,12 +1491,14 @@ fun PreviewChatInfoLayout() {
 // Shapat style B header of a contact or group: square avatar, the name, and a line of monospace capitals
 @Composable
 fun SapatInfoHeaderB(cInfo: ChatInfo, subtitle: String) {
-  Row(Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-    chat.simplex.common.views.chatlist.SapatAvatar(cInfo, 68.dp)
-    Column(Modifier.padding(start = 16.dp)) {
-      Text(cInfo.displayName, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = KaliName, maxLines = 2, overflow = TextOverflow.Ellipsis)
-      Spacer(Modifier.height(4.dp))
-      Text("-- ${subtitle.lowercase()} --", fontSize = 13.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = MaterialTheme.colors.secondary)
-    }
+  // Shapat: the info screen opens with a large picture, the name and a line under it, centred
+  Column(Modifier.fillMaxWidth().padding(horizontal = DEFAULT_PADDING, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    chat.simplex.common.views.chatlist.SapatAvatar(cInfo, 112.dp)
+    Spacer(Modifier.height(12.dp))
+    Text(cInfo.displayName, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = KaliName, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    val shapatName = (cInfo as? ChatInfo.Direct)?.contact?.profile?.contactDomain?.shortName
+    val line = listOfNotNull(shapatName?.let { "@$it" }, subtitle).joinToString(" · ")
+    Spacer(Modifier.height(4.dp))
+    Text(line, fontSize = 14.sp, color = MaterialTheme.colors.secondary, textAlign = TextAlign.Center)
   }
 }

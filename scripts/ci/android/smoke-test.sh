@@ -151,7 +151,7 @@ set_pin() {
 # system's battery dialog, each with "Allow". The conditions show for a moment between the two.
 allow_notifications_and_accept() {
   local deadline=$((SECONDS + 120))
-  until "$ui" find "0:chats" > /dev/null 2>&1; do
+  until "$ui" find "New chat" > /dev/null 2>&1; do
     if "$ui" find "Allow" > /dev/null 2>&1; then
       "$ui" shot notifications
       "$ui" click-text "Allow"
@@ -180,9 +180,10 @@ switch_of() {
     awk -v y="$y" '$2 <= y && y <= $2 + $4 { print $1 + int($3 / 2), $2 + int($4 / 2); exit }'
 }
 
-# The [⚙] config key of the home screen's key bar.
+# Settings, from the menu (⋮) of the home screen's top bar.
 open_settings() {
-  "$ui" click-text "config" 10
+  "$ui" click-text "More" 10
+  "$ui" click-text "Settings" 10
 }
 
 # Green pixels of the test status left of a server's host name: SimplexGreen, the tick of a server that passed its test.
@@ -240,9 +241,10 @@ test_server() {
   "$ui" relaunch
 }
 
-# A group of the user's own, from [+] new of the home screen's key bar, then [grp] new group of "shapat add". The new group's name field has the focus.
+# A group of the user's own, from the + button of the home screen (New chat), then New group. The new group's name field has the focus.
 create_local_chat() {
-  "$ui" click-text "New" 10
+  "$ui" click-text "New chat" 10
+  "$ui" shot new-chat
   "$ui" click-text "New group" 10
   "$ui" wait "Enter group name" 10
   "$ui" type "$local_chat"
@@ -260,6 +262,9 @@ create_local_chat() {
 # The Shapat home: the group listed, none of the SimpleX connect cards.
 check_home() {
   "$ui" shot home
+  check "home: Chats and Calls tabs" "$ui" find "Calls"
+  check "home: All, Unread, Favourites and Groups filters" "$ui" find "Favourites"
+  check "home: no terminal prompt" not_found "ls chats"
   check "home: \"$local_chat\" listed" "$ui" find "$local_chat"
   check "home: no one-time link card" not_found "New 1-time link"
   check "home: no paste or scan card" not_found "Paste link / Scan"
@@ -295,7 +300,7 @@ send_image() {
   local folder=$1 ext=$2 sent no_image
   sent=$(sent_files "$ext")
   no_image=$(core_returned_no_image)
-  "$ui" click-text "[att]" 10
+  "$ui" click-text "Attach" 10
   "$ui" click-text Image 10
   sleep 3
   "$ui" shot "picker-$ext"
@@ -326,8 +331,8 @@ message_is_sent() {
 send_from_keyboard() {
   local x y width height density message="Sent from the keyboard"
   "$ui" click-text "$local_chat" 10
-  "$ui" wait "[att]" 10
-  check "the compose area has no paperclip" not_found "Attach"
+  "$ui" wait "Attach" 10
+  check "the empty compose area has the voice button" "$ui" find "Record voice message"
   "$ui" shot composer-empty
   read -r x y < <(field_below "$local_chat") || fail "no compose text field"
   adb shell settings put secure show_ime_with_hard_keyboard 1
@@ -347,27 +352,6 @@ send_from_keyboard() {
 draft_has() { "$ui" tree | grep '^EditText ' | grep -qF -- "$1"; }
 draft_lacks() { ! draft_has "$1"; }
 
-# [↑] opens the row above the prompt, left of [att]: like the Up arrow in a shell it puts the previous message sent in
-# this chat into the field as a new message; [↓] shows while going back, and after the newest gives back the draft.
-recall_with_history_key() {
-  local up att up_y att_y message="Sent from the keyboard"
-  "$ui" wait "[↑]" 10 || fail "no [↑]"
-  up=$(x_of "[↑]") || fail "no [↑]"
-  att=$(x_of "[att]") || fail "no [att]"
-  up_y=$(y_of "[↑]") || fail "no [↑]"
-  att_y=$(y_of "[att]") || fail "no [att]"
-  check "[↑] is left of [att]" [ "$up" -lt "$att" ]
-  check "[↑] and [att] are in one row" [ "$up_y" -eq "$att_y" ]
-  check "no [↓] before going back" not_found "[↓]"
-  "$ui" click-text "[↑]" 10
-  check "[↑] puts the previous sent message into the field" draft_has "$message"
-  "$ui" shot composer-history
-  "$ui" click-text "[↓]" 10
-  check "[↓] after the newest message gives back the empty draft" draft_lacks "$message"
-  check "[↓] is gone after returning to the draft" not_found "[↓]"
-  "$ui" shot composer-history-back
-}
-
 x_of() {
   local pos
   pos=$("$ui" find "$1") || return 1
@@ -386,27 +370,23 @@ voice_file_sent() {
   done
 }
 
-# [att] [mic] are in a row of their own above the prompt, left-aligned: a tap on [mic] starts a recording (the first
-# one asks for the microphone when the app has no permission), [stop] in its place ends it, and the send key sends the voice message.
+# The voice button is right of the message field while there is nothing to send: a tap starts a recording (the first
+# one asks for the microphone when the app has no permission), the stop button in its place ends it, and the send button sends the voice message.
 send_voice() {
-  local att mic att_y mic_y field field_y sent
-  "$ui" wait "[mic]" 10
-  att=$(x_of "[att]") || fail "no [att]"
-  mic=$(x_of "[mic]") || fail "no [mic]"
-  att_y=$(y_of "[att]") || fail "no [att]"
-  mic_y=$(y_of "[mic]") || fail "no [mic]"
+  local att mic field field_y mic_y sent
+  "$ui" wait "Record voice message" 10
+  att=$(x_of "Attach") || fail "no Attach"
+  mic=$(x_of "Record voice message") || fail "no voice button"
+  mic_y=$(y_of "Record voice message") || fail "no voice button"
   read -r field field_y < <(field_below "$local_chat") || fail "no compose text field"
-  check "[mic] is right of [att]" [ "$att" -lt "$mic" ]
-  check "[att] and [mic] are in one row" [ "$att_y" -eq "$mic_y" ]
-  check "[att] and [mic] are above the message field" [ "$mic_y" -lt "$field_y" ]
-  check "[att] starts left of the message field" [ "$att" -lt "$field" ]
-  check "no microphone icon in the compose area" not_found "Record voice message"
+  check "the voice button is right of the attach button" [ "$att" -lt "$mic" ]
+  check "the voice button is right of the message field" [ "$field" -lt "$mic" ]
   "$ui" shot composer-mic
   sent=$(voice_files)
-  "$ui" click-text "[mic]" 10
+  "$ui" click-text "Record voice message" 10
   sleep 2
   # Without the microphone permission, the first tap asks for it and the next one records.
-  if ! "$ui" find "[stop]" > /dev/null 2>&1; then
+  if ! "$ui" find "Stop recording" > /dev/null 2>&1; then
     if "$ui" find "While using the app" > /dev/null 2>&1; then
       "$ui" shot mic-permission
       "$ui" click-text "While using the app"
@@ -414,13 +394,13 @@ send_voice() {
       "$ui" shot mic-permission
       "$ui" click-text "Allow"
     fi
-    "$ui" click-text "[mic]" 10
+    "$ui" click-text "Record voice message" 10
   fi
-  check "a tap on [mic] starts a recording with [stop] in its place" "$ui" wait "[stop]" 10
+  check "a tap on the voice button starts a recording with a stop button in its place" "$ui" wait "Stop recording" 10
   sleep 3
   "$ui" shot recording
-  "$ui" click-text "[stop]" 10
-  check "[stop] ends the recording and [mic] is back" "$ui" wait "[mic]" 10
+  "$ui" click-text "Stop recording" 10
+  check "after stopping, the send button is in its place" "$ui" wait "Send Message" 10
   "$ui" shot voice-preview
   "$ui" click-text "Send Message" 10
   check "the voice message is sent as an .m4a file" voice_file_sent "$sent"
@@ -439,7 +419,7 @@ started=$SECONDS
 # the app locks after 10 minutes in the background, not 30 s: the system's image picker covers it for longer under ARM translation
 "$ui" start "$apk" NetworkSMPProxyMode=Unknown DeveloperTools=true LogLevel=DEBUG LocalAuthenticationLockDelay=600
 set_pin || fail "no PIN screen 180 s after the start, or the PIN was not set: the app's crashes in logcat are below"
-check "no chat list before the PIN is set: onboarding follows" not_found "0:chats"
+check "no chat list before the PIN is set: onboarding follows" not_found "New chat"
 first_screen || fail "no first onboarding screen 180 s after the start, or the app stopped: its crashes in logcat are below"
 echo "first screen after $((SECONDS - started)) s"
 "$ui" shot first-screen
@@ -462,12 +442,16 @@ fi
 allow_notifications_and_accept || fail "no chat list 120 s after Your network"
 # The profile's name is claimed in the directory, and the home screen then shows it as the user's name. The directory
 # is the real one: when the runner can't reach it the app still works, so that is noted, not failed.
+open_settings
 if "$ui" wait "$profile_name" 60 > /dev/null; then
-  echo "PASS directory: the home screen shows the name claimed for the profile" | tee -a "$checks"
+  echo "PASS directory: Settings show the name claimed for the profile" | tee -a "$checks"
 else
-  echo "NOTE directory: the profile's name is not on the home screen after 60 s" | tee -a "$checks"
+  echo "NOTE directory: the profile's name is not in Settings after 60 s" | tee -a "$checks"
 fi
 "$ui" shot home-name
+"$ui" shot settings
+"$ui" key BACK
+"$ui" wait "New chat" 10
 "$ui" shot chat-list
 echo "onboarding reached the chat list $((SECONDS - started)) s after the start"
 
@@ -479,7 +463,6 @@ if [ "$cases" != onboarding ]; then
   create_local_chat
   check_home
   send_from_keyboard
-  recall_with_history_key
   send_voice
   send_images
 fi
