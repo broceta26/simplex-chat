@@ -6,9 +6,7 @@ name: desktop-windows
 
 on:
   workflow_dispatch:
-  # workflow_dispatch needs the file on the default branch, so a push to shapat/windows-* starts it too
-  push:
-    branches: ['shapat/windows-*']
+  # Samo ručno (fajl je i na stable): gh workflow run desktop-windows.yml --ref <grana>
 
 permissions:
   contents: read
