@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -357,6 +359,7 @@ fun ChatItemView(
 
             @Composable
             fun MsgReactionsMenu() {
+              if (LocalMessageBarPass.current == MessageBarPass.Actions) return
               val rs = MsgReaction.supported.mapNotNull { r ->
                 if (null == cItem.reactions.find { it.userReacted && it.reaction.text == r.text }) {
                   r
@@ -365,7 +368,8 @@ fun ChatItemView(
                 }
               }
               if (rs.isNotEmpty()) {
-                Row(modifier = Modifier.padding(horizontal = DEFAULT_PADDING).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                val pill = if (LocalMessageBarPass.current == MessageBarPass.Reactions) Modifier.clip(RoundedCornerShape(24.dp)).background(KaliBar).border(1.dp, KaliLine, RoundedCornerShape(24.dp)).padding(horizontal = 6.dp, vertical = 4.dp) else Modifier.padding(horizontal = DEFAULT_PADDING)
+                Row(modifier = pill.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                   rs.forEach() { r ->
                     Box(
                       Modifier.size(36.dp).clip(CircleShape).clickable {
@@ -383,7 +387,7 @@ fun ChatItemView(
 
             @Composable
             fun DeleteItemMenu() {
-              DefaultDropdownMenu(showMenu) {
+              MessageMenu(showMenu) {
                 DeleteItemAction(chatsCtx, cInfo, cItem, revealed, showMenu, questionText = deleteMessageQuestionText(), deleteMessage, deleteMessages)
                 if (cItem.canBeDeletedForSelf) {
                   Divider()
@@ -398,7 +402,7 @@ fun ChatItemView(
               when {
                 // cItem.id check is a special case for live message chat item which has negative ID while not sent yet
                 cItem.isReport && cItem.meta.itemDeleted == null && cInfo is ChatInfo.Group -> {
-                  DefaultDropdownMenu(showMenu) {
+                  MessageMenu(showMenu) {
                     if (cItem.chatDir !is CIDirection.GroupSnd && cInfo.groupInfo.membership.memberRole >= GroupMemberRole.Moderator) {
                       ArchiveReportItemAction(cItem.id, cInfo.groupInfo.membership.memberActive, showMenu, archiveReports)
                     }
@@ -408,7 +412,7 @@ fun ChatItemView(
                   }
                 }
                 cItem.content.msgContent != null && cItem.id >= 0 && !cItem.isReport -> {
-                  DefaultDropdownMenu(showMenu) {
+                  MessageMenu(showMenu) {
                     if (cInfo.featureEnabled(ChatFeature.Reactions) && cItem.allowAddReaction) {
                       MsgReactionsMenu()
                     }
@@ -516,7 +520,7 @@ fun ChatItemView(
                   }
                 }
                 cItem.meta.itemDeleted != null -> {
-                  DefaultDropdownMenu(showMenu) {
+                  MessageMenu(showMenu) {
                     if (revealed.value) {
                       HideItemAction(revealed, showMenu, reveal)
                     } else if (!cItem.isDeletedContent) {
@@ -533,7 +537,7 @@ fun ChatItemView(
                   }
                 }
                 cItem.isDeletedContent -> {
-                  DefaultDropdownMenu(showMenu) {
+                  MessageMenu(showMenu) {
                     ItemInfoAction(cInfo, cItem, showItemDetails, showMenu)
                     DeleteItemAction(chatsCtx, cInfo, cItem, revealed, showMenu, questionText = deleteMessageQuestionText(), deleteMessage, deleteMessages)
                     if (cItem.canBeDeletedForSelf) {
@@ -543,7 +547,7 @@ fun ChatItemView(
                   }
                 }
                 cItem.mergeCategory != null && ((range.value?.count() ?: 0) > 1 || revealed.value) -> {
-                  DefaultDropdownMenu(showMenu) {
+                  MessageMenu(showMenu) {
                     if (revealed.value) {
                       ShrinkItemAction(revealed, showMenu, reveal)
                     } else {
@@ -557,7 +561,7 @@ fun ChatItemView(
                   }
                 }
                 else -> {
-                  DefaultDropdownMenu(showMenu) {
+                  MessageMenu(showMenu) {
                     DeleteItemAction(chatsCtx, cInfo, cItem, revealed, showMenu, questionText = deleteMessageQuestionText(), deleteMessage, deleteMessages)
                     if (selectedChatItems.value == null) {
                       Divider()
@@ -570,7 +574,7 @@ fun ChatItemView(
 
             @Composable
             fun MarkedDeletedItemDropdownMenu() {
-              DefaultDropdownMenu(showMenu) {
+              MessageMenu(showMenu) {
                 if (!cItem.isDeletedContent) {
                   RevealItemAction(revealed, showMenu, reveal)
                 }
@@ -602,7 +606,7 @@ fun ChatItemView(
 
             @Composable fun LegacyDeletedItem() {
               DeletedItemView(cItem, cInfo.timedMessagesTTL, showViaProxy = showViaProxy, showTimestamp = showTimestamp)
-              DefaultDropdownMenu(showMenu) {
+              MessageMenu(showMenu) {
                 ItemInfoAction(cInfo, cItem, showItemDetails, showMenu)
                 DeleteItemAction(chatsCtx, cInfo, cItem, revealed, showMenu, questionText = deleteMessageQuestionText(), deleteMessage, deleteMessages)
                 if (cItem.canBeDeletedForSelf) {
@@ -675,7 +679,7 @@ fun ChatItemView(
             @Composable
             fun DeletedItem() {
               MarkedDeletedItemView(chatsCtx, cItem, cInfo, cInfo.timedMessagesTTL, revealed, showViaProxy = showViaProxy, showTimestamp = showTimestamp)
-              DefaultDropdownMenu(showMenu) {
+              MessageMenu(showMenu) {
                 if (revealed.value) {
                   HideItemAction(revealed, showMenu, reveal)
                 } else if (!cItem.isDeletedContent) {
@@ -1117,6 +1121,11 @@ fun showArchiveReportsAlert(ids: List<Long>, allowForAll: Boolean, archiveReport
 
 @Composable
 fun ItemAction(text: String, icon: Painter, color: Color = Color.Unspecified, onClick: () -> Unit) {
+  when (LocalMessageBarPass.current) {
+    MessageBarPass.Reactions -> return
+    MessageBarPass.Actions -> { MessageBarAction(text, color, icon = { Icon(icon, null, Modifier.size(24.dp), tint = it) }, onClick = onClick); return }
+    null -> {}
+  }
   val finalColor = if (color == Color.Unspecified) {
     MenuTextColor
   } else color
@@ -1137,6 +1146,11 @@ fun ItemAction(text: String, icon: Painter, color: Color = Color.Unspecified, on
 
 @Composable
 fun ItemAction(text: String, icon: ImageBitmap, textColor: Color = Color.Unspecified, iconColor: Color = Color.Unspecified, onClick: () -> Unit) {
+  when (LocalMessageBarPass.current) {
+    MessageBarPass.Reactions -> return
+    MessageBarPass.Actions -> { MessageBarAction(text, textColor, icon = { Image(icon, null, Modifier.size(24.dp)) }, onClick = onClick); return }
+    null -> {}
+  }
   val finalColor = if (textColor == Color.Unspecified) {
     MenuTextColor
   } else textColor
@@ -1169,6 +1183,11 @@ fun ItemAction(
   onClick: () -> Unit,
   lineLimit: Int = Int.MAX_VALUE
 ) {
+  when (LocalMessageBarPass.current) {
+    MessageBarPass.Reactions -> return
+    MessageBarPass.Actions -> { MessageBarAction(text, color, icon = { composable() }, onClick = onClick); return }
+    null -> {}
+  }
   val finalColor = if (color == Color.Unspecified) {
     MenuTextColor
   } else color
@@ -1191,6 +1210,11 @@ fun ItemAction(
 
 @Composable
 fun ItemAction(text: String, icon: ImageVector, onClick: () -> Unit, color: Color = Color.Unspecified) {
+  when (LocalMessageBarPass.current) {
+    MessageBarPass.Reactions -> return
+    MessageBarPass.Actions -> { MessageBarAction(text, color, icon = { Icon(icon, null, Modifier.size(24.dp), tint = it) }, onClick = onClick); return }
+    null -> {}
+  }
   val finalColor = if (color == Color.Unspecified) {
     MenuTextColor
   } else color
@@ -1211,6 +1235,11 @@ fun ItemAction(text: String, icon: ImageVector, onClick: () -> Unit, color: Colo
 
 @Composable
 fun ItemAction(text: String, color: Color = Color.Unspecified, onClick: () -> Unit) {
+  when (LocalMessageBarPass.current) {
+    MessageBarPass.Reactions -> return
+    MessageBarPass.Actions -> { MessageBarAction(text, color, icon = null, onClick = onClick); return }
+    null -> {}
+  }
   val finalColor = if (color == Color.Unspecified) {
     MenuTextColor
   } else color
@@ -1674,5 +1703,60 @@ fun saveItemToNotes(rhId: Long?, cInfo: ChatInfo, cItem: ChatItem) {
       withContext(Dispatchers.Main) { items.forEach { chatModel.chatsContext.addChatItem(rhId, notes, it) } }
       showToast(generalGetString(MR.strings.shapat_saved_to_notes))
     }
+  }
+}
+
+// Shapat: on Android a long press on a message turns the top of the screen into an action bar (close, then one icon
+// per action) with the reactions under it, as in the usual messenger; on desktop the menu opens at the message.
+enum class MessageBarPass { Actions, Reactions }
+val LocalMessageBarPass = staticCompositionLocalOf<MessageBarPass?> { null }
+
+@Composable
+fun MessageMenu(showMenu: MutableState<Boolean>, asBar: Boolean = appPlatform.isAndroid, content: @Composable () -> Unit) {
+  if (!asBar) {
+    DefaultDropdownMenu(showMenu, dropdownMenuItems = content)
+    return
+  }
+  if (!showMenu.value) return
+  androidx.compose.ui.window.Popup(
+    alignment = Alignment.TopStart,
+    onDismissRequest = { showMenu.value = false },
+    properties = androidx.compose.ui.window.PopupProperties(focusable = true)
+  ) {
+    Column(Modifier.fillMaxWidth()) {
+      Row(
+        Modifier.fillMaxWidth().background(KaliSelected).statusBarsPadding().heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically
+      ) {
+        IconButton({ showMenu.value = false }) {
+          Icon(painterResource(MR.images.ic_close), stringResource(MR.strings.back), tint = KaliText)
+        }
+        Spacer(Modifier.weight(1f))
+        Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+          CompositionLocalProvider(LocalMessageBarPass provides MessageBarPass.Actions) { content() }
+        }
+      }
+      // the reactions pass shows only the reactions row: dividers and other lines of the menu are left out
+      androidx.compose.ui.layout.Layout(
+        content = { CompositionLocalProvider(LocalMessageBarPass provides MessageBarPass.Reactions) { content() } },
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+      ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }.filter { it.height > 4.dp.roundToPx() }
+        layout(placeables.maxOfOrNull { it.width } ?: 0, placeables.sumOf { it.height }) {
+          var y = 0
+          placeables.forEach { it.place(0, y); y += it.height }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun MessageBarAction(text: String, color: Color, icon: (@Composable (Color) -> Unit)?, onClick: () -> Unit) {
+  val tint = if (color == Color.Unspecified) KaliText else color
+  if (icon != null) {
+    IconButton(onClick, Modifier.semantics { contentDescription = text }) { icon(tint) }
+  } else {
+    TextButton(onClick) { Text(text, color = tint, fontSize = 13.sp) }
   }
 }
