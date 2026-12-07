@@ -74,6 +74,10 @@ actual fun AttachmentSelection(
         filesLauncher.launch("*/*")
         attachmentOption.value = null
       }
+      AttachmentOption.MyContact -> {
+        chat.simplex.common.platform.chatModel.sharedContent.value = chat.simplex.common.views.helpers.SharedContent.MyAddress
+        attachmentOption.value = null
+      }
       else -> {}
     }
   }

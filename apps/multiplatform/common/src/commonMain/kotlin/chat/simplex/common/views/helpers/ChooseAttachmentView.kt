@@ -12,6 +12,8 @@ sealed class AttachmentOption {
   object GalleryImage: AttachmentOption()
   object GalleryVideo: AttachmentOption()
   object File: AttachmentOption()
+  // Shapat: your own contact card (your Shapat address), sent as a card the other side can tap to add you
+  object MyContact: AttachmentOption()
 }
 
 @Composable
