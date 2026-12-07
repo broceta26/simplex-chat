@@ -1,8 +1,10 @@
 name: android-emu
 
 on:
+  # Automatski samo release-apk (pravi APK za izdanje); ostale mesindzer/* grane pokreću ga ručno:
+  # gh workflow run android-emu.yml --ref <grana>   (fajl je i na stable, pa ručno pokretanje radi)
   push:
-    branches: ['mesindzer/**']
+    branches: ['mesindzer/release-apk']
   workflow_dispatch:
     inputs:
       claude:
